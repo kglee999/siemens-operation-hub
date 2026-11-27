@@ -13,13 +13,13 @@ table.jambo_table > tbody > tr:hover > td.cell-merge {
 .check-panel {
   padding: 6px 10px 2px;
   background: #fff;
-  border: 1px solid var(--oh-panel-border);
+  border: 1px solid var(--siemens-panel-border);
 }
 .check-panel .form-check-inline { margin-bottom: 4px; }
 .check-panel + .check-panel { margin-top: 5px; }
 
 /* 휴일 관리: 오른쪽 공휴일 목록은 캘린더 높이만큼 스크롤 */
-.holiday-list-title { margin: 6px 0 10px; font-size: 18px; color: var(--oh-heading); }
+.holiday-list-title { margin: 6px 0 10px; font-size: 18px; color: var(--siemens-heading); }
 .holiday-list { overflow-y: auto; margin-bottom: 0; }
 .holiday-list > .table { margin-bottom: 0; }
 .holiday-list thead th { position: sticky; top: 0; z-index: 1; background: #e1e4e7; }

@@ -1,0 +1,16 @@
+[
+    {"name":"김정환","pernr":"20259330","team":"CSE","region":"SG","subRegion":"","modality":"MIRO","approver":"김윤준","equip":"BIOGRAPH 16 TruePoint","matNo":"10249555","fl":"728-104120","sn":"1087","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"김정환","pernr":"20259330","team":"CSE","region":"SG","subRegion":"","modality":"MIRO","approver":"김윤준","equip":"BIOGRAPH 40 TruePoint","matNo":"10097303","fl":"728-104377","sn":"1164","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"김정환","pernr":"20259330","team":"CSE","region":"SG","subRegion":"","modality":"SY","approver":"김윤준","equip":"syngo.via","matNo":"10496180","fl":"728-103560","sn":"100224","trained":"No","rbd":"NNN","dispatch":"No"},
+    {"name":"황규범","pernr":"20318244","team":"CSE","region":"SG","subRegion":"","modality":"MR","approver":"여민구","equip":"MAGNETOM Vida (DE)","matNo":"11060815","fl":"728-110692","sn":"176964","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"황규범","pernr":"20318244","team":"CSE","region":"SG","subRegion":"","modality":"MR","approver":"여민구","equip":"MAGNETOM Terra","matNo":"10882764","fl":"728-109914","sn":"54021","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"황규범","pernr":"20318244","team":"CSE","region":"SG","subRegion":"","modality":"SY","approver":"여민구","equip":"syngo.via","matNo":"10496180","fl":"728-103560","sn":"100224","trained":"No","rbd":"NNN","dispatch":"No"},
+    {"name":"박성진","pernr":"20301177","team":"CSE","region":"RE","subRegion":"부산","modality":"CT","approver":"여민구","equip":"SOMATOM Definition Edge","matNo":"10590000","fl":"728-106384","sn":"83864","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"박성진","pernr":"20301177","team":"CSE","region":"RE","subRegion":"부산","modality":"CT","approver":"여민구","equip":"SOMATOM Confidence","matNo":"10836740","fl":"728-106243","sn":"100120","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"박성진","pernr":"20301177","team":"CSE","region":"RE","subRegion":"부산","modality":"SY","approver":"여민구","equip":"syngo.via","matNo":"10496180","fl":"728-103560","sn":"100224","trained":"No","rbd":"NNN","dispatch":"No"},
+    {"name":"한지은","pernr":"21225410","team":"APP","region":"SG","subRegion":"","modality":"CT","approver":"김윤준","equip":"SOMATOM Definition Edge","matNo":"10590000","fl":"728-106384","sn":"83864","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"한지은","pernr":"21225410","team":"APP","region":"SG","subRegion":"","modality":"CT","approver":"김윤준","equip":"SOMATOM Confidence","matNo":"10836740","fl":"728-106243","sn":"100120","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"한지은","pernr":"21225410","team":"APP","region":"SG","subRegion":"","modality":"SY","approver":"김윤준","equip":"syngo.via","matNo":"10496180","fl":"728-103560","sn":"100224","trained":"No","rbd":"NNN","dispatch":"No"},
+    {"name":"오세영","pernr":"21225528","team":"RSC","region":"RW","subRegion":"","modality":"ATXP","approver":"김윤준","equip":"Artis Q ceiling","matNo":"10848281","fl":"728-107731","sn":"109332","trained":"Yes","rbd":"","dispatch":"Yes"},
+    {"name":"오세영","pernr":"21225528","team":"RSC","region":"RW","subRegion":"","modality":"SY","approver":"김윤준","equip":"syngo.via","matNo":"10496180","fl":"728-103560","sn":"100224","trained":"No","rbd":"NNN","dispatch":"No"}
+]

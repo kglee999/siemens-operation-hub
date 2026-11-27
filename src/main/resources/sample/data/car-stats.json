@@ -1,0 +1,9 @@
+[
+    {"carNo":"12가 3456","carType":"쏘나타","kind":"회사","pernr":"E10012","name":"홍길동","total":6842,"work":6524,"rate":"95.35 %","startDate":"2026-07-01","endDate":""},
+    {"carNo":"12가 3456","carType":"쏘나타","kind":"회사","pernr":"E10231","name":"김민준","total":9315,"work":8870,"rate":"95.22 %","startDate":"2025-03-01","endDate":"2026-06-30"},
+    {"carNo":"34나 7890","carType":"그랜저","kind":"회사","pernr":"E10544","name":"이서연","total":14206,"work":13481,"rate":"94.90 %","startDate":"2024-09-01","endDate":""},
+    {"carNo":"56다 1122","carType":"K5","kind":"개인","pernr":"E10388","name":"박지훈","total":11573,"work":9962,"rate":"86.08 %","startDate":"2025-01-15","endDate":""},
+    {"carNo":"78라 3344","carType":"투싼","kind":"회사","pernr":"E10790","name":"최유진","total":12960,"work":12418,"rate":"95.82 %","startDate":"2026-01-02","endDate":""},
+    {"carNo":"90마 5566","carType":"아반떼","kind":"회사","pernr":"E10120","name":"강도현","total":5128,"work":4903,"rate":"95.61 %","startDate":"2023-05-01","endDate":"2026-04-30"},
+    {"carNo":"11바 7788","carType":"스포티지","kind":"개인","pernr":"E10655","name":"윤서준","total":13447,"work":11092,"rate":"82.49 %","startDate":"2024-03-04","endDate":""}
+]

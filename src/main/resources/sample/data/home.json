@@ -1,0 +1,15 @@
+[
+    {"menu":"Admin","name":"HR Table","url":"/sample/adm/hr-table"},
+    {"menu":"Admin","name":"724 CSE List","url":"/sample/adm/cse-list"},
+    {"menu":"엔지니어 관리","name":"724 당직 관리 (DI CT-SG)","url":"/sample/egn/duty-ct-sg"},
+    {"menu":"엔지니어 관리","name":"724 당직 관리 (DI CT-RW)","url":"/sample/egn/duty-ct-rw"},
+    {"menu":"엔지니어 관리","name":"724 Dispatch History","url":"/sample/egn/dispatch-history"},
+    {"menu":"Admin","name":"724 CSE Dispatch","url":"/sample/adm/cse-dispatch-724"},
+    {"menu":"엔지니어 관리","name":"CSE/Apps 업무현황","url":"/sample/egn/weekly"},
+    {"menu":"엔지니어 관리","name":"CSE/Apps 일별현황","url":"/sample/egn/daily"},
+    {"menu":"Admin","name":"Skill Dashboard","url":"/sample/adm/skill-dashboard"},
+    {"menu":"Admin","name":"PM/TS 그룹 관리","url":"/sample/adm/pmts"},
+    {"menu":"운행기록부","name":"운행기록부","url":"/sample/service-car/record"},
+    {"menu":"운행기록부","name":"차량관리","url":"/sample/service-car/manage"},
+    {"menu":"운행기록부","name":"운행기록통계","url":"/sample/service-car/stats"}
+]

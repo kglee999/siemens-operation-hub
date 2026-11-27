@@ -29,27 +29,88 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <poi.version>5.5.1</poi.version>
+        <!-- Boot 가 버전을 관리하지 않는 라이브러리. Boot 버전을 올릴 때 함께 확인한다 -->
+        <mybatis-spring-boot.version>4.1.0</mybatis-spring-boot.version>
+        <spring-cloud-azure.version>7.5.0</spring-cloud-azure.version>
+        <jasypt-spring-boot.version>4.0.4</jasypt-spring-boot.version>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud Azure BOM: 7.x 가 Spring Boot 4 용 (7.5.0 은 Boot 4.1.2 기준) -->
+            <dependency>
+                <groupId>com.azure.spring</groupId>
+                <artifactId>spring-cloud-azure-dependencies</artifactId>
+                <version>${spring-cloud-azure.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
-        <!--<dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
-        </dependency>-->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-taglibs</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
+        <!-- MyBatis + MySQL 드라이버 (CS Webtool 과 같은 DB). 매퍼 XML 은 src/main/resources/mybatis/mapper -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>${mybatis-spring-boot.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- 설정 값 암호화: application.yaml 의 ENC(...) 값을 복호화한다 -->
+        <dependency>
+            <groupId>com.github.ulisesbocchio</groupId>
+            <artifactId>jasypt-spring-boot-starter</artifactId>
+            <version>${jasypt-spring-boot.version}</version>
+        </dependency>
+        <!-- Bean Validation (Hibernate Validator): @Valid / @Validated, jakarta.validation.constraints.* -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
-        <!--<dependency>
-            <groupId>org.thymeleaf.extras</groupId>
-            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
-        </dependency>-->
+        <!-- Mail: javax.mail의 후속인 Jakarta Mail(Angus Mail). 패키지는 jakarta.mail.* (Session/Transport/MimeMessage API 동일) -->
         <dependency>
-            <groupId>nz.net.ultraq.thymeleaf</groupId>
-            <artifactId>thymeleaf-layout-dialect</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <!-- Excel: Apache POI. poi-ooxml 이 poi(xls)를 포함하므로 하나만 선언. xlsx 는 XSSF, 대용량 다운로드는 SXSSF -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <!-- JSP: Jasper(JSP 엔진)와 JSTL. JSP 파일은 src/main/webapp/WEB-INF/views 에 둔다 -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
         </dependency>
 
         <dependency>
@@ -68,11 +129,17 @@
             <artifactId>spring-boot-starter-tomcat</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- Spring Security + OAuth2 / OpenID Connect 로그인.
+             Boot 4 에서 spring-boot-starter-oauth2-client 는 이 이름으로 바뀌었다 (옛 이름은 deprecated). spring-boot-starter-security 를 포함한다 -->
         <!--<dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security-test</artifactId>
-            <scope>test</scope>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
         </dependency>-->
+        <!-- Microsoft Entra ID(Azure AD) 로그인. CS Webtool 의 azure-spring-boot-starter-active-directory(Boot 2 용, 4.0.0 에서 중단)의 후속 -->
+        <dependency>
+            <groupId>com.azure.spring</groupId>
+            <artifactId>spring-cloud-azure-starter-active-directory</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>

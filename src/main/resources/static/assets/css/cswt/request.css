@@ -1,0 +1,34 @@
+/* SK Request / SK Request List / RUH Triggering / RUH Triggering List 공용 */
+
+/* 요청 입력: 라벨(왼쪽) + 입력(오른쪽) 한 줄씩 */
+.req-form .req-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--siemens-line, #e8ecf0); }
+.req-form .req-row:last-child { border-bottom: 0; }
+.req-form .req-label { flex: 0 0 130px; padding-top: 5px; font-weight: 700; color: #2a3f54; }
+.req-form .req-label label { margin: 0; font-weight: 700; }
+.req-form .req-field { flex: 1 1 auto; min-width: 0; }
+.req-form .guide-text { margin-top: 4px; }
+.req-page { max-width: 760px; }
+.req-form .req-date { width: 180px; }
+
+/* 장비 / UI 검색: 입력 + Search 버튼, 결과 목록 */
+.equip-search-input { max-width: 320px; }
+.req-form .scroll-box > .table { margin-bottom: 0; }
+.req-form .scroll-box .form-check-input { margin: 0; float: none; }
+
+/* 목록의 상태 선택 (발행여부, Admin Check) */
+td.req-state { padding-top: 3px !important; padding-bottom: 3px !important; }
+td.req-state .form-select { width: 92px; margin: 0 auto; border-radius: 15px; font-weight: 700; }
+td.req-state .form-select[data-state="발행 전"],
+td.req-state .form-select[data-state="처리 전"] { border-color: #d5dbe0; background-color: #f4f6f8; color: #5a6b7c; }
+td.req-state .form-select[data-state="확인 중"],
+td.req-state .form-select[data-state="확인중"] { border-color: #f3d9a4; background-color: #fff8e8; color: #b7791f; }
+td.req-state .form-select[data-state="발행완료"],
+td.req-state .form-select[data-state="완료"] { border-color: #9fdccd; background-color: #effaf7; color: #169f85; }
+td.req-state .form-select[data-state="승인불가"] { border-color: #f1c1bf; background-color: #fdf3f2; color: #d9534f; }
+
+/* 필터 줄의 글자 입력 (FL, Serial No) */
+.ts-filter .form-control { width: 150px; margin-left: -1px; }
+
+/* Skill Dashboard 의 입력 열 (RBD, Dispatch) */
+td.skill-edit { padding-top: 3px !important; padding-bottom: 3px !important; }
+td.skill-edit .form-select { width: 84px; margin: 0 auto; }

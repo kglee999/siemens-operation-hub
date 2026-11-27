@@ -1,0 +1,136 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- 좌측 메뉴(menu_side). 1 Depth = collapse 토글, 2 Depth = child_menu. 하위 메뉴가 없으면 1 Depth 가 바로 링크.
+     active 처리는 common.js 가 location.pathname 과 링크 href 를 비교해서 한다. --%>
+<aside class="left_col">
+    <div class="scroll-view">
+        <div class="nav_title">
+            <a href="<c:url value='/'/>" class="site_title">
+                <span class="brand-mark"><i class="bi bi-grid-3x3-gap-fill"></i></span>
+                <span class="brand-text">Operation Hub</span>
+            </a>
+        </div>
+
+        <nav id="sidebar-menu">
+            <ul class="side-menu">
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-home" role="button" aria-expanded="false" aria-controls="menu-home">
+                        <i class="bi bi-house-door"></i><span class="menu-label">Home</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-home">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/user/sso-login'/>">SSO LOGIN</a></li>
+                            <li><a href="<c:url value='/sample/com/privacy'/>">개인정보 처리방침</a></li>
+                            <li><a href="<c:url value='/sample/com/terms'/>">Terms of Use</a></li>
+                            <li><a href="<c:url value='/sample/com/account-request'/>">계정 등록이 필요하신가요?</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-schedule" role="button" aria-expanded="false" aria-controls="menu-schedule">
+                        <i class="bi bi-calendar3"></i><span class="menu-label">Schedule</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-schedule">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/egn/schedule'/>">My Schedule</a></li>
+                            <li><a href="<c:url value='/sample/egn/schedule-all'/>">Team Schedule</a></li>
+                            <li><a href="<c:url value='/sample/egn/real'/>">Real-time Monitor</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-52h" role="button" aria-expanded="false" aria-controls="menu-52h">
+                        <i class="bi bi-clock-history"></i><span class="menu-label">52 Hours Tracker</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-52h">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/egn/weekly'/>">CSE/Apps 업무현황</a></li>
+                            <li><a href="<c:url value='/sample/egn/daily'/>">CSE/Apps 일별현황</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-sk" role="button" aria-expanded="false" aria-controls="menu-sk">
+                        <i class="bi bi-key"></i><span class="menu-label">Service Key</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-sk">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/egn/sk-request'/>">SK Request</a></li>
+                            <li><a href="<c:url value='/sample/adm/sk-request-list'/>">SK Request List</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-ruh" role="button" aria-expanded="false" aria-controls="menu-ruh">
+                        <i class="bi bi-activity"></i><span class="menu-label">RUH</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-ruh">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/egn/ruh-triggering'/>">RUH Triggering</a></li>
+                            <li><a href="<c:url value='/sample/adm/ruh-triggering-list'/>">RUH Triggering List</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-car" role="button" aria-expanded="false" aria-controls="menu-car">
+                        <i class="bi bi-car-front"></i><span class="menu-label">Car Mileage</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-car">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/service-car/record'/>">운행기록부</a></li>
+                            <li><a href="<c:url value='/sample/service-car/manage'/>">차량관리</a></li>
+                            <li><a href="<c:url value='/sample/service-car/stats'/>">운행기록통계</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-724" role="button" aria-expanded="false" aria-controls="menu-724">
+                        <i class="si-noti"></i><span class="menu-label">724 CSE Dispatch</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-724">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/adm/cse-list'/>">724 CSE List</a></li>
+                            <li><a href="<c:url value='/sample/egn/duty-ct-sg'/>">724 당직관리(CT-SG)</a></li>
+                            <li><a href="<c:url value='/sample/egn/duty-ct-rw'/>">724 당직관리(CT-RW)</a></li>
+                            <li><a href="<c:url value='/sample/adm/cse-dispatch-724'/>">724 CSE Dispatch</a></li>
+                            <li><a href="<c:url value='/sample/egn/dispatch-history'/>">724 CSE Dispatch History</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
+                    <a href="#" data-modal-url="<c:url value='/sample/com/account-form'/>">
+                        <i class="bi bi-person-circle"></i><span class="menu-label">My Account</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a data-bs-toggle="collapse" href="#menu-adm" role="button" aria-expanded="false" aria-controls="menu-adm">
+                        <i class="si-admin"></i><span class="menu-label">Admin</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-adm">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/adm/hr-table'/>">HR Table</a></li>
+                            <li><a href="<c:url value='/sample/adm/pmts'/>">PM/TS 그룹 관리</a></li>
+                            <li><a href="<c:url value='/sample/adm/skill-dashboard'/>">Skill Dashboard</a></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</aside>

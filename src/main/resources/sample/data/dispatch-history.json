@@ -1,0 +1,5 @@
+[
+    {"date":"2026.11.18","hospital":"샘플병원","equip":"SOMATOM go.Top","fl":"KR-100-2301","sn":"SN123456","cse":"김철수","pernr":"21000102","workHours":"12.5","overHours":"0.0","noti":"300123456","dispatch":"완료","reason":"","remark":"","createDate":"2026-11-18 21:03","createBy":"admin","updateBy":"admin"},
+    {"date":"2026.11.17","hospital":"샘플병원","equip":"MAGNETOM Vida","fl":"KR-100-2410","sn":"SN654321","cse":"이영희","pernr":"21000103","workHours":"41.0","overHours":"2.5","noti":"","dispatch":"불가","reason":"다른서비스","remark":"","createDate":"2026-11-17 22:40","createBy":"admin","updateBy":""},
+    {"date":"2026.11.15","hospital":"테스트병원","equip":"SOMATOM Force","fl":"KR-200-1102","sn":"SN111222","cse":"박민수","pernr":"21000104","workHours":"8.0","overHours":"0.0","noti":"","dispatch":"불가","reason":"기타","remark":"연락 두절","createDate":"2026-11-15 19:12","createBy":"admin","updateBy":"admin"}
+]

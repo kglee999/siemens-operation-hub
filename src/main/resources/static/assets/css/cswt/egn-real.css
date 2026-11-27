@@ -1,0 +1,52 @@
+/* Real-time 모니터링 비교 페이지 (real-plain / real-vis / real-ec).
+   모양 기준은 CS Webtool egn_real.jsp (FullCalendar 4 리소스 타임라인): 이름 열 180px, 30분 칸, 높이 600px,
+   일정은 색 막대에 흰 글자 3줄(12px, 줄 높이 15px), 현재시각은 빨간 선. 범례(.legend)와 색(bg-*)은 style.css */
+
+/* 공용: 방식 탭(비교용), 날짜 입력, TS 엔지니어 이름 색 */
+.rt-tabs { margin-bottom: 10px; align-items: center; }
+.rt-tabs .nav-link { color: #5a738e; }
+.rt-tabs .nav-link.active { font-weight: 700; color: #2a3f54; }
+.rt-tabs .rt-status { margin-left: auto; padding-right: 4px; color: #73879c; font-size: 12px; }
+.rt-date { width: 200px; }
+.rt-ts { color: #0067bd; }
+.popover { font-size: 12px; }
+
+/* 1. 직접 구현 */
+.rt-plain { --rt-slot: 30px; --rt-name: 180px; height: 600px; overflow: auto; border: 1px solid #ddd; background: #fff; }
+.rt-plain .rt-inner { position: relative; width: calc(var(--rt-name) + var(--rt-slot) * 48); min-height: 100%; }
+.rt-plain .rt-row { display: flex; border-bottom: 1px solid #ddd; }
+.rt-plain .rt-name { position: sticky; left: 0; z-index: 2; flex: 0 0 var(--rt-name); padding: 4px 8px; border-right: 1px solid #ddd; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-plain .rt-row:not(.rt-head) .rt-name { display: flex; align-items: center; }
+.rt-plain .rt-head { position: sticky; top: 0; z-index: 4; background: #fff; }
+.rt-plain .rt-head .rt-name { z-index: 5; }
+.rt-plain .rt-hours { display: flex; min-height: 0; }
+.rt-plain .rt-hour { flex: 0 0 calc(var(--rt-slot) * 2); padding: 4px 4px; border-left: 1px solid #ddd; white-space: nowrap; }
+.rt-plain .rt-hour:first-child { border-left: 0; }
+/* 본문 트랙: 1시간마다 진한 선, 30분마다 옅은 선 */
+.rt-plain .rt-track { position: relative; flex: 0 0 calc(var(--rt-slot) * 48); min-height: 53px;
+  background-image: linear-gradient(to right, #ddd 1px, transparent 1px), linear-gradient(to right, #eee 1px, transparent 1px);
+  background-size: calc(var(--rt-slot) * 2) 100%, var(--rt-slot) 100%; background-position: -1px 0, -1px 0; }
+.rt-plain .rt-head .rt-track { background: none; min-height: 0; }
+.rt-plain .rt-event { position: absolute; top: 2px; bottom: 2px; padding: 1px 3px; border-radius: 3px; color: #fff; font-size: 12px; line-height: 15px; white-space: nowrap; overflow: hidden; }
+.rt-plain .rt-now { position: absolute; top: 0; bottom: 0; z-index: 1; width: 0; border-left: 1px solid #f00; pointer-events: none; }
+
+/* 2. vis-timeline */
+.rt-vis .vis-timeline { border-color: #ddd; font-size: 13px; }
+.rt-vis .vis-panel.vis-center, .rt-vis .vis-panel.vis-left, .rt-vis .vis-panel.vis-top { border-color: #ddd; }
+.rt-vis .vis-labelset .vis-label { width: 180px; color: #333; border-bottom-color: #ddd; }
+.rt-vis .vis-labelset .vis-label.rt-ts { color: #0067bd; }
+.rt-vis .vis-labelset .vis-label .vis-inner { padding: 4px 8px; }
+.rt-vis .vis-foreground .vis-group { border-bottom-color: #ddd; }
+.rt-vis .vis-time-axis .vis-text { color: #333; padding: 4px; }
+.rt-vis .vis-time-axis .vis-grid.vis-minor { border-color: #ddd; }
+.rt-vis .vis-item { border-width: 0; border-radius: 3px; color: #fff; font-size: 12px; line-height: 15px; }
+.rt-vis .vis-item .vis-item-content { padding: 1px 3px; }
+.rt-vis .vis-item .vis-item-overflow { overflow: hidden; }
+.rt-vis .vis-current-time { width: 1px; background-color: #f00; }
+.vis-tooltip { font-size: 12px !important; font-family: inherit !important; }
+
+/* 3. EventCalendar */
+.rt-ec { font-size: 13px; }
+/* 변수는 달력 요소(.ec)에 선언되어 있어 같은 요소에서 덮어써야 한다 */
+.rt-ec .ec { --ec-today-bg-color: transparent; --ec-border-color: #ddd; --ec-now-indicator-color: #f00; }
+.rt-ec .ec-event { border-radius: 3px; padding: 1px 3px; font-size: 12px; line-height: 15px; white-space: nowrap; overflow: hidden; box-shadow: none; }
