@@ -3,7 +3,7 @@
 <%-- 장비 검색 (Functional Location / Serial No 중 선택 → Search → 일치하는 장비 목록에서 선택).
      SK Request 의 New Request 와 RUH Triggering 이 함께 쓴다. 샘플 장비만 검색되는 정적 조각.
      param: id(필수, 영역 id), extra(목록 넷째 열 제목), extraKey(그 열의 데이터 키), notFound(없을 때 메시지)
-     사용: scripts.jsp 뒤에서  const search = equipSearch('영역 id');  search.value() → 선택한 장비(없으면 null), search.reset() --%>
+     사용: 화면 스크립트에서  const search = equipSearch('영역 id');  search.value() → 선택한 장비(없으면 null), search.reset() --%>
 <div class="equip-search" id="<c:out value='${param.id}'/>"
      data-extra-key="<c:out value='${param.extraKey}'/>" data-not-found="<c:out value='${param.notFound}'/>">
     <div class="siemens-radio mb-2">
@@ -93,7 +93,7 @@
             siemens.form.onEnter(keyword, search);
 
             return {
-                /** 선택한 장비. 없으면 null */
+                // 선택한 장비. 없으면 null
                 value: function () {
                     const picked = tbody.querySelector('input:checked');
                     return picked ? found[picked.value] : null;

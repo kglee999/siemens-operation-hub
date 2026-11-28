@@ -1,63 +1,61 @@
-/*
- * DataTables 공통 (jQuery 없음). 목록 표의 프로젝트 표준.
- * include/head.jsp(CSS) 와 include/scripts.jsp(JS) 가 모든 화면에 로드하므로 화면에서는 따로 넣지 않는다.
- * 모양은 style.css 의 #DATATABLES / #TABLE FILTER 영역 (jambo_table 과 같은 모양).
- *
- * 사용: 각 화면 JSP 에는 빈 표만 두고, script 에서 siemens.dataTable(표, 옵션) 을 호출한다. DataTables API 객체를 돌려준다.
- *      <table class="table table-striped jambo_table" id="tableList"></table>
- *
- *      const table = siemens.dataTable('#tableList', {
- *          url: '/adm/user/list',            // 비동기 조회 주소. JSON 배열 (또는 { data: [...] })
- *          form: '#searchForm',              // 조회 조건 폼. 폼 값이 조건으로 가고, 검색(submit)하면 다시 조회한다
- *          columns: [                        // 열: [데이터 키, 제목] 또는 [데이터 키, 제목, { 추가 옵션 }]
- *              ['pernr', '사번'],
- *              ['name', '이름'],
- *              ['email', 'Email', { className: 'a-left' }],
- *              ['status', '상태', { select: ['On', 'Hold'] }]
- *          ]
- *      });
- *      table.reload();                       // 다시 조회 (저장 후 등). Promise
- *
- * 화면에서 선언하는 것은 주소, 조회 조건, 열뿐이다. 나머지(한글 문구, 페이징, 모양, 이스케이프, 입력 값 반영)는 여기서 처리한다.
- * 열 제목(thead)과 내용(tbody)은 JSP 에 쓰지 않는다. 합계 줄(tfoot)만 JSP 에 둔다.
- *
- * 표 옵션 (필요한 것만)
- *   url, params      조회 주소와 조건(객체 또는 함수). form 을 주면 params 는 생략한다
- *   form             조회 조건 폼(선택자). submit 하면 화면을 다시 열지 않고 목록만 다시 조회한다
- *   columns          아래 "열" 참고
- *   count            건수를 표시할 요소(선택자). 검색/필터가 적용된 건수
- *   scroll           세로 스크롤 높이(px 숫자 또는 '60vh'). 주면 페이징 없이 스크롤 목록이 된다 (가로 스크롤 포함)
- *   empty            목록이 없을 때 문구 (기본 '데이터가 없습니다.')
- *   filter           true 면 모든 열에 열 필터(▼). 열마다 켜고 끌 때는 열 옵션 filter
- *   header           두 줄 이상의 열 제목 [[{ title, colspan, rowspan, className }], ...]. columns 는 맨 아랫줄 순서
- *   onLoad(rows, table)               조회가 끝날 때마다 (목록 밖의 화면을 함께 갱신할 때)
- *   onEdit(rowData, key, value, row)  셀 안의 입력 값이 바뀐 뒤. 행 데이터에는 이미 반영돼 있다. false 를 돌려주면 그 줄을 다시 그리지 않는다
- *   onRowClick(rowData, event)        행을 눌렀을 때 (링크, 버튼, 입력 칸을 누른 것은 제외)
- *   그 밖의 DataTables 옵션은 그대로 넘어간다 (paging: false, ordering: true, createdRow ...)
- *
- * 열: ['key', '제목', { ... }] 또는 DataTables 열 객체 { data, title, ... }. 제목은 HTML 이다(<br> 가능).
- *   className        셀 클래스 (td.a-left 왼쪽 정렬 등)
- *   number: true     천 단위 쉼표
- *   ellipsis: true   긴 글자 말줄임 + 마우스를 올리면 전체 표시 (말줄임 CSS 클래스는 className 으로)
- *   select: [목록]   셀 안의 선택 상자.  blank: true | '선택' (맨 앞 빈 항목)
- *   input: true      셀 안의 입력 칸.    input: { readonly, placeholder, title }
- *   inputClass       select / input 에 붙일 클래스,  disabled: true | function (rowData) → boolean
- *   filter           열 필터(▼) 켜기 / 끄기
- *   render           직접 그릴 때 function (value, type, rowData) → HTML. 값은 siemens.util.escapeHtml 로 감싼다
- *   render 가 없는 열의 값은 자동으로 HTML 이스케이프된다.
- *   select / input 은 바뀐 값을 행 데이터(rowData[key])에 자동으로 넣는다. 화면은 onEdit 에서 저장만 하면 된다.
- *
- * 추가 함수
- *   table.reload()                             다시 조회. Promise<table>
- *   table.bindFilter(form, test, { reset })    조회한 목록을 화면에서 거를 때. test(rowData, form.elements) 가 true 인 행만 보인다
- *   table.clearColumnFilters()                 열 필터 해제
- *   그 밖의 조건은 DataTables 고정 검색: table.search.fixed('이름', (s, rowData) => true/false);  table.draw();
- *
- * 조회 조건에 따라 열이 바뀌는 화면은 같은 표에 siemens.dataTable 을 다시 호출한다 (이전 것은 자동으로 정리된다).
- * 서버 조회 없이 스크립트 배열을 넣을 때만 url 대신 data: rows 를 쓴다.
- *
- * 본문(tbody)에 병합 셀(rowspan/colspan)이 있는 표에는 DataTables 를 쓸 수 없다(일반 표로 둔다). 합계 줄은 tfoot 에 둔다.
- */
+// DataTables 공통 (jQuery 없음). 목록 표의 프로젝트 표준.
+// include/head.jsp(CSS) 와 include/scripts.jsp(JS) 가 모든 화면에 로드하므로 화면에서는 따로 넣지 않는다.
+// 모양은 style.css 의 #DATATABLES / #TABLE FILTER 영역 (jambo_table 과 같은 모양).
+//
+// 사용: 각 화면 JSP 에는 빈 표만 두고, script 에서 siemens.dataTable(표, 옵션) 을 호출한다. DataTables API 객체를 돌려준다.
+//      <table class="table table-striped jambo_table" id="tableList"></table>
+//
+//      const table = siemens.dataTable('#tableList', {
+//          url: '/adm/user/list',            // 비동기 조회 주소. JSON 배열 (또는 { data: [...] })
+//          form: '#searchForm',              // 조회 조건 폼. 폼 값이 조건으로 가고, 검색(submit)하면 다시 조회한다
+//          columns: [                        // 열: [데이터 키, 제목] 또는 [데이터 키, 제목, { 추가 옵션 }]
+//              ['pernr', '사번'],
+//              ['name', '이름'],
+//              ['email', 'Email', { className: 'a-left' }],
+//              ['status', '상태', { select: ['On', 'Hold'] }]
+//          ]
+//      });
+//      table.reload();                       // 다시 조회 (저장 후 등). Promise
+//
+// 화면에서 선언하는 것은 주소, 조회 조건, 열뿐이다. 나머지(한글 문구, 페이징, 모양, 이스케이프, 입력 값 반영)는 여기서 처리한다.
+// 열 제목(thead)과 내용(tbody)은 JSP 에 쓰지 않는다. 합계 줄(tfoot)만 JSP 에 둔다.
+//
+// 표 옵션 (필요한 것만)
+//   url, params      조회 주소와 조건(객체 또는 함수). form 을 주면 params 는 생략한다
+//   form             조회 조건 폼(선택자). submit 하면 화면을 다시 열지 않고 목록만 다시 조회한다
+//   columns          아래 "열" 참고
+//   count            건수를 표시할 요소(선택자). 검색/필터가 적용된 건수
+//   scroll           세로 스크롤 높이(px 숫자 또는 '60vh'). 주면 페이징 없이 스크롤 목록이 된다 (가로 스크롤 포함)
+//   empty            목록이 없을 때 문구 (기본 '데이터가 없습니다.')
+//   filter           true 면 모든 열에 열 필터(▼). 열마다 켜고 끌 때는 열 옵션 filter
+//   header           두 줄 이상의 열 제목 [[{ title, colspan, rowspan, className }], ...]. columns 는 맨 아랫줄 순서
+//   onLoad(rows, table)               조회가 끝날 때마다 (목록 밖의 화면을 함께 갱신할 때)
+//   onEdit(rowData, key, value, row)  셀 안의 입력 값이 바뀐 뒤. 행 데이터에는 이미 반영돼 있다. false 를 돌려주면 그 줄을 다시 그리지 않는다
+//   onRowClick(rowData, event)        행을 눌렀을 때 (링크, 버튼, 입력 칸을 누른 것은 제외)
+//   그 밖의 DataTables 옵션은 그대로 넘어간다 (paging: false, ordering: true, createdRow ...)
+//
+// 열: ['key', '제목', { ... }] 또는 DataTables 열 객체 { data, title, ... }. 제목은 HTML 이다(<br> 가능).
+//   className        셀 클래스 (td.a-left 왼쪽 정렬 등)
+//   number: true     천 단위 쉼표
+//   ellipsis: true   긴 글자 말줄임 + 마우스를 올리면 전체 표시 (말줄임 CSS 클래스는 className 으로)
+//   select: [목록]   셀 안의 선택 상자.  blank: true | '선택' (맨 앞 빈 항목)
+//   input: true      셀 안의 입력 칸.    input: { readonly, placeholder, title }
+//   inputClass       select / input 에 붙일 클래스,  disabled: true | function (rowData) → boolean
+//   filter           열 필터(▼) 켜기 / 끄기
+//   render           직접 그릴 때 function (value, type, rowData) → HTML. 값은 siemens.util.escapeHtml 로 감싼다
+//   render 가 없는 열의 값은 자동으로 HTML 이스케이프된다.
+//   select / input 은 바뀐 값을 행 데이터(rowData[key])에 자동으로 넣는다. 화면은 onEdit 에서 저장만 하면 된다.
+//
+// 추가 함수
+//   table.reload()                             다시 조회. Promise<table>
+//   table.bindFilter(form, test, { reset })    조회한 목록을 화면에서 거를 때. test(rowData, form.elements) 가 true 인 행만 보인다
+//   table.clearColumnFilters()                 열 필터 해제
+//   그 밖의 조건은 DataTables 고정 검색: table.search.fixed('이름', (s, rowData) => true/false);  table.draw();
+//
+// 조회 조건에 따라 열이 바뀌는 화면은 같은 표에 siemens.dataTable 을 다시 호출한다 (이전 것은 자동으로 정리된다).
+// 서버 조회 없이 스크립트 배열을 넣을 때만 url 대신 data: rows 를 쓴다.
+//
+// 본문(tbody)에 병합 셀(rowspan/colspan)이 있는 표에는 DataTables 를 쓸 수 없다(일반 표로 둔다). 합계 줄은 tfoot 에 둔다.
 (function () {
     'use strict';
     if (!window.DataTable) return;
@@ -195,12 +193,12 @@
     // ===========================================================================
     // siemens.dataTable
     // ===========================================================================
-    window.siemens = window.siemens || {};
+    const siemens = window.siemens = window.siemens || {};
 
     const $el = target => (typeof target === 'string' ? document.querySelector(target) : target);
-    const esc = v => window.siemens.util.escapeHtml(v);
+    const esc = v => siemens.util.escapeHtml(v);
 
-    /** 묶음 제목: rows = [[{ title, colspan, rowspan, className }], ...] 으로 thead 를 만든다 (title 은 HTML) */
+    // 묶음 제목: rows = [[{ title, colspan, rowspan, className }], ...] 으로 thead 를 만든다 (title 은 HTML)
     function buildHeader(table, rows) {
         const thead = document.createElement('thead');
         rows.forEach(cells => {
@@ -229,25 +227,31 @@
     const cls = (base, o) => base + (o.className ? ' ' + esc(o.className) : '');
 
     const render = {
-        /** 긴 글자를 줄이고 마우스를 올리면 전체를 보여 준다 (title) */
-        ellipsis: () => v => '<span title="' + esc(v) + '">' + esc(v) + '</span>',
+        // 긴 글자를 줄이고 마우스를 올리면 전체를 보여 준다 (title)
+        ellipsis: function () {
+            return v => '<span title="' + esc(v) + '">' + esc(v) + '</span>';
+        },
 
-        /** 숫자에 천 단위 쉼표. 값이 없으면 빈칸 */
-        number: () => v => (v === null || v === undefined || v === '' ? '' : esc(window.siemens.util.comma(v))),
+        // 숫자에 천 단위 쉼표. 값이 없으면 빈칸
+        number: function () {
+            return v => (v === null || v === undefined || v === '' ? '' : esc(siemens.util.comma(v)));
+        },
 
-        /**
-         * 셀 안의 선택 상자. 현재 값은 data-state 에도 넣어 CSS 로 색을 줄 수 있다.
-         * options: { label(aria-label), field(바꿀 행 데이터의 키), className, disabled(true | function (row)), blank(true | '선택') }
-         */
-        select: (list, o = {}) => (v, type, row) =>
-            '<select class="' + cls('form-select form-select-sm', o) + '" data-state="' + esc(v) + '"' + attrs(o, row) + '>' +
-            window.siemens.util.options(list, v, { blank: o.blank }) + '</select>',
+        // 셀 안의 선택 상자. 현재 값은 data-state 에도 넣어 CSS 로 색을 줄 수 있다.
+        // options: { label(aria-label), field(바꿀 행 데이터의 키), className, disabled(true | function (row)), blank(true | '선택') }
+        select: function (list, o = {}) {
+            return (v, type, row) =>
+                '<select class="' + cls('form-select form-select-sm', o) + '" data-state="' + esc(v) + '"' + attrs(o, row) + '>' +
+                siemens.util.options(list, v, { blank: o.blank }) + '</select>';
+        },
 
-        /** 셀 안의 입력 칸. options: select 와 같은 공통 옵션 + readonly, placeholder, title */
-        input: (o = {}) => (v, type, row) =>
-            '<input type="text" class="' + cls('form-control form-control-sm', o) + '" value="' + esc(v) + '"' + attrs(o, row) +
-            (o.readonly ? ' readonly' : '') + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') +
-            (o.title ? ' title="' + esc(o.title) + '"' : '') + '>'
+        // 셀 안의 입력 칸. options: select 와 같은 공통 옵션 + readonly, placeholder, title
+        input: function (o = {}) {
+            return (v, type, row) =>
+                '<input type="text" class="' + cls('form-control form-control-sm', o) + '" value="' + esc(v) + '"' + attrs(o, row) +
+                (o.readonly ? ' readonly' : '') + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') +
+                (o.title ? ' title="' + esc(o.title) + '"' : '') + '>';
+        }
     };
 
     // 열 선언 → DataTables 열. ['key', '제목', { 추가 옵션 }] 또는 객체. 공통 추가 옵션은 DataTables 에 넘기지 않는다
@@ -274,10 +278,8 @@
     // 표의 공통 추가 옵션 (DataTables 에 넘기지 않는다)
     const TABLE_EXTRA = ['url', 'params', 'form', 'count', 'scroll', 'empty', 'filter', 'header', 'onLoad', 'onEdit', 'onRowClick'];
 
-    /**
-     * DataTables 를 만든다. el 은 표(요소 또는 선택자), options 는 파일 머리말의 표 옵션 + DataTables 옵션. DataTables API 객체 반환.
-     */
-    window.siemens.dataTable = function (el, options = {}) {
+    // DataTables 를 만든다. el 은 표(요소 또는 선택자), options 는 파일 머리말의 표 옵션 + DataTables 옵션. DataTables API 객체 반환.
+    siemens.dataTable = function (el, options = {}) {
         const target = $el(el);
         const x = options;   // 추가 옵션은 x 에서 읽는다
         const o = Object.assign({}, options);
@@ -313,9 +315,9 @@
 
         let dt;
         if (x.url) {
-            const params = x.params || (searchForm ? () => window.siemens.form.toObject(searchForm) : null);
+            const params = x.params || (searchForm ? () => siemens.form.toObject(searchForm) : null);
             o.ajax = function (request, callback) {
-                window.siemens.fetch.get(x.url, typeof params === 'function' ? params() : params)
+                siemens.fetch.get(x.url, typeof params === 'function' ? params() : params)
                     .then(res => (Array.isArray(res) ? res : (res && res.data) || []), () => [])   // 오류는 siemens.fetch 가 이미 알렸다
                     .then(rows => {
                         callback({ data: rows });
@@ -357,17 +359,15 @@
             });
         }
 
-        /**
-         * 조회한 목록을 화면에서 거른다 (검색 폼 → 목록 필터). 폼 값이 바뀌면 다시 그린다.
-         * test(rowData, form.elements) 가 true 인 행만 보인다.  reset: 누르면 폼과 열 필터를 초기화할 버튼(선택자)
-         * 예) table.bindFilter('#searchForm', r => siemens.form.matches('#searchForm', r, ['team', 'region']), { reset: '#btnReset' });
-         */
+        // 조회한 목록을 화면에서 거른다 (검색 폼 → 목록 필터). 폼 값이 바뀌면 다시 그린다.
+        // test(rowData, form.elements) 가 true 인 행만 보인다.  reset: 누르면 폼과 열 필터를 초기화할 버튼(선택자)
+        // 예) table.bindFilter('#searchForm', r => siemens.form.matches('#searchForm', r, ['team', 'region']), { reset: '#btnReset' });
         dt.bindFilter = function (form, test, { reset } = {}) {
             const f = $el(form);
             const draw = () => dt.draw();
             dt.search.fixed('siemensFormFilter', (searchStr, rowData) => test(rowData, f.elements));
             f.addEventListener('change', draw);
-            f.addEventListener('input', window.siemens.util.debounce(draw));
+            f.addEventListener('input', siemens.util.debounce(draw));
             const btn = $el(reset);
             if (btn) btn.addEventListener('click', () => { f.reset(); dt.clearColumnFilters(); });
             return dt;
@@ -381,5 +381,5 @@
         return dt;
     };
 
-    window.siemens.dataTable.render = render;
+    siemens.dataTable.render = render;
 })();

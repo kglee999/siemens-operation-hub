@@ -6,7 +6,6 @@
 <html lang="ko">
 <head>
     <%@ include file="/WEB-INF/views/include/head.jsp" %>
-    <%@ include file="/WEB-INF/views/include/grid-head.jsp" %>
     <title>PM/TS 그룹 관리 | Operation Hub</title>
 </head>
 <body class="nav-md">
@@ -62,8 +61,6 @@
         <jsp:include page="/WEB-INF/views/sample/adm/_pmts-modal.jsp"/>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
-<%@ include file="/WEB-INF/views/include/grid-scripts.jsp" %>
 <script>
     (function () {
         'use strict';

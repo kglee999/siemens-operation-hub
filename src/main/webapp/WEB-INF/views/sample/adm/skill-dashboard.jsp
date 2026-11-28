@@ -100,7 +100,6 @@
         </div>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 <script>
     (function () {
         'use strict';

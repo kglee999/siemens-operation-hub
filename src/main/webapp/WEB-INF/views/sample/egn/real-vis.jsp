@@ -27,7 +27,6 @@
     </div>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 <script src="<c:url value='/assets/vendor/vis-timeline-8.5.4/vis-timeline-graph2d.min.js'/>"></script>
 <script>
     (function () {

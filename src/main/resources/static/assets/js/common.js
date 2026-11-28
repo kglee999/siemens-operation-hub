@@ -1,4 +1,4 @@
-/* Operation Hub 공통 레이아웃 스크립트 (jQuery 없음, Bootstrap 5 bundle 필요). 공통 함수(window.siemens)는 siemens.js */
+// Operation Hub 공통 레이아웃 스크립트 (jQuery 없음, Bootstrap 5 bundle 필요). 공통 함수(window.siemens)는 siemens.js
 (function () {
     'use strict';
 
@@ -14,7 +14,11 @@
     }
 
     function writePref(value) {
-        try { localStorage.setItem(STORAGE_KEY, value); } catch (e) { /* 저장 불가 시 무시 */ }
+        try {
+            localStorage.setItem(STORAGE_KEY, value);
+        } catch (e) {
+            // 저장 불가 시 무시
+        }
     }
 
     // 사이드바 펼침/접힘: 데스크톱은 nav-md <-> nav-sm, 모바일은 오버레이 열기/닫기

@@ -6,9 +6,6 @@
 <html lang="ko">
 <head>
     <%@ include file="/WEB-INF/views/include/head.jsp" %>
-    <link rel="stylesheet" href="<c:url value='/assets/vendor/fullcalendar-7.1.3/skeleton.css'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/vendor/fullcalendar-7.1.3/themes/classic/theme.css'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/vendor/fullcalendar-7.1.3/themes/classic/palette.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/cswt/egn-schedule.css'/>">
     <title>My Schedule | Operation Hub</title>
 </head>
@@ -73,11 +70,6 @@
     <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp"/>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
-<script src="<c:url value='/assets/vendor/fullcalendar-7.1.3/fullcalendar.global.js'/>"></script>
-<script src="<c:url value='/assets/vendor/fullcalendar-7.1.3/themes/classic/classic.global.js'/>"></script>
-<script src="<c:url value='/assets/vendor/fullcalendar-7.1.3/locales/ko.global.js'/>"></script>
-<script src="<c:url value='/assets/js/siemens-calendar.js'/>"></script>
 <script>
     (function () {
         'use strict';
@@ -100,8 +92,8 @@
         const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         let menuYear = 2026;
 
-        // 조회한 스케쥴 전체 (목록이 가지고 있다). 목록을 만들기 전에 달력이 먼저 부를 수 있어 table 을 위에서 선언한다
-        let table;
+        // 조회한 스케쥴 전체 (목록이 가지고 있다). 달력·목록을 만드는 도중의 콜백이 먼저 참조하므로 cal, table 은 위에서 선언한다
+        let cal, table;
         function allRows() { return table ? table.rows().data().toArray() : []; }
 
         // ----- 달력 -----
@@ -120,7 +112,7 @@
             return dow === 0 ? ' ms-sun' : dow === 6 ? ' ms-sat' : '';
         }
 
-        const cal = siemens.calendar('#calendar', {
+        cal = siemens.calendar('#calendar', {
             headerToolbar: false,
             initialDate: TODAY,
             now: TODAY,

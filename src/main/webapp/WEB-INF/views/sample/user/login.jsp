@@ -45,7 +45,6 @@
         <div class="login_logo"><img src="<c:url value='/assets/image/logo_fff.png'/>" alt="Siemens Healthineers"></div>
     </section>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 <script>
     (function () {
         'use strict';

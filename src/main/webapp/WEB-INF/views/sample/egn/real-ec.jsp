@@ -27,7 +27,6 @@
     </div>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 <script src="<c:url value='/assets/vendor/event-calendar-5.18.1/event-calendar.min.js'/>"></script>
 <script>
     (function () {

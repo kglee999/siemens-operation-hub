@@ -65,7 +65,6 @@
     <jsp:include page="/WEB-INF/views/sample/service-car/_record-add-modal.jsp"/>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 <script>
     (function () {
         'use strict';

@@ -190,6 +190,5 @@
     <jsp:include page="/WEB-INF/views/sample/service-car/_manage-user-modal.jsp"/>
     </main>
 </div>
-<%@ include file="/WEB-INF/views/include/scripts.jsp" %>
 </body>
 </html>

@@ -4,7 +4,7 @@
      제목 → 검색(기간설정, 조직설정, 검색하기) → 표시항목 범례. 그 아래 타임라인은 각 페이지가 그린다.
      방식 선택 탭과 갱신 상태 줄은 비교용으로만 있는 것 (방식을 정하면 지운다).
      param: mode(plain | vis | ec), desc(방식 설명)
-     사용(scripts.jsp 뒤):  realMonitor.start(function (data, first) { ...그리기... });
+     사용(화면 스크립트에서):  realMonitor.start(function (data, first) { ...그리기... });
        data = { now, date, resources: [{id, name, team, pmts}], events: [{resourceId, eventType, title, start, end, color, lines, html}] } --%>
 <div class="page-title">
     <h3>Real-time 모니터링</h3>
@@ -62,20 +62,18 @@
         }
 
         return {
-            /** 시간 눈금 글자: 오전 7시, 오후 1시 (FullCalendar 한국어 표기) */
+            // 시간 눈금 글자: 오전 7시, 오후 1시 (FullCalendar 한국어 표기)
             hourLabel: function (h) { return (h < 12 ? '오전 ' : '오후 ') + (h % 12 === 0 ? 12 : h % 12) + '시'; },
             minutes: minutes,
 
-            /** 마우스를 올리면 일정 내용을 보여 준다 (CS Webtool 의 popover) */
+            // 마우스를 올리면 일정 내용을 보여 준다 (CS Webtool 의 popover)
             popover: function (el, html) {
                 return new bootstrap.Popover(el, { content: html, html: true, trigger: 'hover', placement: 'top', container: 'body' });
             },
 
-            /**
-             * 데이터를 조회해서 render(data, first) 를 부르고, 그 뒤 주기적으로 다시 조회한다.
-             * first: 처음 그리거나 검색하기를 눌렀을 때 true (현재시각 위치로 스크롤할 때 쓴다).
-             * 조회는 siemens.fetch (fetch). 주기 조회는 로딩 표시를 끄고, 실패해도 다음 주기에 다시 시도한다.
-             */
+            // 데이터를 조회해서 render(data, first) 를 부르고, 그 뒤 주기적으로 다시 조회한다.
+            // first: 처음 그리거나 검색하기를 눌렀을 때 true (현재시각 위치로 스크롤할 때 쓴다).
+            // 조회는 siemens.fetch (fetch). 주기 조회는 로딩 표시를 끄고, 실패해도 다음 주기에 다시 시도한다.
             start: function (render) {
                 const form = document.getElementById('searchForm');
                 form.elements.date.value = siemens.util.today('yyyy-MM-dd');
