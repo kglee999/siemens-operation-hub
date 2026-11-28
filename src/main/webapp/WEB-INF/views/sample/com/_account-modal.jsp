@@ -110,14 +110,14 @@
 <script>
     (function () {
         'use strict';
-        var form = document.getElementById('accountForm');
-        var el = form.elements;
+        const form = document.getElementById('accountForm');
+        const el = form.elements;
 
-        var enable = siemens.form.enable;   // 꺼지는 항목은 값도 비운다
+        const enable = siemens.form.enable;   // 꺼지는 항목은 값도 비운다
 
         function sync() {
-            var team = el.team.value;
-            var cse = team === 'CSE', app = team === 'APP';
+            const team = el.team.value;
+            const cse = team === 'CSE', app = team === 'APP';
             enable(el.role, cse || app);
             enable(el.region, cse);
             enable(el.subRegion, cse && el.region.value === 'RE');

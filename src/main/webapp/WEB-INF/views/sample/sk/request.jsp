@@ -127,12 +127,12 @@
         'use strict';
 
         // 샘플 요청자 (로그인 사용자)
-        var ME = { team: 'CSE', company: 'SHL', name: '김태형', pernr: '20259930' };
+        const ME = { team: 'CSE', company: 'SHL', name: '김태형', pernr: '20259930' };
 
-        var baseMonth = document.getElementById('baseMonth');
+        const baseMonth = document.getElementById('baseMonth');
 
         // ----- 목록: 조회 월의 요청, 최근 순 -----
-        var table = siemens.dataTable('#tableList', {
+        const table = siemens.dataTable('#tableList', {
             url: '/sample/data/sk-request',
             count: '#listCount',
             scroll: 560,
@@ -148,18 +148,18 @@
         table.search.fixed('month', function (s, r) { return r.date.substring(0, 7) === baseMonth.value; });
 
         // ----- 조회 월 이동 -----
-        var nav = siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
+        const nav = siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
         document.getElementById('btnExcel').addEventListener('click', function () { siemens.toast('엑셀 파일을 다운로드합니다.', 'success'); });
 
         // ----- New Request -----
-        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('skModal'));
-        var form = document.getElementById('skForm');
-        var equip = equipSearch('skEquip');
-        var checked = function (name) { var el = form.querySelector('[name=' + name + ']:checked'); return el ? el.value : ''; };
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('skModal'));
+        const form = document.getElementById('skForm');
+        const equip = equipSearch('skEquip');
+        const checked = function (name) { const el = form.querySelector('[name=' + name + ']:checked'); return el ? el.value : ''; };
 
         // License File 은 Level, Dongle ID 를 받지 않는다
         function syncType() {
-            var license = checked('skType') === 'License File';
+            const license = checked('skType') === 'License File';
             siemens.form.enable(form.elements.level, !license);
             siemens.form.enable(form.elements.dongle, !license);
         }
@@ -178,7 +178,7 @@
         });
 
         form.addEventListener('submit', async function () {
-            var type = checked('skType'), level = checked('level'), bl = checked('bl'), e = equip.value();
+            const type = checked('skType'), level = checked('level'), bl = checked('bl'), e = equip.value();
             if (!type) return siemens.alert('SK Type을 선택하세요.');
             if (type !== 'License File' && !level) return siemens.alert('Level을 선택하세요.');
             if (!bl) return siemens.alert('BL을 선택하세요.');
@@ -192,14 +192,14 @@
                 await siemens.alert('Inactive 장비로 Sales와 확인 후 발행될 예정입니다.\n발행까지 다소 시간이 소요될 수 있으니 참고 부탁드립니다.');
             }
 
-            var dongle = form.elements.dongle.value.trim();
-            var summary = ['SK Type : ' + type, 'Level : ' + level, 'BL : ' + bl, 'Hospital Name : ' + e.hospital, 'Equipment Name : ' + e.equip,
+            const dongle = form.elements.dongle.value.trim();
+            const summary = ['SK Type : ' + type, 'Level : ' + level, 'BL : ' + bl, 'Hospital Name : ' + e.hospital, 'Equipment Name : ' + e.equip,
                 'Contract Status : ' + e.contract, 'Functional Location : ' + e.fl, 'Serial No : ' + e.sn, 'Dongle ID : ' + dongle, '', '요청하시겠습니까?'].join('\n');
             if (!await siemens.confirm(summary, { okText: '저장' })) return;
 
-            var now = new Date();
+            const now = new Date();
             // 샘플은 화면의 목록 맨 위에 넣는다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
-            var request = {
+            const request = {
                 date: siemens.util.formatDate(now, 'yyyy-MM-dd'), time: siemens.util.formatDate(now, 'HH:mm'),
                 team: ME.team, company: ME.company, name: ME.name, pernr: ME.pernr,
                 type: type, level: level, bl: bl, hospital: e.hospital, equip: e.equip, fl: e.fl, sn: e.sn,

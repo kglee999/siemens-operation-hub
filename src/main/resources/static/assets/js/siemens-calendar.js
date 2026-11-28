@@ -12,6 +12,7 @@
  */
 (function () {
     'use strict';
+
     if (!window.FullCalendar) return;
 
     const DEFAULTS = {
@@ -19,7 +20,6 @@
         initialView: 'dayGridMonth',
         // CS Webtool: 왼쪽 이전/다음/오늘, 가운데 제목, 오른쪽 월/주/일
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
-        buttonText: { today: '오늘', month: '월', week: '주', day: '일', list: '목록' },
         height: 'auto',
         dayMaxEvents: true,
         fixedWeekCount: false,

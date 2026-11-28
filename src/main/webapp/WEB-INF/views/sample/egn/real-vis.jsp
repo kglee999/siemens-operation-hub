@@ -33,16 +33,16 @@
     (function () {
         'use strict';
 
-        var esc = siemens.util.escapeHtml;
-        var HOUR = 60 * 60 * 1000;
-        var groups = new vis.DataSet();
-        var items = new vis.DataSet();
-        var timeline = null;
+        const esc = siemens.util.escapeHtml;
+        const HOUR = 60 * 60 * 1000;
+        const groups = new vis.DataSet();
+        const items = new vis.DataSet();
+        let timeline = null;
 
         // 보이는 구간: 현재시각 2시간 전부터 10시간 (다른 날짜면 07시부터)
         function moveWindow(data) {
-            var day = new Date(data.date + 'T00:00:00').getTime();
-            var from = data.now.substring(0, 10) === data.date ? Math.max(day, new Date(data.now).getTime() - 2 * HOUR) : day + 7 * HOUR;
+            const day = new Date(data.date + 'T00:00:00').getTime();
+            let from = data.now.substring(0, 10) === data.date ? Math.max(day, new Date(data.now).getTime() - 2 * HOUR) : day + 7 * HOUR;
             from = Math.min(from, day + 14 * HOUR);
             timeline.setOptions({ min: day, max: day + 24 * HOUR });
             timeline.setWindow(from, from + 10 * HOUR, { animation: false });

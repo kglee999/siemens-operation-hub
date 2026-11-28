@@ -71,14 +71,6 @@
         });
     }
 
-    // 툴팁 자동 초기화
-    function initTooltips() {
-        if (!window.bootstrap) return;
-        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
-            bootstrap.Tooltip.getOrCreateInstance(el);
-        });
-    }
-
     // .table-freeze: 헤더가 2줄일 때 둘째 줄의 고정 위치(top)를 첫 줄 높이에 맞춤
     function initFreezeTables() {
         document.querySelectorAll('.table-freeze').forEach(function (box) {
@@ -90,22 +82,9 @@
         });
     }
 
-    // 설명 레이어 (.layer-wrap > .layer-detail-btn + .layer-detail): 버튼을 누르면 열고, 바깥을 누르면 닫음
-    document.addEventListener('click', function (e) {
-        const btn = e.target.closest('.layer-detail-btn');
-        document.querySelectorAll('.layer-wrap.open').forEach(function (w) {
-            if (!btn || w !== btn.closest('.layer-wrap')) w.classList.remove('open');
-        });
-        if (btn) {
-            e.preventDefault();
-            btn.closest('.layer-wrap').classList.toggle('open');
-        }
-    });
-
     document.addEventListener('DOMContentLoaded', function () {
         initSidebarToggle();
         markCurrentMenu();
-        initTooltips();
         initFreezeTables();
     });
 

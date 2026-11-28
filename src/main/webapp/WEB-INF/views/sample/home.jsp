@@ -13,7 +13,7 @@
     <div class="sidebar-backdrop"></div>
     <jsp:include page="/WEB-INF/views/include/topnav.jsp"/>
 
-    <main class="right_col operation-page" role="main">
+    <main class="right_col" role="main">
         <div class="page-title">
             <h3>퍼블 페이지 목록</h3>
         </div>
@@ -32,7 +32,7 @@
     (function () {
         'use strict';
 
-        var esc = siemens.util.escapeHtml;
+        const esc = siemens.util.escapeHtml;
 
         siemens.dataTable('#menuList', {
             url: '/sample/data/home',

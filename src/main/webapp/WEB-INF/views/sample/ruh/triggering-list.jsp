@@ -77,13 +77,13 @@
     (function () {
         'use strict';
 
-        var CHECK = ['처리 전', '확인중', '완료'];
+        const CHECK = ['처리 전', '확인중', '완료'];
 
-        var form = document.getElementById('searchForm');
-        var baseDate = document.getElementById('baseDate');
+        const form = document.getElementById('searchForm');
+        const baseDate = document.getElementById('baseDate');
 
         // ----- 목록. Admin Check 만 Admin 이 바꿀 수 있다 -----
-        var table = siemens.dataTable('#tableList', {
+        const table = siemens.dataTable('#tableList', {
             url: '/sample/data/ruh-triggering',
             count: '#listCount',
             scroll: 560,

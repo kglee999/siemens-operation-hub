@@ -3,7 +3,7 @@
 <%-- 장비 검색 (Functional Location / Serial No 중 선택 → Search → 일치하는 장비 목록에서 선택).
      SK Request 의 New Request 와 RUH Triggering 이 함께 쓴다. 샘플 장비만 검색되는 정적 조각.
      param: id(필수, 영역 id), extra(목록 넷째 열 제목), extraKey(그 열의 데이터 키), notFound(없을 때 메시지)
-     사용: scripts.jsp 뒤에서  var search = equipSearch('영역 id');  search.value() → 선택한 장비(없으면 null), search.reset() --%>
+     사용: scripts.jsp 뒤에서  const search = equipSearch('영역 id');  search.value() → 선택한 장비(없으면 null), search.reset() --%>
 <div class="equip-search" id="<c:out value='${param.id}'/>"
      data-extra-key="<c:out value='${param.extraKey}'/>" data-not-found="<c:out value='${param.notFound}'/>">
     <div class="siemens-radio mb-2">
@@ -36,7 +36,7 @@
         'use strict';
 
         // 샘플 장비. 실제로는 Search 때 서버에서 조회한다
-        var EQUIPS = [
+        const EQUIPS = [
             { fl: '728-106384', sn: '83864', bl: 'CT', hospital: '성남시의료원', equip: 'SOMATOM Definition Edge', location: '영상의학과 기업검진센터 CT실', contract: 'Contract', active: 'ACTV', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'Yes' },
             { fl: '728-106384', sn: '176964', bl: 'AX', hospital: '한강병원', equip: 'Icono Biplane', location: 'Room #6', contract: 'Warranty', active: 'ACTV', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'No' },
             { fl: '728-106555', sn: '83924', bl: 'CT', hospital: '고려대학교 구로병원', equip: 'SOMATOM Definition Edge', location: '본관 CT실', contract: 'On Call', active: 'ACTV', country: 'KR', serviceBy: 'DONGBO', appBy: '', ruhReady: 'Yes' },
@@ -44,14 +44,14 @@
         ];
 
         return function (id) {
-            var root = document.getElementById(id);
-            var esc = siemens.util.escapeHtml;
-            var prefix = root.querySelector('[data-role=prefix]');
-            var keyword = root.querySelector('[data-role=keyword]');
-            var result = root.querySelector('[data-role=result]');
-            var tbody = result.querySelector('tbody');
-            var extraKey = root.dataset.extraKey;
-            var found = [];
+            const root = document.getElementById(id);
+            const esc = siemens.util.escapeHtml;
+            const prefix = root.querySelector('[data-role=prefix]');
+            const keyword = root.querySelector('[data-role=keyword]');
+            const result = root.querySelector('[data-role=result]');
+            const tbody = result.querySelector('tbody');
+            const extraKey = root.dataset.extraKey;
+            let found = [];
 
             function type() { return root.querySelector('input[type=radio]:checked').value; }
 
@@ -64,7 +64,7 @@
 
             // Functional Location: '728-' + 숫자 6자리,  Serial No: 숫자만
             function syncType() {
-                var fl = type() === 'FL';
+                const fl = type() === 'FL';
                 prefix.hidden = !fl;
                 keyword.maxLength = fl ? 6 : 10;
                 keyword.placeholder = fl ? '6자리 숫자' : '숫자만 입력';
@@ -74,8 +74,8 @@
             keyword.addEventListener('input', function () { keyword.value = keyword.value.replace(/\D/g, ''); });
 
             function search() {
-                var v = keyword.value;
-                var fl = type() === 'FL';
+                const v = keyword.value;
+                const fl = type() === 'FL';
                 found = fl && v.length !== 6 ? [] : EQUIPS.filter(function (e) { return fl ? e.fl === '728-' + v : e.sn === v; });
                 if (!v || !found.length) {
                     tbody.innerHTML = '';
@@ -95,7 +95,7 @@
             return {
                 /** 선택한 장비. 없으면 null */
                 value: function () {
-                    var picked = tbody.querySelector('input:checked');
+                    const picked = tbody.querySelector('input:checked');
                     return picked ? found[picked.value] : null;
                 },
                 reset: function () {

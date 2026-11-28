@@ -17,7 +17,7 @@
     <div class="sidebar-backdrop"></div>
     <jsp:include page="/WEB-INF/views/include/topnav.jsp"/>
 
-    <main class="right_col operation-page" role="main">
+    <main class="right_col" role="main">
         <div class="page-title">
             <h3>724 당직 관리 (<c:out value="${modality}"/>-<c:out value="${region}"/>)</h3>
         </div>
@@ -67,7 +67,7 @@
     (function () {
         'use strict';
 
-        var el = document.getElementById('grid_1');
+        const el = document.getElementById('grid_1');
         siemens.grid(el, {
             data: [{ duty_date: '2026-11-19', region: el.dataset.region, modality: el.dataset.modality, emplName01: '홍길동' }],
             columns: [

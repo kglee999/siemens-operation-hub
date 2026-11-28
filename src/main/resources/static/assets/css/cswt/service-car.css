@@ -1,9 +1,5 @@
 /* 운행기록부 / 차량관리 / 운행기록 통계 (CS Webtool serviceCar) */
 
-/* 시작일 · 종료일 단일 달력 두 개 나란히 (CS Webtool: 180px 입력 두 개) */
-.svc-date-pair { display: flex; flex-wrap: wrap; gap: 10px; }
-.svc-date-pair > .input-group { width: 220px; }
-
 /* 운행기록부 목록: 헤더/첫 열 고정 영역 높이, 열 너비 */
 .svc-record-table > thead > tr > th:first-child,
 .svc-record-table > tbody > tr > td:first-child { min-width: 130px; }
@@ -15,5 +11,3 @@ table.jambo_table.svc-record-table tbody td.a-left { white-space: normal; }
 table.svc-record-table > tfoot > tr.svc-sum > td { background-color: #eee; box-shadow: none; }
 table.svc-record-table > tfoot > tr.svc-sum-value > td { background-color: #fff; font-weight: 700; color: var(--siemens-teal-700); }
 
-/* 두 줄 검색 라벨 (입력제한 / (1개월)): 기본 line-height 2.5 대신 촘촘하게 */
-.search-label.svc-label-2line { display: inline-block; line-height: 1.35; }

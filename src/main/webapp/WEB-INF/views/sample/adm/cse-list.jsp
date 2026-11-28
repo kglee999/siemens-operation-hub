@@ -15,7 +15,7 @@
     <div class="sidebar-backdrop"></div>
     <jsp:include page="/WEB-INF/views/include/topnav.jsp"/>
 
-    <main class="right_col operation-page" role="main">
+    <main class="right_col" role="main">
         <div class="page-title">
             <h3>724 CSE List</h3>
         </div>
@@ -62,11 +62,11 @@
         'use strict';
 
         // 샘플 데이터. DISPATCH 별 입력 가능한 칸 수: Rotation 8, Responsible CSE 1, 그 외 0 (나머지 칸은 노란 배경)
-        var ROTATION = 'Rotation', RESPONSIBLE = 'Responsible CSE';
-        var limit = function (dispatch) { return dispatch === ROTATION ? 8 : (dispatch === RESPONSIBLE ? 1 : 0); };
-        var SUB = { RE: ['부산', '대구', '부산/대구'], RW: ['광주', '대전'], SG: [] };
+        const ROTATION = 'Rotation', RESPONSIBLE = 'Responsible CSE';
+        const limit = function (dispatch) { return dispatch === ROTATION ? 8 : (dispatch === RESPONSIBLE ? 1 : 0); };
+        const SUB = { RE: ['부산', '대구', '부산/대구'], RW: ['광주', '대전'], SG: [] };
 
-        var data = [
+        const data = [
             { region: 'SG', sub_region: '', modality: 'CT', dispatch_type: RESPONSIBLE, engineers1: '홍길동' },
             { region: 'SG', sub_region: '', modality: 'CT', dispatch_type: ROTATION,
                 engineers1: '김철수', engineers2: '이영희', engineers3: '박민수', engineers4: '최지원',
@@ -78,13 +78,13 @@
             { region: 'RW', sub_region: '광주', modality: 'CT', dispatch_type: '1st CSE' }
         ];
 
-        var columns = [
+        const columns = [
             { data: 'region', width: 90, type: 'dropdown', source: ['RE', 'RW', 'SG'], strict: true, allowInvalid: false },
             { data: 'sub_region', width: 110, type: 'dropdown', source: [], strict: true, allowInvalid: false },
             { data: 'modality', width: 110, type: 'dropdown', source: ['ATAX', 'CT', 'MI', 'MR'], strict: true, allowInvalid: false },
             { data: 'dispatch_type', width: 150, type: 'dropdown', source: [ROTATION, RESPONSIBLE, '1st CSE'], strict: true, allowInvalid: false }
         ];
-        for (var n = 1; n <= 8; n++) columns.push({ data: 'engineers' + n, width: 90 });
+        for (let n = 1; n <= 8; n++) columns.push({ data: 'engineers' + n, width: 90 });
 
         siemens.grid('#grid_1', {
             data: data,
@@ -93,20 +93,20 @@
             minRows: 5,
             height: 650,
             cells: function (row, col) {
-                var cp = {};
-                var hot = this.instance;
+                const cp = {};
+                const hot = this.instance;
                 if (!hot) return cp;
-                var prop = hot.colToProp(col);
-                var rowData = hot.getSourceDataAtRow(row) || {};
+                const prop = hot.colToProp(col);
+                const rowData = hot.getSourceDataAtRow(row) || {};
                 if (prop === 'sub_region') {
-                    var subs = SUB[rowData.region] || [];
+                    const subs = SUB[rowData.region] || [];
                     cp.source = subs;
                     cp.readOnly = subs.length === 0;
                     return cp;
                 }
-                var m = /^engineers(\d)$/.exec(prop || '');
+                const m = /^engineers(\d)$/.exec(prop || '');
                 if (m) {
-                    var disabled = Number(m[1]) > limit(rowData.dispatch_type) || rowData.dispatch_type === RESPONSIBLE;
+                    const disabled = Number(m[1]) > limit(rowData.dispatch_type) || rowData.dispatch_type === RESPONSIBLE;
                     cp.className = disabled ? 'htCenter htMiddle hot-empty-row' : 'htCenter htMiddle';
                     cp.readOnly = disabled;
                 }

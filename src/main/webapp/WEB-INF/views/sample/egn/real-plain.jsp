@@ -31,29 +31,29 @@
     (function () {
         'use strict';
 
-        var esc = siemens.util.escapeHtml;
-        var SLOT = 30;          // 30분 한 칸의 너비(px). egn-real.css 의 --rt-slot 과 같은 값
-        var NAME = 180;         // 이름 열 너비(px)
-        var box = document.getElementById('timeline');
+        const esc = siemens.util.escapeHtml;
+        const SLOT = 30;          // 30분 한 칸의 너비(px). egn-real.css 의 --rt-slot 과 같은 값
+        const NAME = 180;         // 이름 열 너비(px)
+        const box = document.getElementById('timeline');
 
         // 시각 → 트랙 안의 위치(px)
         function x(iso) { return realMonitor.minutes(iso) / 30 * SLOT; }
 
         function render(data, first) {
-            var scroll = [box.scrollLeft, box.scrollTop];
+            const scroll = [box.scrollLeft, box.scrollTop];
 
-            var hours = '';
-            for (var h = 0; h < 24; h++) hours += '<div class="rt-hour">' + realMonitor.hourLabel(h) + '</div>';
+            let hours = '';
+            for (let h = 0; h < 24; h++) hours += '<div class="rt-hour">' + realMonitor.hourLabel(h) + '</div>';
 
-            var rows = data.resources.map(function (r) {
-                var bars = data.events.filter(function (e) { return e.resourceId === r.id; }).map(function (e) {
+            const rows = data.resources.map(function (r) {
+                const bars = data.events.filter(function (e) { return e.resourceId === r.id; }).map(function (e) {
                     return '<div class="rt-event" style="left:' + x(e.start) + 'px;width:' + (x(e.end) - x(e.start)) + 'px;background-color:' + e.color + '" data-html="' + esc(e.html) + '">' + e.html + '</div>';
                 }).join('');
                 return '<div class="rt-row"><div class="rt-name' + (r.pmts === 'TS' ? ' rt-ts' : '') + '">' + esc(r.name) + '</div><div class="rt-track">' + bars + '</div></div>';
             }).join('');
 
             // 현재시각 선은 오늘을 볼 때만
-            var now = data.now.substring(0, 10) === data.date ? '<div class="rt-now" style="left:' + (NAME + x(data.now)) + 'px"></div>' : '';
+            const now = data.now.substring(0, 10) === data.date ? '<div class="rt-now" style="left:' + (NAME + x(data.now)) + 'px"></div>' : '';
 
             box.innerHTML = '<div class="rt-inner">' +
                 '<div class="rt-row rt-head"><div class="rt-name">모니터링</div><div class="rt-track rt-hours">' + hours + '</div></div>' +

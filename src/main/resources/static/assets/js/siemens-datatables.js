@@ -6,7 +6,7 @@
  * 사용: 각 화면 JSP 에는 빈 표만 두고, script 에서 siemens.dataTable(표, 옵션) 을 호출한다. DataTables API 객체를 돌려준다.
  *      <table class="table table-striped jambo_table" id="tableList"></table>
  *
- *      var table = siemens.dataTable('#tableList', {
+ *      const table = siemens.dataTable('#tableList', {
  *          url: '/adm/user/list',            // 비동기 조회 주소. JSON 배열 (또는 { data: [...] })
  *          form: '#searchForm',              // 조회 조건 폼. 폼 값이 조건으로 가고, 검색(submit)하면 다시 조회한다
  *          columns: [                        // 열: [데이터 키, 제목] 또는 [데이터 키, 제목, { 추가 옵션 }]
@@ -65,17 +65,10 @@
     // ===========================================================================
     // 기본값
     // ===========================================================================
-    // 검색창/건수 선택을 작은 크기(-sm) 대신 기본 입력 크기(34px)로
-    DataTable.util.object.assignDeep(DataTable.ext.classes, {
-        search: { input: 'form-control' },
-        length: { select: 'form-select' }
-    });
-
     DataTable.util.object.assignDeep(DataTable.defaults, {
         pageLength: 10,
-        lengthMenu: [10, 25, 50, 100],
         autoWidth: false,
-        ordering: false,        // 열 제목 정렬은 우선 끔 (필요한 화면만 ordering: true)
+        ordering: false,        // 열 제목 정렬은 쓰지 않는다 (서버가 준 순서 그대로)
         // 위쪽(건수 선택, 건수 정보, 검색창)은 표시하지 않고, 아래 가운데에 페이징만 둔다
         layout: {
             topStart: null,
@@ -85,25 +78,17 @@
             bottom: 'paging'
         },
         language: {
-            search: '검색',
-            searchPlaceholder: '검색어 입력',
-            lengthMenu: '_MENU_ 건씩 보기',
-            info: '전체 _TOTAL_건 중 _START_ - _END_',
-            infoEmpty: '0건',
-            infoFiltered: '(전체 _MAX_건에서 검색)',
             zeroRecords: '검색 결과가 없습니다.',
             emptyTable: '데이터가 없습니다.',
             loadingRecords: '불러오는 중...',
-            processing: '처리 중...',
-            paginate: { first: '«', previous: '‹', next: '›', last: '»' },
-            aria: { sortAscending: ': 오름차순 정렬', sortDescending: ': 내림차순 정렬' }
+            paginate: { first: '«', previous: '‹', next: '›', last: '»' }
         }
     });
-    // 처음에는 서버(데이터)가 준 순서 그대로 두고, 제목을 누르면 정렬 (빈 배열은 assignDeep 으로 덮어써지지 않아 직접 지정)
+    // 서버(데이터)가 준 순서 그대로 (빈 배열은 assignDeep 으로 덮어써지지 않아 직접 지정)
     DataTable.defaults.order = [];
 
     // ===========================================================================
-    // 열 필터: <th data-filter>
+    // 열 필터 (표 옵션 filter / 열 옵션 filter)
     // ===========================================================================
     const EMPTY = '(빈 값)';
     const str = v => (v === null || v === undefined ? '' : String(v));
@@ -176,7 +161,7 @@
         dt.columns().every(function () {
             const th = this.header();
             const col = this.index();
-            if (!th.hasAttribute('data-filter') && filterCols.indexOf(col) < 0) return;
+            if (filterCols.indexOf(col) < 0) return;
 
             const wrap = document.createElement('span');
             wrap.className = 'dropdown th-filter';
@@ -318,12 +303,10 @@
         if (x.empty) o.language = Object.assign({ emptyTable: x.empty, zeroRecords: x.empty }, o.language);
 
         const filterCols = [];
-        const keys = [];
         if (o.columns) {
             o.columns = o.columns.map((c, i) => {
                 const t = toColumn(c, x.filter);
                 if (t.filter) filterCols.push(i);
-                keys.push(typeof t.column.data === 'string' ? t.column.data : '');
                 return t.column;
             });
         }
@@ -344,17 +327,13 @@
         if (o.data || o.ajax) {
             o.columnDefs = [{ targets: '_all', render: DataTable.render.text() }].concat(o.columnDefs || []);
         }
-        const hasFilter = filterCols.length > 0 || !!target.querySelector('thead th[data-filter]');
         dt = new DataTable(target, o);
-
-        // 엑셀 헤더(siemens.excel.header)가 읽는 th[data-id]
-        keys.forEach((key, i) => { if (key) dt.column(i).header().dataset.id = key; });
 
         dt.reload = function () {
             return new Promise(resolve => { if (x.url) dt.ajax.reload(() => resolve(dt)); else resolve(dt.draw()); });
         };
         dt.clearColumnFilters = function () { dt.draw(); return dt; };
-        if (hasFilter) attachColumnFilters(dt, filterCols);
+        if (filterCols.length > 0) attachColumnFilters(dt, filterCols);
 
         // 조회 조건 폼: 검색(submit)하면 목록만 다시 조회
         if (searchForm) searchForm.addEventListener('submit', e => { e.preventDefault(); dt.reload(); });

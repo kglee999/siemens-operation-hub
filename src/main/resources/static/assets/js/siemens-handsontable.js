@@ -10,7 +10,6 @@
  * 사용: const hot = siemens.grid('#grid', { colHeaders: [...], columns: [...], data: [...] });
  *   - 기본값: 가운데 정렬, 줄 높이 23px, 열 너비는 지정한 대로(stretchH: 'none'), 너비는 .table-responsive 에 맞춤 (영역 너비가 바뀌면 따라감)
  *   - 읽기 전용 열: columns 에 readOnly: true  → 빨간 글자 (not-editable-cell)
- *   - 빈 줄 노란 배경: cells: siemens.grid.emptyRowCells()
  */
 (function () {
     'use strict';
@@ -53,26 +52,8 @@
                 hot.updateSettings({ width: width });
             }).observe(wrap);
         }
-        // cells 콜백이 인스턴스를 참조하는 경우(emptyRowCells) 처음 그릴 땐 인스턴스가 없으므로 한 번 더 그림
+        // cells 콜백이 인스턴스를 참조하는 경우 처음 그릴 땐 인스턴스가 없으므로 한 번 더 그림
         if (options && options.cells) hot.render();
         return hot;
-    };
-
-    /**
-     * cells 옵션용: 읽기 전용이 아닌 칸이 모두 비어 있는 줄에 노란 배경(hot-empty-row).
-     * 예) siemens.grid('#grid', { ..., cells: siemens.grid.emptyRowCells() })
-     */
-    window.siemens.grid.emptyRowCells = function () {
-        return function (row) {
-            const hot = this.instance;   // cells 콜백의 this 는 칸 설정 객체이고 instance 를 가짐
-            if (!hot) return {};
-            const values = hot.getDataAtRow(row) || [];
-            const settings = hot.getSettings().columns;
-            const empty = values.every(function (v, col) {
-                const ro = Array.isArray(settings) && settings[col] && settings[col].readOnly;
-                return ro || v === null || v === undefined || v === '';
-            });
-            return empty ? { className: 'htCenter htMiddle hot-empty-row' } : {};
-        };
     };
 })();

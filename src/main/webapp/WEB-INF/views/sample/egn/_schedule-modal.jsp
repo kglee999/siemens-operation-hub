@@ -194,15 +194,15 @@
     document.addEventListener('DOMContentLoaded', function () {
         'use strict';
 
-        var el = document.getElementById('schedModal');
-        var form = document.getElementById('schedForm');
-        var title = document.getElementById('schedModalTitle');
-        var btnDelete = document.getElementById('schedDelete');
-        var current = null;   // 수정 중인 행 (새 스케쥴이면 null)
+        const el = document.getElementById('schedModal');
+        const form = document.getElementById('schedForm');
+        const title = document.getElementById('schedModalTitle');
+        const btnDelete = document.getElementById('schedDelete');
+        let current = null;   // 수정 중인 행 (새 스케쥴이면 null)
 
         // Work Type 이 Service 일 때만 Service 관련 항목 입력
         function syncService() {
-            var isService = form.elements.work.value === 'Service';
+            const isService = form.elements.work.value === 'Service';
             siemens.form.enable(form.querySelectorAll('[data-service-only]'), isService);
             form.elements.service.required = isService;
         }
@@ -230,16 +230,16 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
-            var data = siemens.form.toObject(form);
+            const data = siemens.form.toObject(form);
             if (data.end <= data.start) { siemens.alert('End Time 은 Start Time 보다 늦어야 합니다.'); return; }
             if (form.elements.name) {
-                var opt = form.elements.name.selectedOptions[0];
+                const opt = form.elements.name.selectedOptions[0];
                 data.team = opt.dataset.team;
                 data.pernr = opt.dataset.pernr;
             }
             ['service', 'hospital', 'equip', 'fl', 'contract', 'notiRel', 'notiNo'].forEach(function (k) { if (data[k] === undefined) data[k] = ''; });
-            var isNew = !current;
-            var row = Object.assign(current || {}, data);
+            const isNew = !current;
+            let row = Object.assign(current || {}, data);
             bootstrap.Modal.getInstance(el).hide();
             if (scheduleModal.onSave) scheduleModal.onSave(row, isNew);
             siemens.toast('저장되었습니다.');

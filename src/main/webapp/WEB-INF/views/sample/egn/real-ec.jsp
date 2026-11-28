@@ -33,13 +33,13 @@
     (function () {
         'use strict';
 
-        var calendar = null;
+        let calendar = null;
 
         function render(data, first) {
-            var resources = data.resources.map(function (r) {
+            const resources = data.resources.map(function (r) {
                 return { id: r.id, title: r.name, extendedProps: { pmts: r.pmts } };
             });
-            var events = data.events.map(function (e, i) {
+            const events = data.events.map(function (e, i) {
                 return { id: i, resourceId: e.resourceId, title: e.title, start: e.start, end: e.end, backgroundColor: e.color, textColor: '#fff', extendedProps: { html: e.html } };
             });
 
@@ -70,7 +70,7 @@
                 eventDidMount: function (info) { realMonitor.popover(info.el, info.event.extendedProps.html); },
                 // TS 엔지니어는 파란 글자
                 resourceLabelContent: function (info) {
-                    var esc = siemens.util.escapeHtml;
+                    const esc = siemens.util.escapeHtml;
                     return { html: '<span' + (info.resource.extendedProps.pmts === 'TS' ? ' class="rt-ts"' : '') + '>' + esc(info.resource.title) + '</span>' };
                 }
             });

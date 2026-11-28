@@ -83,24 +83,25 @@
         'use strict';
 
         // Work Type 별 색 (디자인 가이드 RGB)
-        var COLORS = {
+        const COLORS = {
             Service: '#ec6602', Leave: '#808080', Compen: '#3abfed',
             Office: '#009a38', Training: '#009999', OJT: '#e7001d', 'Mobile Work': '#ffd200'
         };
-        var TYPES = ['Service', 'Leave', 'Compen', 'Office', 'Training', 'OJT', 'Mobile Work'];
+        const TYPES = ['Service', 'Leave', 'Compen', 'Office', 'Training', 'OJT', 'Mobile Work'];
         // Work Type → 색 클래스 (Mobile Work → ws-mobile-work)
         function wsClass(work) { return 'ws-' + work.toLowerCase().replace(/\s+/g, '-'); }
-        var MONITOR = ['등록', '숨김', '취소'];
-        var TODAY = '2026-04-17';   // 샘플 기준일 (실제 화면에서는 오늘)
+        const MONITOR = ['등록', '숨김', '취소'];
+        const TODAY = '2026-04-17';   // 샘플 기준일 (실제 화면에서는 오늘)
 
-        var esc = siemens.util.escapeHtml;
-        var titleText = document.getElementById('msTitleText');
-        var yearText = document.getElementById('msYear');
-        var monthsBox = document.getElementById('msMonths');
-        var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        var menuYear = 2026;
+        const esc = siemens.util.escapeHtml;
+        const titleText = document.getElementById('msTitleText');
+        const yearText = document.getElementById('msYear');
+        const monthsBox = document.getElementById('msMonths');
+        const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        let menuYear = 2026;
 
-        // 조회한 스케쥴 전체 (목록이 가지고 있다)
+        // 조회한 스케쥴 전체 (목록이 가지고 있다). 목록을 만들기 전에 달력이 먼저 부를 수 있어 table 을 위에서 선언한다
+        let table;
         function allRows() { return table ? table.rows().data().toArray() : []; }
 
         // ----- 달력 -----
@@ -119,7 +120,7 @@
             return dow === 0 ? ' ms-sun' : dow === 6 ? ' ms-sat' : '';
         }
 
-        var cal = siemens.calendar('#calendar', {
+        const cal = siemens.calendar('#calendar', {
             headerToolbar: false,
             initialDate: TODAY,
             now: TODAY,
@@ -139,13 +140,13 @@
         });
 
         function currentYm() {
-            var d = cal.getDate();
+            const d = cal.getDate();
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         }
 
         // ----- 목록 (달력에 보이는 달): DataTables, 페이징 없이 세로 스크롤 -----
         // 스케쥴은 한 번 조회해서 달력과 목록이 함께 쓴다. 목록은 달력에 보이는 달만 거른다
-        var table = siemens.dataTable('#tableList', {
+        table = siemens.dataTable('#tableList', {
             url: '/sample/data/schedule',
             count: '#msListCount',   // 목록 건수 (열 필터 적용 후)
             scroll: 420,
@@ -176,14 +177,14 @@
 
         // 달력에 보이는 달의 목록과 Work Type 별 건수
         function renderTable() {
-            var ym = currentYm();
-            var counts = {};
+            const ym = currentYm();
+            const counts = {};
             allRows().forEach(function (r) {
                 if (r.date.substring(0, 7) === ym && r.monitor !== '취소') counts[r.work] = (counts[r.work] || 0) + 1;
             });
             table.draw();
             document.getElementById('msLegend').innerHTML = TYPES.map(function (t) {
-                var n = counts[t] || 0;
+                const n = counts[t] || 0;
                 return '<span class="ms-chip' + (n ? '' : ' zero') + '"><i class="unit ' + wsClass(t) + '"></i>' + t + '<b>' + n + '</b></span>';
             }).join('');
         }
@@ -199,7 +200,7 @@
 
         // ----- 상단 월 이동 -----
         function onMonthChange() {
-            var d = cal.getDate();
+            const d = cal.getDate();
             titleText.textContent = MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
             document.getElementById('msListMonth').textContent = titleText.textContent;
             menuYear = d.getFullYear();
@@ -208,11 +209,11 @@
         }
 
         function renderMonths() {
-            var d = cal.getDate();
+            const d = cal.getDate();
             yearText.textContent = menuYear;
-            var html = '';
-            for (var m = 0; m < 12; m++) {
-                var active = menuYear === d.getFullYear() && m === d.getMonth();
+            let html = '';
+            for (let m = 0; m < 12; m++) {
+                const active = menuYear === d.getFullYear() && m === d.getMonth();
                 html += '<button type="button" class="ms-month' + (active ? ' active' : '') + '" data-month="' + m + '">' + (m + 1) + '월</button>';
             }
             monthsBox.innerHTML = html;
@@ -224,7 +225,7 @@
         document.getElementById('btnYearPrev').addEventListener('click', function () { menuYear--; renderMonths(); });
         document.getElementById('btnYearNext').addEventListener('click', function () { menuYear++; renderMonths(); });
         monthsBox.addEventListener('click', function (e) {
-            var btn = e.target.closest('[data-month]');
+            const btn = e.target.closest('[data-month]');
             if (!btn) return;
             cal.gotoDate(new Date(menuYear, Number(btn.dataset.month), 1));
             bootstrap.Dropdown.getOrCreateInstance(document.getElementById('msTitle')).hide();

@@ -27,12 +27,8 @@
   --siemens-font-family: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif;
 
   /* 틸 팔레트 (홈 타일, 로그인) */
-  --siemens-teal-100: #b3fffd;
-  --siemens-teal-300: #00d5d0;
   --siemens-teal-500: #009999;
-  --siemens-teal-600: #007a77;
   --siemens-teal-700: #005c5a;
-  --siemens-teal-800: #004644;
 
   /* 레이아웃 */
   --siemens-sidebar-bg: #2a3f54;
@@ -92,7 +88,7 @@ h3 { font-size: 24px; }
 h4 { font-size: 18px; }
 a { text-decoration: none; }
 a:hover, a:focus { text-decoration: none; }
-label, .form-label { font-weight: 700; margin-bottom: 5px; }
+label { font-weight: 700; margin-bottom: 5px; }
 ::placeholder { color: #999 !important; opacity: 1; }
 
 /* #BUTTONS ---------------------------------------------------------------- */
@@ -107,14 +103,14 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   --bs-btn-focus-box-shadow: none;
   letter-spacing: normal;
 }
-.btn-sm, .btn-group-sm > .btn {
+.btn-sm {
   --bs-btn-font-size: 12px;
   --bs-btn-line-height: 18px;
   --bs-btn-padding-y: 5px;
   --bs-btn-padding-x: 10px;
   --bs-btn-border-radius: 3px;
 }
-.btn-lg, .btn-group-lg > .btn {
+.btn-lg {
   --bs-btn-font-size: 18px;
   --bs-btn-line-height: 24px;
   --bs-btn-padding-y: 10px;
@@ -187,14 +183,6 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   --bs-btn-active-bg: #c9302c;
   --bs-btn-active-border-color: #ac2925;
 }
-/* Bootstrap 3 btn-xs (일정 카드의 작은 아이콘 버튼) */
-.btn-xs {
-  --bs-btn-font-size: 12px;
-  --bs-btn-line-height: 18px;
-  --bs-btn-padding-y: 1px;
-  --bs-btn-padding-x: 5px;
-  --bs-btn-border-radius: 3px;
-}
 
 /* #FORMS ------------------------------------------------------------------ */
 /* CS Webtool: 14px, 글자 #555, 테두리 #ccc, 모서리 없음, 안쪽 그림자, 높이 34px */
@@ -215,25 +203,15 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
 .input-group-text {
   height: var(--siemens-input-height);
 }
-.form-control.form-control-sm:not(textarea):not([type="file"]):not([type="color"]),
-.form-select.form-select-sm:not([multiple]):not([size]),
-.input-group-sm > .input-group-text {
+.form-control.form-control-sm:not(textarea):not([type="file"]):not([type="color"]), .form-select.form-select-sm:not([multiple]):not([size]) {
   height: var(--siemens-input-height-sm);
   padding: 5px 10px;
   font-size: 12px;
   line-height: 18px;
 }
-.form-control.form-control-lg:not(textarea):not([type="file"]):not([type="color"]),
-.form-select.form-select-lg:not([multiple]):not([size]),
-.input-group-lg > .input-group-text {
-  height: var(--siemens-input-height-lg);
-  padding: 10px 16px;
-  font-size: 18px;
-  line-height: 24px;
-}
 .input-group > .form-control, .input-group > .form-select, .input-group > .input-group-text,
 .input-group > .btn { border-radius: 0 !important; }
-.form-select-sm, .form-select-lg, .form-control-sm, .form-control-lg { border-radius: 0; }
+.form-select-sm, .form-control-sm { border-radius: 0; }
 .form-control::-webkit-date-and-time-value { text-align: left; }
 .form-control::-webkit-datetime-edit { padding: 0; }
 /* CS Webtool 포커스: 테두리만 살짝 진하게, 그림자 없음 */
@@ -243,9 +221,6 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
 }
 .form-control:disabled, .form-control[readonly], .form-select:disabled { background-color: #eee; }
-
-/* 검색 조건 라벨 (CS Webtool .form-inline label) */
-.search-label { font-weight: 700; line-height: 2.5; margin-bottom: 0; padding-right: 10px; }
 
 /* 라디오/체크박스: CS Webtool iCheck flat-green 이미지 그대로 (스위치 제외) */
 .form-check { padding-left: 26px; min-height: 22px; }
@@ -282,17 +257,14 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   .form-check-input[type="checkbox"]:not([role="switch"]) { background-image: url("../image/green@2x.png"); }
 }
 .form-check-label { font-weight: 400; margin-bottom: 0; cursor: pointer; }
-.form-check.form-switch { padding-left: 2.5em; }
-.form-check.form-switch .form-check-input { margin-left: -2.5em; }
 
 /* 검증: 잘못된 칸만 빨간색 표시 (CS Webtool처럼 정상 칸에는 초록 표시 없음) */
-.was-validated .form-control:valid, .form-control.is-valid,
-.was-validated .form-select:valid, .form-select.is-valid {
+.was-validated .form-control:valid, .was-validated .form-select:valid {
   border-color: var(--siemens-input-border);
   background-image: none;
   padding-right: 12px;
 }
-.was-validated .form-select:valid, .form-select.is-valid { padding-right: 36px; background-image: var(--bs-form-select-bg-img); }
+.was-validated .form-select:valid { padding-right: 36px; background-image: var(--bs-form-select-bg-img); }
 .was-validated .form-control:valid:focus, .was-validated .form-select:valid:focus { border-color: #ccd0d7; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075); }
 .was-validated .form-check-input:valid ~ .form-check-label { color: inherit; }
 /* 정상 라디오/체크박스에 Bootstrap 초록 배경이 iCheck 이미지 뒤로 깔리지 않게 */
@@ -300,8 +272,6 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
 .was-validated .form-check-input[type="checkbox"]:not([role="switch"]):valid { background-color: transparent; box-shadow: none; }
 .was-validated .form-control:invalid, .was-validated .form-select:invalid { box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075); }
 .invalid-feedback { font-size: 12px; }
-.form-switch .form-check-input:checked { background-color: var(--siemens-success); border-color: var(--siemens-success-dark); }
-.form-switch .form-check-input:focus { box-shadow: none; border-color: #ccc; }
 
 /* #LAYOUT ----------------------------------------------------------------- */
 .main_container { min-height: 100vh; }
@@ -429,16 +399,8 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
 }
 .child_menu > li > a:hover, .child_menu > li.current-page > a { color: #fff; }
 
-.navbar_footer {
-  margin-top: auto;
-  padding: 20px 15px 30px;
-  text-align: center;
-}
-.navbar_footer a { display: block; color: var(--siemens-sidebar-text); font-size: 12px; font-weight: 500; }
-.navbar_footer a + a { margin-top: 24px; }
-
 /* 아이콘 스프라이트 (CS Webtool spr-common.png) */
-.si-noti, .si-engine, .si-admin, .si-manage {
+.si-noti, .si-admin {
   display: inline-block;
   width: 31px;
   height: 31px;
@@ -447,9 +409,7 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   background-size: 176px 175px;
 }
 .si-noti { background-position: -35px -58px; }
-.si-engine { width: 30px; height: 30px; background-position: 0 -93px; }
 .si-admin { width: 30px; height: 30px; background-position: -114px 0; }
-.si-manage { width: 30px; height: 30px; background-position: -114px -32px; }
 
 /* 상단 바 (높이 73px, #ededed) */
 .top_nav {
@@ -538,9 +498,7 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
 .nav-sm .left_col .scroll-view { overflow: visible; }
 .nav-sm .top_nav, .nav-sm .right_col { margin-left: var(--siemens-sidebar-width-sm); }
 .nav-sm .site_title { justify-content: center; padding: 0; }
-.nav-sm .site_title .brand-text,
-.nav-sm .side-menu > li > a .chevron,
-.nav-sm .navbar_footer { display: none; }
+.nav-sm .site_title .brand-text, .nav-sm .side-menu > li > a .chevron { display: none; }
 .nav-sm .side-menu { margin-top: 10px; }
 .nav-sm .side-menu > li > a {
   flex-direction: column;
@@ -607,18 +565,7 @@ label, .form-label { font-weight: 700; margin-bottom: 5px; }
   background: #fff;
   border: 1px solid var(--siemens-panel-border);
 }
-.x_title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 2px solid var(--siemens-panel-border);
-  padding: 1px 5px 6px;
-  margin-bottom: 10px;
-}
-.x_title h2 { margin: 5px 0 6px; font-size: 18px; font-weight: 400; color: #73879c; }
-.x_title h2 small { margin-left: 10px; color: #bdbdbd; font-size: 13px; }
 .x_content { padding: 0 5px 6px; margin-top: 5px; }
-.col-center { text-align: center; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .btn-row.center { justify-content: center; }
 .btn-row.end { justify-content: flex-end; }
@@ -659,13 +606,6 @@ table.jambo_table tbody tr.selected > td {
 }
 td.a-left { text-align: left !important; }
 td.a-bold { font-weight: 700; }
-.table-count { margin: 0 0 5px; }
-.table-count strong { color: var(--siemens-teal-700); }
-
-/* 체크박스 열 */
-table.jambo_table .col-check { width: 40px; padding-top: 6px; padding-bottom: 6px; }
-table.jambo_table .col-check .form-check-input { margin: 0; }
-table.jambo_table tbody tr:has(.col-check) { cursor: pointer; }
 
 /* 합계 행 / 강조 값 / 빈 목록 */
 table.jambo_table tfoot td {
@@ -675,7 +615,6 @@ table.jambo_table tfoot td {
   background: #f0f2f4;
   border-top: 2px solid #ddd;
 }
-table.jambo_table td.text-extra { color: #d9534f; }
 table.jambo_table tbody tr.no-data > td { padding: 30px 8px; color: #73879c; }
 table.jambo_table tbody tr.no-data:hover > td { background: transparent; }
 
@@ -693,8 +632,6 @@ table.jambo_table tbody tr.no-data:hover > td { background: transparent; }
 .table-freeze > .table > thead tr:first-child th:first-child { left: 0; z-index: 3; }
 .table-freeze > .table > tfoot td { position: sticky; bottom: 0; z-index: 1; }
 .table-freeze > .table > tfoot td:first-child { z-index: 2; background-color: #f0f2f4; }
-/* 합계처럼 colspan 으로 합친 줄은 첫 칸을 고정하지 않음: <tr class="no-freeze"> */
-.table-freeze > .table > tbody > tr.no-freeze > td { position: static; }
 
 /* 페이지네이션 (13px, 33px, 활성 #005c5a) */
 .pagination {
@@ -755,7 +692,6 @@ table.jambo_table tbody tr.no-data:hover > td { background: transparent; }
 .modal-title .text-navy.sub-line { display: block; margin: 4px 0 0; }
 /* 모달 라벨은 label/span 모두 굵게 (라디오 묶음 라벨 포함) */
 .modal-body .col-form-label { font-weight: 700; }
-.text-confirm { color: #337ab7; }
 .check-status { font-weight: 700; white-space: nowrap; }
 
 /* #CSWT COMMON (CS Webtool 여러 화면이 같이 쓰는 요소) ------------------------ */
@@ -763,14 +699,6 @@ table.jambo_table tbody tr.no-data:hover > td { background: transparent; }
 .ln_solid { border-top: 1px solid #e5e5e5; margin: 20px 0; height: 0; }
 /* 빨간 경고 한 줄 (RPA 장애 공지 등) */
 .alert-line { color: #e74c3c; font-size: 16px; font-weight: 500; margin-bottom: 10px; }
-.text-red, table.jambo_table td.text-red { color: #e74c3c; }
-.text-blue, table.jambo_table td.text-blue { color: #0067bd; }
-/* 긴 검색 라벨(예: 엔지니어 한글명)이 좁은 칸에서 두 줄이 될 때 */
-.search-label.label-wrap { line-height: 1.3; word-break: keep-all; }
-/* 패널 안 소제목 (h3 + 도움말 아이콘) */
-.section-title { margin: 5px 0 10px; font-size: 18px; color: var(--siemens-heading); }
-.section-title .bi-question-circle { font-size: 16px; color: #73879c; cursor: help; vertical-align: 1px; }
-.tooltip-inner { text-align: left; max-width: 300px; }
 /* 연한 회색 상자 (Bootstrap 3 .well: 연/월/주 선택, 월 제목) */
 .well { min-height: 20px; padding: 15px; margin-bottom: 10px; background: #f5f5f5; border: 1px solid #e3e3e3; border-radius: 4px; box-shadow: inset 0 1px 1px rgba(0,0,0,.05); }
 
@@ -781,59 +709,16 @@ table.jambo_table tbody tr.no-data:hover > td { background: transparent; }
 .legend .now { display: inline-block; width: 2px; height: 14px; margin-right: 5px; vertical-align: -2px; background: #f00; }
 
 /* 팀/일정 유형 색 (CS Webtool bg-*, Java ScheduleType 과 같은 값) */
-.bg-sn { background-color: #1e90ff !important; color: #fff; }   /* CSE */
-.bg-ss { background-color: #e32d2d !important; color: #fff; }   /* APP/학술 */
-.bg-rw { background-color: #ffe13b !important; color: #333; }   /* RSC */
-.bg-re { background-color: #229b4c !important; color: #fff; }   /* CH */
-.bg-etc, .bg-sh { background-color: #acacac !important; color: #fff; }
+.bg-etc { background-color: #acacac !important; color: #fff; }
 .bg-trav { background-color: #61cef7 !important; color: #fff; } /* Compen */
 .bg-osr { background-color: #0067bd !important; color: #fff; }  /* Working/OSR */
-.bg-crm { background-color: #004a80 !important; color: #fff; }
-.bg-xp { background-color: #5bb1d4 !important; color: #fff; }
-.bg-app { background-color: #ff69b4 !important; color: #fff; }
-.bg-standby { background-color: #5ba044 !important; color: #fff; }     /* Office(Standby) */
-.bg-not-standby { background-color: #2f4f4f !important; color: #fff; } /* Office(Standby불가) */
-.bg-sum { background-color: #f9dd49 !important; }
 .bg-sums { background-color: #f6b266 !important; }               /* Travel To */
 /* 근무시간 경고 셀 (조기경보 36h/연장 6h, 경고 38h/연장 9h, 소계) - Bootstrap bg-warning 과 겹치지 않게 cell-* */
 table.jambo_table td.cell-warning, .legend .cell-warning { background-color: #ffff80; }
 table.jambo_table td.cell-delay, .legend .cell-delay { background-color: #ffa7a7; }
-table.jambo_table tr.row-total > td, table.jambo_table td.cell-total { background-color: #eee; font-weight: 700; }
+table.jambo_table tr.row-total > td { background-color: #eee; font-weight: 700; }
 /* table-striped 의 줄무늬(inset box-shadow)가 경고색을 덮지 않도록 */
-table.jambo_table td.cell-warning, table.jambo_table td.cell-delay,
-table.jambo_table tr.row-total > td, table.jambo_table td.cell-total { box-shadow: none; }
-
-/* 클릭하면 열리는 설명 레이어 (CS Webtool layer-detail) */
-.layer-wrap { position: relative; display: inline-block; }
-.layer-detail-btn { font-weight: 700; color: #0067bd; text-decoration: none; }
-.layer-detail {
-  display: none; position: absolute; top: 26px; right: -10px; z-index: 20;
-  width: 220px; padding: 12px 15px; background: #fff; border: 1px solid #ccc; border-radius: 5px;
-  box-shadow: 0 3px 8px rgba(0,0,0,.12); text-align: left; white-space: normal; color: #333;
-}
-.layer-detail::before { content: ""; position: absolute; top: -8px; right: 20px; border: 8px solid transparent; border-top: 0; border-bottom-color: #ccc; }
-.layer-detail::after { content: ""; position: absolute; top: -7px; right: 21px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
-.layer-wrap.open .layer-detail { display: block; }
-.layer-detail .layer-title { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid #e5e5e5; font-weight: 700; }
-.layer-detail ul { margin: 0; padding-left: 16px; }
-
-/* 표 칸 안 세로 버튼 묶음 (724 Call 후속 처리: 140px 고정 폭) */
-.btn-stack { display: inline-flex; flex-direction: column; gap: 4px; width: 140px; }
-.btn-stack > .btn { width: 100%; }
-
-/* UI 컴포넌트 샘플 화면 전용 (요소 설명 글자 / 색 견본) */
-.comp-label { margin: 0 0 6px; font-weight: 700; color: #555; }
-.comp-note { margin: 6px 0 0; font-size: 12px; color: #999; }
-.type-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-.type-swatches > span { display: inline-block; min-width: 72px; padding: 4px 10px; border-radius: 3px; text-align: center; font-size: 12px; }
-
-/* 시간 입력: HHMM 밑줄 입력 / 시:분 선택 */
-.input-time { width: 100px; border: 0; border-bottom: 1px solid #333; border-radius: 0; box-shadow: none; text-align: center; }
-.input-time:focus { box-shadow: none; border-bottom-color: var(--siemens-success); }
-/* 좁은 칸이라 검증 오류 아이콘이 숫자를 가리지 않게 아이콘 없이 빨간 밑줄만 */
-.was-validated .input-time:invalid, .input-time.is-invalid { padding-right: 12px; background-image: none; border-bottom-color: var(--bs-form-invalid-border-color); }
-.time-select { display: inline-flex; align-items: center; gap: 4px; }
-.time-select .form-select { width: auto; min-width: 73px; }
+table.jambo_table td.cell-warning, table.jambo_table td.cell-delay, table.jambo_table tr.row-total > td { box-shadow: none; }
 
 /* 읽기 전용 값 표시 (모달 상세의 라벨 옆 텍스트) */
 .form-static { padding-top: 7px; min-height: 34px; margin: 0; }
@@ -848,45 +733,13 @@ table.jambo_table tr.row-total > td, table.jambo_table td.cell-total { box-shado
 /* 엑셀 업로드 결과 */
 .upload-result { height: 300px; margin: 0; padding: 10px; overflow: auto; background: #f5f5f5; border: 1px solid #ccc; border-radius: 4px; font-size: 12px; white-space: pre-wrap; }
 
-/* 편집 표 (Handsontable 대신 셀 안 입력칸): 읽기 전용 셀은 빨간 글자, 빈 줄은 노란 배경 */
-table.jambo_table.table-edit td { padding: 4px; }
-table.jambo_table.table-edit td > .form-control,
-table.jambo_table.table-edit td > .form-select { height: 28px; min-height: 28px; padding: 2px 6px; font-size: 13px; text-align: center; box-shadow: none; }
-table.jambo_table.table-edit td.not-editable { color: #ff253a; background: #fafafa; }
-table.jambo_table.table-edit tr.row-empty > td { background-color: #fff3cd; }
-table.jambo_table.table-edit th.row-head, table.jambo_table.table-edit td.row-head { width: 40px; color: #777; background: #f3f3f3; }
-
 /* 전체 화면 로딩 표시 (siemens.loading.show/hide) */
 .siemens-loading { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.3); }
 .siemens-loading .spinner-border { width: 3rem; height: 3rem; color: #fff; }
 
-/* #DUTY (당직 관리: 지역별 GG 표)------------------------------------------- */
-.duty-time { color: #555; }
-.duty-time strong { margin-left: 6px; color: var(--siemens-teal-700); }
-.duty-area-title { margin: 10px 0 8px; font-size: 18px; color: var(--siemens-heading); }
-.duty-area-title:first-child { margin-top: 0; }
-.duty-table { margin-bottom: 15px; }
-.duty-table td h4 { margin: 0; font-size: 18px; }
-table.jambo_table.duty-table tbody td.duty-engineers { white-space: normal; min-width: 400px; }
-.duty-chip { margin: 2px 5px 2px 0; }
-.duty-chip .btn-duty-delete { color: #999; padding-left: 9px; padding-right: 9px; }
-.duty-chip .btn-duty-delete:hover { color: #d9534f; }
-.duty-cse-text, .duty-empty { color: #999; }
-/* 배정타입에 따라 표시 전환: CSE 면 엔지니어/추가 버튼 숨김, EGN 이면 CSE 안내 숨김 */
-.duty-table tr[data-type="CSE"] .duty-chip,
-.duty-table tr[data-type="CSE"] .duty-empty,
-.duty-table tr[data-type="CSE"] .btn-duty-add,
-.duty-table tr[data-type="EGN"] .duty-cse-text { display: none; }
-
 /* #DATATABLES (jambo_table 과 같은 모양으로)-------------------------------- */
 .dt-container { font-size: 13px; }
-.dt-container .dt-search label,
-.dt-container .dt-length label { font-weight: 700; padding-right: 10px; margin: 0; }
 /* 검색창/건수 선택은 공통 입력 크기(.form-control / .form-select)를 그대로 따른다 */
-.dt-container .dt-length select.form-select { min-width: 70px; width: auto; display: inline-block; margin-right: 6px; }
-.dt-container .dt-info { display: inline-block; margin-left: 15px; }
-.dt-container .dt-search input.form-control { width: 200px; display: inline-block; margin-left: 0; }
-.dt-container .dt-info { padding-top: 0; color: var(--siemens-text); }
 .dt-container .dt-paging .pagination { margin: 0; }
 .dt-container > .row { margin: 0; }
 .dt-container > .row > [class*="col-"] { padding: 0; }
@@ -896,14 +749,9 @@ table.dataTable.jambo_table { margin: 0 !important; border-collapse: collapse !i
 table.dataTable.jambo_table > thead > tr > th,
 table.dataTable.jambo_table > tbody > tr > td { text-align: center; }
 table.dataTable.jambo_table > tbody > tr > td.a-left { text-align: left; }
-table.dataTable.jambo_table > thead > tr > th.dt-orderable-asc,
-table.dataTable.jambo_table > thead > tr > th.dt-orderable-desc,
-table.dataTable.jambo_table > thead > tr > th.dt-ordering-asc,
-table.dataTable.jambo_table > thead > tr > th.dt-ordering-desc { padding-right: 24px; }
 /* DataTables CSS가 헤더 배경을 덮어쓰므로 더 구체적인 선택자로 다시 지정 */
 table.table.dataTable.jambo_table > thead > tr > th { background-color: rgba(52, 73, 94, .15); box-shadow: none; }
 table.table.dataTable.jambo_table > thead > tr > th:hover { background-color: rgba(52, 73, 94, .22); }
-table.dataTable.jambo_table > thead .dt-column-order { color: var(--siemens-link); }
 /* 세로 스크롤(data-scroll-y / scrollY) 표: 제목 줄과 본문이 나뉘어 그려지므로 테두리를 맞춤 */
 .dt-container .dt-scroll { border: 1px solid rgba(221, 221, 221, .78); }
 .dt-container .dt-scroll-body { border-bottom: 0 !important; }
@@ -928,7 +776,6 @@ table.dataTable.jambo_table > thead .dt-column-order { color: var(--siemens-link
 .siemens-calendar [role="columnheader"] { font-weight: 700; }
 
 /* #TABLE FILTER (siemens-datatables.js: 열 제목의 ▼ 버튼과 값 선택 메뉴) ------------ */
-th[data-filter] { white-space: nowrap; }
 .th-filter { display: inline-block; margin-left: 6px; vertical-align: 1px; font-weight: 400; }
 .th-filter-btn { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 1px solid #b5bcc3; border-radius: 2px; background: #fff; color: #555; font-size: 8px; line-height: 1; }
 .th-filter-btn:hover { border-color: #8a939b; color: #333; }
@@ -947,35 +794,6 @@ th[data-filter] { white-space: nowrap; }
 /* 읽기 전용 칸 빨간 글자 / 빈 줄 노란 배경 (CS Webtool style-custom.css 와 같은 값) */
 .handsontable td.not-editable-cell, .not-editable-cell { color: #ff253a; }
 .handsontable td.hot-empty-row, .hot-empty-row { background-color: #fff3cd !important; }
-
-/* #HOME QUICK MENU (CS Webtool my_menu) ----------------------------------- */
-.my_menu ul {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-.my_menu li a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 170px;
-  text-align: center;
-}
-.my_menu li .bi { font-size: 56px; line-height: 1; }
-.my_menu li span { display: block; margin-top: 10px; }
-.my_menu li:nth-child(6n+1) { background: var(--siemens-teal-100); }
-.my_menu li:nth-child(6n+2) { background: var(--siemens-teal-300); }
-.my_menu li:nth-child(6n+3) { background: var(--siemens-teal-500); }
-.my_menu li:nth-child(6n+4) { background: var(--siemens-teal-600); }
-.my_menu li:nth-child(6n+5) { background: var(--siemens-teal-700); }
-.my_menu li:nth-child(6n+6) { background: var(--siemens-teal-800); }
-.my_menu li:nth-child(6n+1) a, .my_menu li:nth-child(6n+2) a { color: var(--siemens-teal-800); }
-.my_menu li:nth-child(6n+3) a, .my_menu li:nth-child(6n+4) a,
-.my_menu li:nth-child(6n+5) a, .my_menu li:nth-child(6n+6) a { color: #fff; }
 
 /* #LOGIN (CS Webtool login 화면과 같은 구성/크기) ------------------------------ */
 body.login {
@@ -1028,11 +846,6 @@ body.login {
   .login_content h2 { font-size: 14px; }
 }
 
-/* #ERROR ------------------------------------------------------------------ */
-.error-page { padding: 80px 20px; text-align: center; }
-.error-page .error-code { font-size: 90px; font-weight: 300; color: var(--siemens-teal-500); line-height: 1; }
-.error-page h2 { margin: 20px 0 10px; font-size: 22px; }
-
 /* #OPERATION HUB 공통 크기 / 화면 (HR Table 기준, 724 CSE List·Dispatch·History·당직 관리 포함) ------
    Operation Hub 공통 크기 (gb-siemens style-custom.css 의 .operation-page 를 Bootstrap 5 로 옮김, HR Table 기준).
    본문(.right_col)과 모달(.modal) 모든 화면에 적용: 본문 12px, 제목 h3 16px / h4 13px,
@@ -1057,7 +870,6 @@ body.login {
 :is(.right_col, .modal) .col-form-label,
 :is(.right_col, .modal) small,
 :is(.right_col, .modal) .guide-text { font-size: 12px; }
-:is(.right_col, .modal) .search-label { line-height: 28px; }
 :is(.right_col, .modal) .col-form-label { padding-top: 4px; padding-bottom: 4px; line-height: 18px; }
 
 /* 입력 */
@@ -1245,8 +1057,6 @@ body.login {
   border-radius: var(--siemens-radius-lg);
   box-shadow: 0 1px 2px rgba(42, 63, 84, .05);
 }
-.x_title { border-bottom-color: var(--siemens-line); }
-.x_title h2 { font-weight: 600; color: #2a3f54; font-size: 16px; }
 
 /* 입력: 안쪽 그림자 대신 포커스 테두리 */
 .form-control, .form-select, .input-group-text { border-radius: var(--siemens-radius); }

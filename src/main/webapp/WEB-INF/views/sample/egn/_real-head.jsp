@@ -40,10 +40,10 @@
     window.realMonitor = (function () {
         'use strict';
 
-        var INTERVAL = 30000;   // 갱신 주기(ms)
+        const INTERVAL = 30000;   // 갱신 주기(ms)
 
         // 일정 종류별 색 (CS Webtool egn_real.jsp 와 같은 값)
-        var COLORS = {
+        const COLORS = {
             WORKING: '#0067bd', OSR: '#0067bd', TRAV_TO: '#f6b266', OFFICE_STANDBY: '#5ba044',
             OFFICE_NOT_STANDBY: '#2f4f4f', COMPEN: '#61cef7', LEAVE: '#acacac'
         };
@@ -52,9 +52,9 @@
 
         // 일정 글자: 제목 / 시작 - 종료 / 걸린 시간 (CS Webtool 과 같은 3줄)
         function decorate(e) {
-            var diff = minutes(e.end) - minutes(e.start);
-            var h = Math.floor(diff / 60), m = diff % 60;
-            var esc = siemens.util.escapeHtml;
+            const diff = minutes(e.end) - minutes(e.start);
+            const h = Math.floor(diff / 60), m = diff % 60;
+            const esc = siemens.util.escapeHtml;
             e.color = COLORS[e.eventType] || '#3788d8';
             e.lines = [e.title, e.start.substring(11, 16) + ' - ' + e.end.substring(11, 16), h === 0 ? m + '분' : m === 0 ? h + '시간' : h + '시간 ' + m + '분'];
             e.html = e.lines.map(esc).join('<br>');
@@ -77,7 +77,7 @@
              * 조회는 siemens.fetch (fetch). 주기 조회는 로딩 표시를 끄고, 실패해도 다음 주기에 다시 시도한다.
              */
             start: function (render) {
-                var form = document.getElementById('searchForm');
+                const form = document.getElementById('searchForm');
                 form.elements.date.value = siemens.util.today('yyyy-MM-dd');
 
                 function load(first) {

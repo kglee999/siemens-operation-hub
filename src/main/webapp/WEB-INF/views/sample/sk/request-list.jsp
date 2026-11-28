@@ -83,13 +83,13 @@
     (function () {
         'use strict';
 
-        var STATUS = ['발행 전', '확인 중', '발행완료', '승인불가'];
+        const STATUS = ['발행 전', '확인 중', '발행완료', '승인불가'];
 
-        var form = document.getElementById('searchForm');
-        var baseMonth = document.getElementById('baseMonth');
+        const form = document.getElementById('searchForm');
+        const baseMonth = document.getElementById('baseMonth');
 
         // ----- 목록. 발행여부만 Admin 이 바꿀 수 있다 -----
-        var table = siemens.dataTable('#tableList', {
+        const table = siemens.dataTable('#tableList', {
             url: '/sample/data/sk-request',
             count: '#listCount',
             scroll: 560,

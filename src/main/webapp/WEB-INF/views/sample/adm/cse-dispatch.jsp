@@ -13,7 +13,7 @@
     <div class="sidebar-backdrop"></div>
     <jsp:include page="/WEB-INF/views/include/topnav.jsp"/>
 
-    <main class="right_col operation-page" role="main">
+    <main class="right_col" role="main">
         <div class="page-title">
             <h3>724 CSE Dispatch</h3>
         </div>
@@ -87,7 +87,7 @@
     (function () {
         'use strict';
 
-        var REASON = ['다른서비스', 'Leave', 'Training', '통화불가', '근무시간 40시간 초과', '연장근무시간 11시간 초과', '기타'];
+        const REASON = ['다른서비스', 'Leave', 'Training', '통화불가', '근무시간 40시간 초과', '연장근무시간 11시간 초과', '기타'];
 
         // Available CSE List. 불가사유는 Dispatch 가 '불가', Remark 는 불가사유가 '기타' 일 때만 입력
         siemens.dataTable('#dispatchList', {

@@ -90,27 +90,27 @@
         'use strict';
 
         // 표시 순서대로의 열 [키, 제목]. region / modality 는 상단 Filter 용으로만 쓴다.
-        var COLS = [
+        const COLS = [
             ['date', 'Date'], ['team', 'Team'], ['name', 'Name'], ['pernr', 'Personnel No.'], ['travelTo', 'Travel to'], ['arrival', 'Arrival'],
             ['start', 'Start Time'], ['end', 'End Time'], ['work', 'Work Type'], ['service', 'Service'], ['standby', 'Standby'], ['call', '통화연결'],
             ['hospital', 'Hospital Name'], ['equip', 'Equipment Name'], ['fl', 'Functional Location'], ['contract', 'Contract Status'],
             ['salesApproval', 'Sales Approval'], ['notiRel', 'Noti Release'], ['notiNo', 'Noti No.'], ['desc', 'Description'],
             ['priority', 'Priority'], ['notiType', 'Noti Type'], ['code', 'Code'], ['customer', 'Customer Name']
         ];
-        var ELLIPSIS = { hospital: 1, equip: 1, desc: 1 };
+        const ELLIPSIS = { hospital: 1, equip: 1, desc: 1 };
 
         // 새로 등록한 스케쥴의 빈 항목 채우기
         function row(o) {
-            var r = { region: 'SG', modality: 'CT', monitor: '등록' };
+            const r = { region: 'SG', modality: 'CT', monitor: '등록' };
             COLS.forEach(function (c) { r[c[0]] = ''; });
             return Object.assign(r, o);
         }
 
-        var form = document.getElementById('searchForm');
-        var baseDate = document.getElementById('baseDate');
+        const form = document.getElementById('searchForm');
+        const baseDate = document.getElementById('baseDate');
 
         // ----- 목록: 페이징 없이 세로 스크롤. 모든 열에 열 필터 -----
-        var table = siemens.dataTable('#tableList', {
+        const table = siemens.dataTable('#tableList', {
             url: '/sample/data/schedule-all',
             count: '#tsCount',
             scroll: 560,
@@ -141,7 +141,7 @@
         document.getElementById('btnNew').addEventListener('click', function () { scheduleModal.open({ date: baseDate.value }); });
         // 샘플은 화면의 목록만 바꾼다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
         scheduleModal.onSave = function (r, isNew) {
-            var list = table.rows().data().toArray();
+            const list = table.rows().data().toArray();
             setRows(isNew ? list.concat(row(r)) : list);
         };
         scheduleModal.onDelete = function (r) {

@@ -105,14 +105,14 @@
     (function () {
         'use strict';
 
-        var RBD = ['YYY', 'YYN', 'YNY', 'YNN', 'NYY', 'NYN', 'NNY', 'NNN'];
+        const RBD = ['YYY', 'YYN', 'YNY', 'YNN', 'NYY', 'NYN', 'NNY', 'NNN'];
 
-        var form = document.getElementById('searchForm');
+        const form = document.getElementById('searchForm');
 
-        var rbdSelect = siemens.dataTable.render.select(RBD, { label: 'RBD', field: 'rbd', blank: true });
+        const rbdSelect = siemens.dataTable.render.select(RBD, { label: 'RBD', field: 'rbd', blank: true });
 
         // 직원마다 대상 장비 전체가 한 줄씩 온다
-        var table = siemens.dataTable('#skillList', {
+        const table = siemens.dataTable('#skillList', {
             url: '/sample/data/skill',
             columns: [
                 ['name', 'Name(KR)'],
@@ -133,8 +133,8 @@
             // 목록 선택 카드의 값은 조회한 데이터에서 채운다 (고른 값은 유지)
             onLoad: function (rows) {
                 ['region', 'modality', 'name', 'equip', 'fl', 'sn'].forEach(function (key) {
-                    var el = form.elements[key];
-                    var values = Array.from(new Set(rows.map(function (r) { return r[key]; }))).sort();
+                    const el = form.elements[key];
+                    const values = Array.from(new Set(rows.map(function (r) { return r[key]; }))).sort();
                     el.innerHTML = '<option value="">All</option>' + siemens.util.options(values, el.value);
                 });
             }

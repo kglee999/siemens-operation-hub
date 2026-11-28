@@ -68,19 +68,19 @@
     (function () {
         'use strict';
 
-        var source = ['PM', 'TS'];
-        var people = [['20000001', '김철수'], ['20000002', '이영희'], ['20000003', '박민수'], ['20000004', '최지원'], ['20000005', '정하늘'], ['20000006', '강서준']];
-        var data = people.map(function (p, i) {
-            var row = { emplNumP58: p[0], cse: p[1] };
-            for (var m = 1; m <= 12; m++) row['month' + m] = (i + m) % 3 === 0 ? 'TS' : 'PM';
+        const source = ['PM', 'TS'];
+        const people = [['20000001', '김철수'], ['20000002', '이영희'], ['20000003', '박민수'], ['20000004', '최지원'], ['20000005', '정하늘'], ['20000006', '강서준']];
+        const data = people.map(function (p, i) {
+            const row = { emplNumP58: p[0], cse: p[1] };
+            for (let m = 1; m <= 12; m++) row['month' + m] = (i + m) % 3 === 0 ? 'TS' : 'PM';
             return row;
         });
-        var columns = [
+        const columns = [
             { data: 'emplNumP58', width: 110, editor: false, readOnly: true },
             { data: 'cse', width: 190, editor: false, readOnly: true }
         ];
-        var headers = ['사번', 'CSE'];
-        for (var m = 1; m <= 12; m++) {
+        const headers = ['사번', 'CSE'];
+        for (let m = 1; m <= 12; m++) {
             columns.push({ data: 'month' + m, width: 98, type: 'dropdown', source: source });
             headers.push(m + '월');
         }
