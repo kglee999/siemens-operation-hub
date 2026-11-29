@@ -97,7 +97,7 @@
             ],
             // Admin Check 변경. 완료면 요청자에게 메일 발송 (샘플은 화면의 값만 바꾼다)
             onEdit: function (r) {
-                siemens.toast(r.check === '완료' ? '완료 처리했습니다. 요청자에게 완료 메일이 발송됩니다.' : 'Admin Check를 변경했습니다.', 'success');
+                siemens.alert(r.check === '완료' ? '완료 처리했습니다. 요청자에게 완료 메일이 발송됩니다.' : 'Admin Check를 변경했습니다.');
             }
         });
 

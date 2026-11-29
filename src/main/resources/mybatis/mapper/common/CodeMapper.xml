@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 공통 코드 (siemens_code) -->
+<mapper namespace="com.operation.hub.common.mapper.CodeMapper">
+
+    <!-- 한 타입의 사용 중인 코드 목록 -->
+    <select id="findCodeList" parameterType="string" resultType="CodeVO">
+        select idx
+             , type
+             , type_nm
+             , code
+             , name
+             , sn
+          from siemens_code
+         where use_yn = 1
+           and type = #{type}
+         order by sn, idx
+    </select>
+</mapper>

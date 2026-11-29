@@ -148,7 +148,6 @@
 
         // ----- 조회 월 이동 -----
         const nav = siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
-        document.getElementById('btnExcel').addEventListener('click', function () { siemens.toast('엑셀 파일을 다운로드합니다.', 'success'); });
 
         // ----- New Request -----
         const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('skModal'));
@@ -194,7 +193,7 @@
             const dongle = form.elements.dongle.value.trim();
             const summary = ['SK Type : ' + type, 'Level : ' + level, 'BL : ' + bl, 'Hospital Name : ' + e.hospital, 'Equipment Name : ' + e.equip,
                 'Contract Status : ' + e.contract, 'Functional Location : ' + e.fl, 'Serial No : ' + e.sn, 'Dongle ID : ' + dongle, '', '요청하시겠습니까?'].join('\n');
-            if (!await siemens.confirm(summary, { okText: '저장' })) return;
+            if (!await siemens.confirm(summary)) return;
 
             const now = new Date();
             // 샘플은 화면의 목록 맨 위에 넣는다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
@@ -208,7 +207,7 @@
             modal.hide();
             nav.set(now);   // 요청한 달로 이동
             table.draw();
-            siemens.toast('서비스키 발행을 요청했습니다.', 'success');
+            siemens.alert('서비스키 발행을 요청했습니다.');
         });
 
     })();

@@ -103,7 +103,7 @@
                 ['status', '발행여부', { className: 'req-state', select: STATUS }]
             ],
             // 발행여부 변경 (샘플은 화면의 값만 바꾼다)
-            onEdit: function () { siemens.toast('발행여부를 변경했습니다.', 'success'); }
+            onEdit: function () { siemens.alert('발행여부를 변경했습니다.'); }
         });
 
         // 조회 월 + 메인 필터 (Team / Company / FL / Serial No / 발행여부)
@@ -116,7 +116,6 @@
 
         // ----- 조회 월 이동 -----
         siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
-        document.getElementById('btnExcel').addEventListener('click', function () { siemens.toast('엑셀 파일을 다운로드합니다.', 'success'); });
     })();
 </script>
 </body>

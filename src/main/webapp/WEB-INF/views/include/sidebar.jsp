@@ -21,9 +21,6 @@
                     <div class="collapse" id="menu-home">
                         <ul class="child_menu">
                             <li><a href="<c:url value='/sample/user/sso-login'/>">SSO LOGIN</a></li>
-                            <li><a href="<c:url value='/sample/com/privacy'/>">개인정보 처리방침</a></li>
-                            <li><a href="<c:url value='/sample/com/terms'/>">Terms of Use</a></li>
-                            <li><a href="<c:url value='/sample/com/account-request'/>">계정 등록이 필요하신가요?</a></li>
                         </ul>
                     </div>
                 </li>
@@ -112,7 +109,7 @@
                 </li>
 
                 <li>
-                    <a href="#" data-modal-url="<c:url value='/sample/com/account-form'/>">
+                    <a href="#" id="btn-my-account">
                         <i class="bi bi-person-circle"></i><span class="menu-label">My Account</span>
                     </a>
                 </li>
@@ -124,7 +121,7 @@
                     </a>
                     <div class="collapse" id="menu-adm">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/adm/hr-table'/>">HR Table</a></li>
+                            <li><a href="<c:url value='/admin/hr-table'/>">HR Table</a></li>
                             <li><a href="<c:url value='/sample/adm/pmts'/>">PM/TS 그룹 관리</a></li>
                             <li><a href="<c:url value='/sample/adm/skill-dashboard'/>">Skill Dashboard</a></li>
                         </ul>
@@ -132,5 +129,11 @@
                 </li>
             </ul>
         </nav>
+
+        <%-- 메뉴 맨 아래: 개인정보 처리방침 / Terms of Use (CS Webtool 과 같은 주소, 새 창으로 연다) --%>
+        <div class="navbar_footer">
+            <a href="https://www.siemens-healthineers.com/kr/siemens-website-privacy-policy/customer-visits" class="link-util" target="_blank" rel="noopener">개인정보 처리방침</a>
+            <a href="https://www.siemens-healthineers.com/kr/terms-of-use" class="link-util" target="_blank" rel="noopener">Terms of Use</a>
+        </div>
     </div>
 </aside>

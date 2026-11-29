@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- 계정 정보 팝업 (시안: Company 가 Siemens 일 때). siemens.modal.open 또는 data-modal-url 로 연다.
+<%-- 계정 정보 팝업 (시안: Company 가 Siemens 일 때). siemens.modal.open 으로 연다.
      mode=request 이면 제목이 '계정 등록 요청' (로그인 화면), 아니면 'My Account' (사이드 메뉴).
      Team / Region 선택에 따라 아래 항목이 켜지고 선택 값이 바뀐다. 저장은 동작하지 않는 정적 화면. --%>
 <c:set var="title" value="${param.mode eq 'request' ? '계정 등록 요청' : 'My Account'}"/>
@@ -136,7 +136,7 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
-            siemens.modal.close().then(function () { siemens.toast('계정 등록을 요청했습니다.', 'success'); });
+            siemens.modal.close().then(function () { siemens.alert('계정 등록을 요청했습니다.'); });
         });
     })();
 </script>

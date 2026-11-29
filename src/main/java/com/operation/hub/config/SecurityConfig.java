@@ -13,7 +13,7 @@ import com.operation.hub.config.security.SessionExpiredHandler;
  * 로그인을 붙일 때 여기서 인증이 필요한 주소와 oauth2Login 을 설정한다.
  * CSRF 보호는 기본값(켜짐) 그대로다: include/head.jsp 의 _csrf 메타 값을 siemens.fetch 가 헤더로 보낸다.
  * <p>
- * 세션 만료: 세션 유지 시간은 application.yaml 의 server.servlet.session.timeout.
+ * 세션 만료: 세션 유지 시간은 application.yml 의 server.servlet.session.timeout.
  * 만료된 뒤의 요청은 {@link SessionExpiredHandler} 가 처리한다 (화면 요청은 로그인 화면으로 이동, ajax 요청은 401).
  */
 @Configuration

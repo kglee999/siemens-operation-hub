@@ -3,14 +3,19 @@
 //
 //   siemens.fetch   서버 호출 (로딩바, CSRF, 타임아웃, 공통 에러 처리)
 //   siemens.modal   서버 렌더링 모달 조각 열기 (gb-siemens modal_show)
-//   siemens.alert / confirm / toast / loading
+//   siemens.alert / confirm / loading
+//   siemens.excel   엑셀 다운로드
 //   siemens.form    폼 직렬화, 필수값 검사, 항목 켜고 끄기, 목록 필터 비교
 //   siemens.dateNav 날짜 / 월 이동 (◀ 2026년 4월 17일 ▶)
 //   siemens.util    날짜/숫자 포맷, HTML 이스케이프, option 만들기 등
 //
 // 응답 규칙
-//   - HTTP 2xx: 응답 본문을 그대로 resolve 한다. 업무 성공/실패(result: 'Y'/'N')는 화면에서 판단.
+//   - HTTP 2xx: 응답 본문을 그대로 resolve 한다. 서버의 공통 응답(JsonResponse)이면 { result: true, message: 'SUCCESS', data } 이다.
 //   - HTTP 4xx/5xx, 네트워크 오류, 타임아웃: 공통 메시지를 띄우고 FetchError(type, status, data)로 reject 한다.
+//     업무 오류(HTTP 400, JsonResponse 의 result: false)는 응답의 data 에 든 안내 문구를 띄운다. 화면은 성공한 경우만 처리하면 된다.
+//     세션 만료(401): '세션이 만료되었습니다' 알림 뒤 로그인 화면(siemens.config.loginUrl)으로 이동. 로그인 화면으로 넘겨진(redirect) 응답도 401 로 본다.
+//     권한 없음(403): 서버가 준 안내 문구(없으면 '권한이 없습니다') 알림. 화면은 그대로 둔다.
+//     siemens.fetch 를 거치는 모든 호출(siemens.dataTable 조회, siemens.modal.open 팝업 포함)에 똑같이 적용된다.
 //   - 공통 처리를 이미 했으므로 화면에서 .catch 를 붙이지 않아도 콘솔에 Uncaught 오류가 남지 않는다.
 (function () {
     'use strict';
@@ -27,10 +32,10 @@
         loginUrl: '/login',         // 세션 만료(401) 시 이동할 주소 (contextPath 제외)
         timeout: 30000,             // 서버 호출 기본 타임아웃(ms)
         messages: {
-            error: '오류가 발생했습니다.',
+            error: '오류가 발생했습니다.',          // 아래 세 문구(error / session / forbidden)는 CS Webtool 의 handleError 와 같다
             network: '서버에 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.',
             timeout: '요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.',
-            session: '세션이 만료되었습니다. 다시 로그인해 주세요.',
+            session: '세션이 만료되어 재로그인 부탁드립니다.',
             forbidden: '권한이 없습니다.',
             notFound: '요청한 주소를 찾을 수 없습니다.',
             invalid: '입력값을 확인해 주세요.'
@@ -122,21 +127,36 @@
     }
 
     let sessionAlerted = false;
+    let forbiddenAlerted = false;
+
+    // 오류 응답 본문에서 화면에 보여 줄 문구를 꺼낸다 (없으면 null).
+    // 공통 응답(JsonResponse, result: false): data 가 안내 문구이거나 { 항목: 문구 } (검증 오류, 첫 문구를 쓴다). message 는 오류 코드라 보여 주지 않는다.
+    // 그 밖의 응답: message
+    function serverMessage(data) {
+        if (!data || typeof data !== 'object') return null;
+        if (data.result !== false) return data.message || null;
+        if (typeof data.data === 'string') return data.data;
+        if (data.data && typeof data.data === 'object') return Object.values(data.data)[0] || null;
+        return null;
+    }
 
     // 공통 에러 처리 (gb-siemens handleError)
     function handleError(err) {
         const m = siemens.config.messages;
-        const serverMsg = err.data && typeof err.data === 'object' && err.data.message;
+        const serverMsg = serverMessage(err.data);
 
         if (err.type === 'timeout') return siemens.alert(m.timeout);
         if (err.type === 'network') return siemens.alert(m.network);
 
         switch (err.status) {
-            case 401:   // 세션 만료: 여러 요청이 동시에 실패해도 한 번만 알림
+            case 401:   // 세션 만료(로그인 안 됨): 알림 뒤 로그인 화면으로. 여러 요청이 동시에 실패해도 한 번만 알림
                 if (sessionAlerted) return;
                 sessionAlerted = true;
                 return siemens.alert(m.session).then(() => { location.href = siemens.url(siemens.config.loginUrl); });
-            case 403: return siemens.alert(serverMsg || m.forbidden);
+            case 403:   // 권한 없음: 서버가 준 안내 문구(없으면 기본 문구). 여러 요청이 함께 막혀도 알림은 하나만 띄운다
+                if (sessionAlerted || forbiddenAlerted) return;
+                forbiddenAlerted = true;
+                return siemens.alert(serverMsg || m.forbidden).then(() => { forbiddenAlerted = false; });
             case 404: return siemens.alert(m.notFound);
             case 400: return siemens.alert(serverMsg || m.invalid);
             default: return siemens.alert(serverMsg || m.error);
@@ -219,9 +239,12 @@
             return fetch(Object.assign({ url, data, method: 'GET' }, options));
         },
 
-        // POST, 본문은 application/json (컨트롤러: @RequestBody). data: 객체 | 폼 | FormData.
+        // 본문을 application/json 으로 보낸다 (컨트롤러: @RequestBody). data: 객체 | 폼 | FormData.
         // 폼을 넘기면 siemens.form.toJson 규칙으로 바꿔 보낸다.
+        // options: { method, loading, timeout, handleError, headers }. method 는 기본 'POST' 이고 'PUT' / 'PATCH' / 'DELETE' 로 바꿀 수 있다.
         // 예) siemens.fetch.postJson('/adm/user/save', form).then(res => ...)
+        //     siemens.fetch.postJson('/adm/user/3', form, { method: 'PUT' })
+        //     siemens.fetch.postJson('/adm/user/3', null, { method: 'DELETE' })
         postJson: function (url, data, options) {
             return fetch(Object.assign({ url, data, method: 'POST', contentType: 'json' }, options));
         }
@@ -259,9 +282,9 @@
     };
 
     // ===========================================================================
-    // siemens.alert / confirm / toast
+    // siemens.alert / confirm
     // ===========================================================================
-    // 모달을 띄운다. 이미 떠 있는 모달이 있으면 그 위에 오도록 z-index 를 올린다 (모달 위의 모달, 모달 위의 알림 창).
+    // 모달을 띄운다. 이미 떠 있는 모달이 있으면 그 위에 오도록 z-index 를 올린다 (모달 위의 모달).
     // Bootstrap 은 겹친 모달을 고려하지 않아 모달과 배경(backdrop)의 z-index 가 모두 같기 때문이다.
     function showModal(instance, box) {
         const depth = Array.from(document.querySelectorAll('.modal.show')).filter(m => m !== box).length;
@@ -277,69 +300,16 @@
         if (document.querySelector('.modal.show')) document.body.classList.add('modal-open');
     });
 
-    // buttons: [{ text, cls, value }]. 누른 버튼의 value 로 resolve (마지막 버튼에 포커스)
-    function dialog(message, buttons) {
-        return new Promise(resolve => {
-            const el = document.createElement('div');
-            el.className = 'modal fade siemens-confirm';
-            el.tabIndex = -1;
-            el.innerHTML =
-                '<div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content">' +
-                '<div class="modal-body" style="white-space:pre-line"></div>' +
-                '<div class="modal-footer"></div></div></div>';
-            el.querySelector('.modal-body').textContent = message;
-            document.body.appendChild(el);
-
-            const modal = bootstrap.Modal.getOrCreateInstance(el, { backdrop: 'static' });
-            const footer = el.querySelector('.modal-footer');
-            let result = false;
-            buttons.forEach(b => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn ' + b.cls;
-                btn.textContent = b.text;
-                btn.addEventListener('click', () => { result = b.value; modal.hide(); });
-                footer.appendChild(btn);
-            });
-
-            el.addEventListener('shown.bs.modal', () => footer.lastChild.focus());
-            el.addEventListener('hidden.bs.modal', () => { modal.dispose(); el.remove(); resolve(result); });
-            showModal(modal, el);
-        });
-    }
-
-    // 알림 창 (window.alert 대체). Promise<void>. 예) siemens.alert('저장되었습니다.').then(() => location.reload())
-    siemens.alert = function (message, { okText = '확인' } = {}) {
-        return dialog(message, [{ text: okText, cls: 'btn-success', value: true }]).then(() => {});
+    // 알림 창. CS Webtool 과 같이 브라우저 기본 알림 창(window.alert)으로 띄운다.
+    // 화면 코드는 창이 닫힌 뒤의 일을 .then 으로 잇는다 (Promise<void>). 예) siemens.alert('저장되었습니다.').then(() => table.reload())
+    siemens.alert = function (message) {
+        window.alert(message);
+        return Promise.resolve();
     };
 
-    // 확인 창 (window.confirm 대체). Promise<boolean>. 예) siemens.confirm('삭제하시겠습니까?').then(ok => { if (ok) ... })
-    siemens.confirm = function (message, { okText = '확인', cancelText = '취소' } = {}) {
-        return dialog(message, [
-            { text: cancelText, cls: 'btn-default', value: false },
-            { text: okText, cls: 'btn-success', value: true }
-        ]);
-    };
-
-    // 화면 오른쪽 아래 토스트. type: success | danger | warning | info
-    siemens.toast = function (message, type = 'success') {
-        let box = document.getElementById('siemens-toast-box');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'siemens-toast-box';
-            box.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-            document.body.appendChild(box);
-        }
-        const el = document.createElement('div');
-        el.className = 'toast align-items-center border-0 text-bg-' + type;
-        el.setAttribute('role', 'status');
-        el.setAttribute('aria-live', 'polite');
-        el.innerHTML = '<div class="d-flex"><div class="toast-body"></div>' +
-            '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="닫기"></button></div>';
-        el.querySelector('.toast-body').textContent = message;
-        box.appendChild(el);
-        el.addEventListener('hidden.bs.toast', () => el.remove());
-        bootstrap.Toast.getOrCreateInstance(el, { delay: 3000 }).show();
+    // 확인 창. 브라우저 기본 확인 창(window.confirm). Promise<boolean>. 예) siemens.confirm('삭제하시겠습니까?').then(ok => { if (ok) ... })
+    siemens.confirm = function (message) {
+        return Promise.resolve(window.confirm(message));
     };
 
     // ===========================================================================
@@ -421,6 +391,9 @@
             }
             return new Promise(resolve => {
                 box.addEventListener('hidden.bs.modal', () => resolve(), { once: true });
+                // 뜨는 중(애니메이션)에는 Bootstrap 이 hide 를 무시한다. 그 경우에는 다 뜬 뒤에 다시 닫는다
+                // (팝업을 열자마자 저장해서 바로 닫는 경우에 팝업이 남지 않도록)
+                box.addEventListener('shown.bs.modal', () => instance.hide(), { once: true });
                 instance.hide();
             });
         },
@@ -431,13 +404,23 @@
         }
     };
 
-    // <a href="#" data-modal-url="/x/form"> : 누르면 그 주소의 모달 조각을 연다
-    document.addEventListener('click', e => {
-        const trigger = e.target.closest('[data-modal-url]');
-        if (!trigger) return;
-        e.preventDefault();
-        siemens.modal.open(trigger.dataset.modalUrl);
-    });
+    // ===========================================================================
+    // siemens.excel  (gb-siemens siemens.excel.download)
+    // ===========================================================================
+    siemens.excel = {
+        // 엑셀 다운로드. 서버가 만든 파일을 GET 으로 받는다 (컨트롤러: excelHelper.export). 화면은 그대로 있고 메시지는 띄우지 않는다.
+        // data: 조회 조건. 객체 또는 검색 폼(선택자 / 요소). 예) siemens.excel.download('/admin/hr-table/excel', '#search-form')
+        download: function (url, data) {
+            const target = typeof data === 'string' ? document.querySelector(data) : data;
+            const params = target instanceof HTMLFormElement ? siemens.form.toObject(target) : (target || {});
+            const query = new URLSearchParams();
+            Object.keys(params).forEach(key => [].concat(params[key]).forEach(value => {
+                if (value !== null && value !== undefined && value !== '') query.append(key, value);
+            }));
+            const qs = query.toString();
+            location.href = siemens.url(url) + (qs ? (url.includes('?') ? '&' : '?') + qs : '');
+        }
+    };
 
     // ===========================================================================
     // siemens.form

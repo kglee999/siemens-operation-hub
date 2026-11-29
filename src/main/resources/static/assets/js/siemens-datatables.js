@@ -24,7 +24,10 @@
 //   url, params      조회 주소와 조건(객체 또는 함수). form 을 주면 params 는 생략한다
 //   form             조회 조건 폼(선택자). submit 하면 화면을 다시 열지 않고 목록만 다시 조회한다
 //   columns          아래 "열" 참고
-//   count            건수를 표시할 요소(선택자). 검색/필터가 적용된 건수
+//   serverPaging     true 면 서버 페이징: 페이지를 옮길 때마다 조건에 offset / limit 을 붙여 한 페이지만 조회한다.
+//                    서버는 ListResponse({ list, totalCount })를 JsonResponse 의 data 로 돌려준다.
+//                    전체 목록이 화면에 없으므로 bindFilter / 열 필터(filter)처럼 화면에서 거르는 기능은 쓸 수 없다
+//   count            건수를 표시할 요소(선택자). 검색/필터가 적용된 건수 (서버 페이징이면 전체 건수)
 //   scroll           세로 스크롤 높이(px 숫자 또는 '60vh'). 주면 페이징 없이 스크롤 목록이 된다 (가로 스크롤 포함)
 //   empty            목록이 없을 때 문구 (기본 '데이터가 없습니다.')
 //   filter           true 면 모든 열에 열 필터(▼). 열마다 켜고 끌 때는 열 옵션 filter
@@ -64,7 +67,7 @@
     // 기본값
     // ===========================================================================
     DataTable.util.object.assignDeep(DataTable.defaults, {
-        pageLength: 10,
+        pageLength: 100,        // 한 페이지 건수: CS Webtool 의 siemens.admin.pageSize 와 같은 값
         autoWidth: false,
         ordering: false,        // 열 제목 정렬은 쓰지 않는다 (서버가 준 순서 그대로)
         // 위쪽(건수 선택, 건수 정보, 검색창)은 표시하지 않고, 아래 가운데에 페이징만 둔다
@@ -276,7 +279,7 @@
     }
 
     // 표의 공통 추가 옵션 (DataTables 에 넘기지 않는다)
-    const TABLE_EXTRA = ['url', 'params', 'form', 'count', 'scroll', 'empty', 'filter', 'header', 'onLoad', 'onEdit', 'onRowClick'];
+    const TABLE_EXTRA = ['url', 'params', 'form', 'serverPaging', 'count', 'scroll', 'empty', 'filter', 'header', 'onLoad', 'onEdit', 'onRowClick'];
 
     // DataTables 를 만든다. el 은 표(요소 또는 선택자), options 는 파일 머리말의 표 옵션 + DataTables 옵션. DataTables API 객체 반환.
     siemens.dataTable = function (el, options = {}) {
@@ -316,11 +319,18 @@
         let dt;
         if (x.url) {
             const params = x.params || (searchForm ? () => siemens.form.toObject(searchForm) : null);
+            if (x.serverPaging) o.serverSide = true;
             o.ajax = function (request, callback) {
-                siemens.fetch.get(x.url, typeof params === 'function' ? params() : params)
-                    .then(res => (Array.isArray(res) ? res : (res && res.data) || []), () => [])   // 오류는 siemens.fetch 가 이미 알렸다
-                    .then(rows => {
-                        callback({ data: rows });
+                const query = Object.assign({}, typeof params === 'function' ? params() : params);
+                // 서버 페이징: DataTables 가 알려 주는 시작 위치 / 건수를 조건에 붙인다
+                if (x.serverPaging) Object.assign(query, { offset: request.start, limit: request.length });
+                siemens.fetch.get(x.url, query)
+                    .then(res => (res && !Array.isArray(res) && res.data !== undefined ? res.data : res), () => null)   // 오류는 siemens.fetch 가 이미 알렸다
+                    .then(body => {
+                        // 응답: 배열, { data: [...] }, 서버 페이징이면 { data: { list, totalCount } }
+                        const rows = Array.isArray(body) ? body : (body && body.list) || [];
+                        const total = body && typeof body.totalCount === 'number' ? body.totalCount : rows.length;
+                        callback(x.serverPaging ? { draw: request.draw, recordsTotal: total, recordsFiltered: total, data: rows } : { data: rows });
                         if (x.onLoad) x.onLoad(rows, dt);
                     });
             };
@@ -374,7 +384,7 @@
         };
 
         if (countBox) {
-            const update = () => { countBox.textContent = dt.rows({ search: 'applied' }).count(); };
+            const update = () => { countBox.textContent = x.serverPaging ? dt.page.info().recordsDisplay : dt.rows({ search: 'applied' }).count(); };
             dt.on('draw', update);
             update();
         }

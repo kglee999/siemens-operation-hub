@@ -76,6 +76,37 @@ class XssTest {
         assertThat(XssEscaper.escape("홍길동 123")).isEqualTo("홍길동 123");
         assertThat(XssEscaper.escape(null)).isNull();
         assertThat(XssEscaper.unescape("&amp;lt;")).isEqualTo("&lt;");   // 한 번만 되돌린다
+        assertThat(XssEscaper.unescape(null)).isNull();
+
+        // lucy(XssPreventer)와 같이 HTML4 에 이름이 있는 글자도 바꾼다. 한글은 그대로
+        assertThat(XssEscaper.escape("서울·부산 © 3×4 café")).isEqualTo("서울&middot;부산 &copy; 3&times;4 caf&eacute;");
+        assertThat(XssEscaper.unescape("서울&middot;부산 &copy; 3&times;4 caf&eacute;")).isEqualTo("서울·부산 © 3×4 café");
+    }
+
+    static class Parent {
+        String name = ESCAPED;
+    }
+
+    static class Child extends Parent {
+        static final String FIXED = ESCAPED;
+        private String memo = "A &amp; B";
+        private String empty;
+        private int count = 3;
+    }
+
+    @Test
+    void unescapeAllFields() {
+        Child one = XssEscaper.unescapeAll(new Child());
+        assertThat(one.name).isEqualTo(ATTACK);          // 상속받은 필드
+        assertThat(one.memo).isEqualTo("A & B");
+        assertThat(one.empty).isNull();
+        assertThat(one.count).isEqualTo(3);
+        assertThat(Child.FIXED).isEqualTo(ESCAPED);       // static 은 건드리지 않는다
+
+        java.util.List<Child> list = XssEscaper.unescapeAll(java.util.List.of(new Child(), new Child()));
+        assertThat(list).allSatisfy(c -> assertThat(c.memo).isEqualTo("A & B"));
+        assertThat(XssEscaper.unescapeAll((Child) null)).isNull();
+        assertThat(XssEscaper.unescapeAll("&lt;")).isEqualTo("&lt;");   // VO 가 아닌 값은 그대로
     }
 
     @Test

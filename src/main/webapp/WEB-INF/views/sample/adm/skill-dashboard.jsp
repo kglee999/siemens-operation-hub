@@ -128,7 +128,7 @@
                 ['approver', 'Approver']
             ],
             // RBD / Dispatch 입력 (Advanced, Admin)
-            onEdit: function () { siemens.toast('저장했습니다.', 'success'); },
+            onEdit: function () { siemens.alert('저장했습니다.'); },
             // 목록 선택 카드의 값은 조회한 데이터에서 채운다 (고른 값은 유지)
             onLoad: function (rows) {
                 ['region', 'modality', 'name', 'equip', 'fl', 'sn'].forEach(function (key) {

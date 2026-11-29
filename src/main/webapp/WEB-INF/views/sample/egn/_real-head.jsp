@@ -91,7 +91,7 @@
                         });
                 }
                 document.getElementById('btnSearch').addEventListener('click', function () {
-                    if (!form.elements.date.value) return siemens.toast('기간을 입력하세요.', 'warning');
+                    if (!form.elements.date.value) return siemens.alert('기간을 입력하세요.');
                     load(true);
                 });
                 setInterval(load, INTERVAL);

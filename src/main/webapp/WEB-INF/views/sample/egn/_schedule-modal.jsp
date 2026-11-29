@@ -242,15 +242,15 @@
             let row = Object.assign(current || {}, data);
             bootstrap.Modal.getInstance(el).hide();
             if (scheduleModal.onSave) scheduleModal.onSave(row, isNew);
-            siemens.toast('저장되었습니다.');
+            siemens.alert('저장되었습니다.');
         });
 
         btnDelete.addEventListener('click', function () {
-            siemens.confirm('스케쥴을 삭제하시겠습니까?', { okText: '삭제' }).then(function (ok) {
+            siemens.confirm('스케쥴을 삭제하시겠습니까?').then(function (ok) {
                 if (!ok) return;
                 bootstrap.Modal.getInstance(el).hide();
                 if (scheduleModal.onDelete) scheduleModal.onDelete(current);
-                siemens.toast('삭제되었습니다.');
+                siemens.alert('삭제되었습니다.');
             });
         });
     });

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- HR Table: 사용자 관리 (siemens_hr_data). 삭제는 discarded = 1 로 표시하므로 모든 조회에 discarded = 0 조건이 붙는다 -->
+<mapper namespace="com.operation.hub.admin.mapper.HrTableMapper">
+
+    <!-- 목록 검색 조건 (HrTableCondition). 매니저 이름 조건이 있어 m 조인이 필요하다 -->
+    <sql id="findAllCondition">
+        <if test="pernr != null and pernr != ''">
+           and a.pernr like concat('%', #{pernr}, '%')
+        </if>
+        <if test="gid != null and gid != ''">
+           and a.gid like concat('%', #{gid}, '%')
+        </if>
+        <if test="korName != null and korName != ''">
+           and a.kor_name like concat('%', #{korName}, '%')
+        </if>
+        <if test="mobile != null and mobile != ''">
+           and a.mobile like concat('%', #{mobile}, '%')
+        </if>
+        <if test="email != null and email != ''">
+           and a.email like concat('%', #{email}, '%')
+        </if>
+        <if test="managerNm != null and managerNm != ''">
+           and (m.kor_name like concat('%', #{managerNm}, '%') or m.name like concat('%', #{managerNm}, '%'))
+        </if>
+        <if test="company != null and company != ''">
+           and a.company = #{company}
+        </if>
+        <if test="team != null and team != ''">
+           and a.team = #{team}
+        </if>
+        <if test="region != null and region != ''">
+           and a.region = #{region}
+        </if>
+        <if test="mainModality != null and mainModality != ''">
+           and a.main_modality = #{mainModality}
+        </if>
+        <if test="role != null and role != ''">
+           and a.role = #{role}
+        </if>
+        <if test="accessLevel != null and accessLevel != ''">
+           and a.access_level = #{accessLevel}
+        </if>
+        <if test="standbyYn != null">
+           and a.standby_yn = #{standbyYn}
+        </if>
+        <if test="status != null">
+           and a.status = #{status}
+        </if>
+    </sql>
+
+    <!-- 검색 조건에 맞는 전체 건수 (페이징) -->
+    <select id="countAll" parameterType="HrTableCondition" resultType="int">
+        select count(*)
+          from siemens_hr_data a
+          left join siemens_hr_data m on m.idx = a.manager
+         where a.discarded = 0
+        <include refid="findAllCondition"/>
+    </select>
+
+    <!-- 목록 (한 페이지): 코드 이름(COMPANY / ROLE / AUTH)과 매니저 이름을 함께 조회한다 -->
+    <select id="findAll" parameterType="HrTableCondition" resultType="HrData">
+        select a.idx
+             , a.pernr
+             , a.gid
+             , a.name
+             , a.kor_name
+             , a.company
+             , cc.name as company_nm
+             , a.team
+             , a.region
+             , a.sub_region
+             , a.main_modality
+             , a.sub_modality
+             , a.role
+             , rc.name as role_nm
+             , a.mobile
+             , a.email
+             , a.manager
+             , coalesce(nullif(m.kor_name, ''), m.name) as manager_nm
+             , a.access_level
+             , ac.name as access_level_nm
+             , a.standby_yn
+             , a.standby_off_start_dt
+             , a.standby_off_end_dt
+             , a.status
+          from siemens_hr_data a
+          left join siemens_code cc on cc.type = 'COMPANY' and cc.code = a.company and cc.use_yn = 1
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = a.role and rc.use_yn = 1
+          left join siemens_code ac on ac.type = 'AUTH' and ac.code = a.access_level and ac.use_yn = 1
+          left join siemens_hr_data m on m.idx = a.manager
+         where a.discarded = 0
+        <include refid="findAllCondition"/>
+         order by a.updated_at desc, a.created_at desc, a.idx desc
+         limit #{limit} offset #{offset}
+    </select>
+
+    <!-- 엑셀로 내려받을 목록: 검색 조건에 맞는 전체 (페이징 없음). 화면 목록과 같은 순서이고, 코드 값은 글자로 바꿔서 준다 -->
+    <select id="findExcelList" parameterType="HrTableCondition" resultType="HrData">
+        select a.pernr
+             , a.gid
+             , a.name
+             , a.kor_name
+             , cc.name as company_nm
+             , a.team
+             , a.region
+             , a.sub_region
+             , a.main_modality
+             , a.sub_modality
+             , rc.name as role_nm
+             , a.mobile
+             , a.email
+             , coalesce(nullif(m.kor_name, ''), m.name) as manager_nm
+             , ac.name as access_level_nm
+             , case when a.standby_yn = 1 then 'ON' else 'OFF' end as standby_yn_nm
+             , case when a.standby_off_start_dt is null or a.standby_off_start_dt = '' then ''
+                    else concat(a.standby_off_start_dt, '~', ifnull(a.standby_off_end_dt, ''))
+                end as standby_off_dt
+             , case when a.status = 1 then 'On' else 'Hold' end as status_nm
+          from siemens_hr_data a
+          left join siemens_code cc on cc.type = 'COMPANY' and cc.code = a.company and cc.use_yn = 1
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = a.role and rc.use_yn = 1
+          left join siemens_code ac on ac.type = 'AUTH' and ac.code = a.access_level and ac.use_yn = 1
+          left join siemens_hr_data m on m.idx = a.manager
+         where a.discarded = 0
+        <include refid="findAllCondition"/>
+         order by a.updated_at desc, a.created_at desc, a.idx desc
+    </select>
+
+    <!-- 한 건 (수정 팝업) -->
+    <select id="findByIdx" parameterType="long" resultType="HrData">
+        select idx
+             , pernr
+             , gid
+             , name
+             , kor_name
+             , company
+             , team
+             , region
+             , sub_region
+             , main_modality
+             , sub_modality
+             , role
+             , mobile
+             , email
+             , manager
+             , access_level
+             , standby_yn
+             , standby_off_start_dt
+             , standby_off_end_dt
+             , status
+          from siemens_hr_data
+         where idx = #{idx}
+           and discarded = 0
+    </select>
+
+    <!-- 매니저로 고를 수 있는 사용자 (ROLE = M) -->
+    <select id="findManagerList" resultType="HrData">
+        select idx
+             , pernr
+             , name
+             , kor_name
+          from siemens_hr_data
+         where discarded = 0
+           and role = 'M'
+         order by kor_name, name
+    </select>
+
+    <!-- 사번 중복 확인 -->
+    <select id="countByPernr" parameterType="map" resultType="int">
+        select count(*)
+          from siemens_hr_data
+         where discarded = 0
+           and pernr = #{pernr}
+        <if test="idx != null">
+           and idx &lt;&gt; #{idx}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="HrData" useGeneratedKeys="true" keyProperty="idx">
+        insert into siemens_hr_data
+            (
+                pernr
+              , gid
+              , name
+              , kor_name
+              , company
+              , team
+              , region
+              , sub_region
+              , main_modality
+              , sub_modality
+              , role
+              , mobile
+              , email
+              , manager
+              , access_level
+              , standby_yn
+              , standby_off_start_dt
+              , standby_off_end_dt
+              , status
+              , discarded
+              , created_at
+              , created_by
+              , updated_at
+              , updated_by
+            )
+        values
+            (
+                #{pernr}
+              , #{gid}
+              , #{name}
+              , #{korName}
+              , #{company}
+              , #{team}
+              , #{region}
+              , #{subRegion}
+              , #{mainModality}
+              , #{subModality}
+              , #{role}
+              , #{mobile}
+              , #{email}
+              , #{manager}
+              , #{accessLevel}
+              , #{standbyYn}
+              , #{standbyOffStartDt}
+              , #{standbyOffEndDt}
+              , #{status}
+              , 0
+              , now()
+              , #{createdBy}
+              , now()
+              , #{createdBy}
+            )
+    </insert>
+
+    <!-- 수정: Company, Team 은 바꾸지 않는다 -->
+    <update id="update" parameterType="HrData">
+        update siemens_hr_data
+           set pernr = #{pernr}
+             , gid = #{gid}
+             , name = #{name}
+             , kor_name = #{korName}
+             , region = #{region}
+             , sub_region = #{subRegion}
+             , main_modality = #{mainModality}
+             , sub_modality = #{subModality}
+             , role = #{role}
+             , mobile = #{mobile}
+             , email = #{email}
+             , manager = #{manager}
+             , access_level = #{accessLevel}
+             , standby_yn = #{standbyYn}
+             , standby_off_start_dt = #{standbyOffStartDt}
+             , standby_off_end_dt = #{standbyOffEndDt}
+             , status = #{status}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+
+    <!-- 삭제: 행은 남기고 discarded = 1 로 표시한다 -->
+    <update id="delete" parameterType="map">
+        update siemens_hr_data
+           set discarded = 1
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+</mapper>

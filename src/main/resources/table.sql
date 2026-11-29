@@ -1,17 +1,19 @@
+-- Operation Hub 테이블 DDL (MySQL / MariaDB). DB: siemens_operation_hub
+-- 실행: mysql -u <계정> -p siemens_operation_hub < table.sql
 
 -- 사용자 관리
-CREATE TABLE IF NOT EXISTS op_siemens_hr_data (
+CREATE TABLE IF NOT EXISTS siemens_hr_data (
     idx                  BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
     pernr                VARCHAR(8)   NULL COMMENT '사번 (Personnel No)',
     gid                  VARCHAR(10)  NULL COMMENT 'gid',
     name                 VARCHAR(50)  NULL COMMENT '이름 영문',
     kor_name             VARCHAR(50)  NULL COMMENT '이름 한글명',
     company              VARCHAR(1)   NULL COMMENT '공통 코드 COMPANY',
-    team                 VARCHAR(20)  NULL COMMENT 'TEAM (OperationType.TEAM)',
-    region               VARCHAR(10)  NULL COMMENT 'REGION (OperationType.REGION)',
-    sub_region           VARCHAR(10)  NULL COMMENT 'SUB REGION (OperationType.SUB_REGION)',
-    main_modality        VARCHAR(10)  NULL COMMENT 'MAIN MODALITY (OperationType.MODALITY)',
-    sub_modality         VARCHAR(10)  NULL COMMENT 'SUB MODALITY (OperationType.MODALITY)',
+    team                 VARCHAR(20)  NULL COMMENT 'SIEMENS_TEAM',
+    region               VARCHAR(10)  NULL COMMENT 'SIEMENS_REGION',
+    sub_region           VARCHAR(10)  NULL COMMENT 'SIEMENS_REGION',
+    main_modality        VARCHAR(10)  NULL COMMENT 'SIEMENS_MODALITY',
+    sub_modality         VARCHAR(10)  NULL COMMENT 'SIEMENS_MODALITY',
     role                 VARCHAR(1)   NULL COMMENT '공통 코드 ROLE',
     mobile               VARCHAR(50)  NULL COMMENT 'mobile',
     email                VARCHAR(100) NULL COMMENT '이메일',
@@ -21,15 +23,33 @@ CREATE TABLE IF NOT EXISTS op_siemens_hr_data (
     standby_off_start_dt VARCHAR(8)   NULL COMMENT 'standby off 시작날짜',
     standby_off_end_dt   VARCHAR(8)   NULL COMMENT 'standby off 종료날짜',
     status               INT          NULL COMMENT '0: Hold, 1: on',
-    discarded            INT          DEFAULT 0 COMMENT '1: 삭제',
+    passwd               VARCHAR(200) NULL COMMENT '패스워드 ( 임시 )',
+    last_login_dt        DATETIME     NULL COMMENT '최종 로그인 일시',
+    discarded            INT          NULL DEFAULT 0 COMMENT '1: 삭제',
     created_at           DATETIME     NULL COMMENT '등록일',
     created_by           VARCHAR(100) NULL COMMENT '등록자',
     updated_at           DATETIME     NULL COMMENT '수정일',
     updated_by           VARCHAR(100) NULL COMMENT '수정자',
-    PRIMARY KEY (idx)
-    ) COMMENT='사용자 관리';
+    PRIMARY KEY (idx),
+    KEY idx_hr_pernr (pernr, discarded),
+    KEY idx_hr_kor_name (kor_name),
+    KEY idx_hr_org (region, sub_region, main_modality),
+    KEY idx_hr_manager (manager)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='사용자 관리';
 
-CREATE INDEX IF NOT EXISTS idx_hr_pernr ON op_siemens_hr_data (pernr, discarded);
-CREATE INDEX IF NOT EXISTS idx_hr_kor_name ON op_siemens_hr_data (kor_name);
-CREATE INDEX IF NOT EXISTS idx_hr_org ON op_siemens_hr_data (region, main_modality, sub_region);
-CREATE INDEX IF NOT EXISTS idx_hr_manager ON op_siemens_hr_data (manager);
+-- 공통 코드
+CREATE TABLE IF NOT EXISTS siemens_code (
+    idx        BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    type       VARCHAR(40)  NOT NULL COMMENT '코드 타입',
+    type_nm    VARCHAR(100) NOT NULL COMMENT '코드 타입명',
+    code       VARCHAR(10)  NOT NULL COMMENT '코드',
+    name       VARCHAR(100) NOT NULL COMMENT '코드명(한글)',
+    sn         INT          NULL DEFAULT 0 COMMENT '정렬순서',
+    use_yn     SMALLINT     NULL DEFAULT 1 COMMENT '사용여부',
+    created_at DATETIME     NULL COMMENT '등록일',
+    created_by VARCHAR(100) NULL COMMENT '등록자',
+    updated_at DATETIME     NULL COMMENT '수정일',
+    updated_by VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (idx),
+    KEY idx_code_code (code, use_yn)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='공통 코드';

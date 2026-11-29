@@ -90,17 +90,16 @@
             // 기간 검사 (원본 daterangepicker dateLimit: 2개월)
             function valid() {
                 const f = $('firstDate').value, l = $('lastDate').value;
-                if (!f || !l) { siemens.toast('기간을 입력하세요.', 'warning'); return false; }
-                if (f > l) { siemens.toast('시작일이 종료일보다 늦습니다.', 'warning'); return false; }
+                if (!f || !l) { siemens.alert('기간을 입력하세요.'); return false; }
+                if (f > l) { siemens.alert('시작일이 종료일보다 늦습니다.'); return false; }
                 const limit = siemens.util.parseDate(f);
                 limit.setMonth(limit.getMonth() + 2);
-                if (siemens.util.parseDate(l) > limit) { siemens.toast('기간은 최대 2개월까지 조회할 수 있습니다.', 'warning'); return false; }
+                if (siemens.util.parseDate(l) > limit) { siemens.alert('기간은 최대 2개월까지 조회할 수 있습니다.'); return false; }
                 return true;
             }
 
             $('btnSearch').addEventListener('click', () => { if (valid()) render(); });
             siemens.form.onEnter($('searchNum'), () => $('btnSearch').click());
-            $('btnExcel').addEventListener('click', () => siemens.toast('엑셀 파일을 다운로드합니다.', 'success'));
 
             render();
         })();

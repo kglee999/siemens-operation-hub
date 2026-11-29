@@ -18,7 +18,7 @@
             <button type="button" class="btn btn-default btn-lg" id="btnSso">SSO LOGIN</button>
             <p class="login-notice">SHL Global Cyber Security로 SSO 방식으로만 로그인 가능합니다.</p>
             <hr class="button-line">
-            <a href="#" class="login-account" data-modal-url="<c:url value='/sample/com/account-form?mode=request'/>">계정 등록이 필요하신가요?</a>
+            <a href="#" class="login-account" id="btnAccount">계정 등록이 필요하신가요?</a>
 
             <c:if test="${devMode eq 'local'}">
                 <div class="login-local">
@@ -38,8 +38,8 @@
             </c:if>
 
             <div class="login-links">
-                <div><a href="#" class="btn-private" id="btnPrivacy">개인 정보 취급 방침</a></div>
-                <div><a href="#" class="btn-private" id="btnTerms">Terms of Use</a></div>
+                <div><a href="https://www.siemens-healthineers.com/kr/siemens-website-privacy-policy/customer-visits" class="btn-private" target="_blank" rel="noopener">개인 정보 취급 방침</a></div>
+                <div><a href="https://www.siemens-healthineers.com/kr/terms-of-use" class="btn-private" target="_blank" rel="noopener">Terms of Use</a></div>
             </div>
         </form>
         <div class="login_logo"><img src="<c:url value='/assets/image/logo_fff.png'/>" alt="Siemens Healthineers"></div>
@@ -51,14 +51,12 @@
 
         // SSO 주소(azureUrl)는 서버에서 내려준다. 퍼블 단계에서는 안내만 표시
         document.getElementById('btnSso').addEventListener('click', function () {
-            siemens.toast('SSO 로그인 화면으로 이동합니다.', 'info');
+            siemens.alert('SSO 로그인 화면으로 이동합니다.');
         });
-        // 개인 정보 취급 방침 / Terms of Use 팝업은 아직 퍼블 전
-        ['btnPrivacy', 'btnTerms'].forEach(function (id) {
-            document.getElementById(id).addEventListener('click', function (e) {
-                e.preventDefault();
-                siemens.toast('준비 중인 화면입니다.', 'info');
-            });
+        // 계정 등록 요청 팝업
+        document.getElementById('btnAccount').addEventListener('click', function (e) {
+            e.preventDefault();
+            siemens.modal.open('/sample/com/account-form', { mode: 'request' });
         });
     })();
 </script>

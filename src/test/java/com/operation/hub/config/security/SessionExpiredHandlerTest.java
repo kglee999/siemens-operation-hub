@@ -16,7 +16,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** 세션 만료 처리: 화면 요청은 로그인 화면으로, ajax 요청은 401 */
+/** 세션 만료 / 권한 없음 처리: 화면 요청은 로그인 화면으로, ajax 요청은 401 / 403 과 공통 응답(JsonResponse) 모양의 JSON */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SessionExpiredHandlerTest {
@@ -49,7 +49,7 @@ class SessionExpiredHandlerTest {
         assertThat(response.getStatus()).isEqualTo(401);
         assertThat(response.getRedirectedUrl()).isNull();
         assertThat(response.getContentType()).startsWith("application/json");
-        assertThat(response.getContentAsString()).contains("세션이 만료되었습니다");
+        assertThat(response.getContentAsString()).contains("\"result\":false", "\"message\":\"UNAUTHORIZED\"", "세션이 만료되었습니다");
     }
 
     @Test
@@ -67,7 +67,16 @@ class SessionExpiredHandlerTest {
         handler.handle(ajax(), response, new AccessDeniedException("x"));
 
         assertThat(response.getStatus()).isEqualTo(403);
-        assertThat(response.getContentAsString()).contains("권한이 없습니다");
+        assertThat(response.getContentAsString()).contains("\"message\":\"FORBIDDEN\"", "권한이 없습니다");
+    }
+
+    @Test
+    void 세션은_있는데_CSRF_토큰이_틀린_ajax_는_403_이고_새로고침을_안내한다() throws Exception {
+        mvc.perform(post("/sample/data/home").header("x-ajax-call", "true").with(csrf().useInvalidToken()))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.result").value(false))
+            .andExpect(jsonPath("$.message").value("FORBIDDEN"))
+            .andExpect(jsonPath("$.data").value(org.hamcrest.Matchers.containsString("새로 고친")));
     }
 
     /** 실제 필터 체인: 세션이 만료되어 CSRF 토큰이 없는 ajax POST 는 403 이 아니라 401 */
@@ -75,7 +84,9 @@ class SessionExpiredHandlerTest {
     void 세션이_없는_ajax_POST_는_401_이다() throws Exception {
         mvc.perform(post("/sample/data/home").header("x-ajax-call", "true"))
             .andExpect(status().isUnauthorized())
-            .andExpect(jsonPath("$.message").value("세션이 만료되었습니다. 다시 로그인해 주세요."));
+            .andExpect(jsonPath("$.result").value(false))
+            .andExpect(jsonPath("$.message").value("UNAUTHORIZED"))
+            .andExpect(jsonPath("$.data").value("세션이 만료되었습니다. 다시 로그인해 주세요."));
     }
 
     /** 세션이 살아 있으면(CSRF 토큰이 맞으면) 필터를 그대로 통과한다 */

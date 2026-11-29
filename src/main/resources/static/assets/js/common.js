@@ -86,10 +86,21 @@
         });
     }
 
+    // 사이드 메뉴의 My Account: 계정 정보 팝업을 연다
+    function initMyAccount() {
+        const link = document.getElementById('btn-my-account');
+        if (!link) return;
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.siemens.modal.open('/sample/com/account-form');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initSidebarToggle();
         markCurrentMenu();
         initFreezeTables();
+        initMyAccount();
     });
 
 })();

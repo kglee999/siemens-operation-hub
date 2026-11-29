@@ -2,6 +2,7 @@ package com.operation.hub.config.xss;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,12 +15,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.operation.hub.admin.model.HrTableCondition;
 
 /** 실제 애플리케이션 설정(Spring Security, Boot 의 JSON 설정 포함)에서 XSS 입력 필터가 동작하는지 확인 */
 @SpringBootTest
@@ -32,6 +37,18 @@ class XssIntegrationTest {
         @GetMapping("/test/xss/param")
         String param(@RequestParam String q) {
             return q;
+        }
+
+        // 검색 조건 객체로 받는 경우 (HR Table 목록과 같은 방식)
+        @GetMapping("/test/xss/model")
+        String model(HrTableCondition search) {
+            return search.getKorName();
+        }
+
+        // 파일 업로드(multipart) 요청의 일반 값
+        @PostMapping("/test/xss/multipart")
+        String multipart(@RequestParam String title, @RequestParam MultipartFile file) {
+            return title + "|" + file.getOriginalFilename();
         }
 
         @PostMapping("/test/xss/body")
@@ -48,6 +65,21 @@ class XssIntegrationTest {
         mockMvc.perform(get("/test/xss/param").param("q", "<b>A&B</b>"))
             .andExpect(status().isOk())
             .andExpect(content().string("&lt;b&gt;A&amp;B&lt;/b&gt;"));
+    }
+
+    @Test
+    void modelAttributeIsEscaped() throws Exception {
+        mockMvc.perform(get("/test/xss/model").param("korName", "<script>alert('x')</script>"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;"));
+    }
+
+    @Test
+    void multipartParameterIsEscaped() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", "a.txt", "text/plain", "x".getBytes());
+        mockMvc.perform(multipart("/test/xss/multipart").file(file).param("title", "<b>\"A\"</b>").with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(content().string("&lt;b&gt;&quot;A&quot;&lt;/b&gt;|a.txt"));
     }
 
     @Test

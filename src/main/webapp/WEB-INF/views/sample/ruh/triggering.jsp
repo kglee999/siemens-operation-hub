@@ -151,7 +151,7 @@
             if (!await siemens.confirm(summary)) return;
 
             reset();
-            siemens.toast('RUH Triggering을 요청했습니다.', 'success');
+            siemens.alert('RUH Triggering을 요청했습니다.');
         });
     })();
 </script>

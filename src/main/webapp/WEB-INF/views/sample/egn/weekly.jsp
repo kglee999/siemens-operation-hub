@@ -227,7 +227,6 @@
             $('month').addEventListener('change', setWeek);
             $('week').addEventListener('change', search);
             $('btnSearch').addEventListener('click', search);
-            $('btnExcel').addEventListener('click', () => siemens.toast('엑셀 파일을 다운로드합니다.', 'success'));
 
             setWeek();
             render();

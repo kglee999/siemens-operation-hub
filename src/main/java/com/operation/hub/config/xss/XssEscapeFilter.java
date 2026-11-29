@@ -13,7 +13,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * 모든 요청의 파라미터에서 HTML 특수문자를 바꾼다 ({@link XssRequestWrapper}).
- * 제외할 주소는 application.yaml 의 siemens.xss.exclude-paths (Ant 패턴, 컨텍스트 경로 제외)로 준다.
+ * 제외할 주소는 application.yml 의 siemens.xss.exclude-paths (Ant 패턴, 컨텍스트 경로 제외)로 준다.
  */
 public class XssEscapeFilter extends OncePerRequestFilter {
 

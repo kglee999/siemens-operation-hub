@@ -76,7 +76,7 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- 설정 값 암호화: application.yaml 의 ENC(...) 값을 복호화한다 -->
+        <!-- 설정 값 암호화: application.yml 의 ENC(...) 값을 복호화한다 -->
         <dependency>
             <groupId>com.github.ulisesbocchio</groupId>
             <artifactId>jasypt-spring-boot-starter</artifactId>
@@ -86,6 +86,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!-- 캐시: 스프링 캐시 (@EnableCaching / @Cacheable). 저장소는 스프링 기본(메모리) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
         </dependency>
         <!-- Mail: javax.mail의 후속인 Jakarta Mail(Angus Mail). 패키지는 jakarta.mail.* (Session/Transport/MimeMessage API 동일) -->
         <dependency>
@@ -148,6 +153,15 @@
     </dependencies>
 
     <build>
+        <!-- 공통 리소스 + 실행 환경별 리소스(src/main/resources-local | -dev | -prod). 환경은 아래 profiles 의 env 값 -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/resources-${env}</directory>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -191,5 +205,30 @@
             </plugin>
         </plugins>
     </build>
+
+    <!-- 실행 환경: ./mvnw clean package -Pdev | -Pprod (지정하지 않으면 local). CS Webtool 과 같은 방식이고, 운영은 real 대신 prod 라고 부른다 -->
+    <profiles>
+        <profile>
+            <id>local</id>
+            <properties>
+                <env>local</env>
+            </properties>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        <profile>
+            <id>dev</id>
+            <properties>
+                <env>dev</env>
+            </properties>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <env>prod</env>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>
