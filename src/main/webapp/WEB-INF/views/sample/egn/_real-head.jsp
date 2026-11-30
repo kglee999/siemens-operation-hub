@@ -78,21 +78,25 @@
                 const form = document.getElementById('searchForm');
                 form.elements.date.value = siemens.util.today('yyyy-MM-dd');
 
-                function load(first) {
-                    return siemens.fetch.get('/sample/egn/real/data', siemens.form.toObject(form), { loading: first === true, handleError: false })
-                        .then(function (data) {
-                            document.querySelectorAll('.popover').forEach(function (p) { p.remove(); });
-                            data.events.forEach(decorate);
-                            document.getElementById('rtUpdated').textContent = data.now.substring(11);
-                            render(data, first === true);
-                        })
-                        .catch(function () {
-                            document.getElementById('rtUpdated').textContent = '조회 실패';
-                        });
+                async function load(first) {
+                    let data;
+                    try {
+                        data = await siemens.fetch.get('/sample/egn/real/data', siemens.form.toObject(form), { loading: first === true, handleError: false });
+                    } catch (e) {
+                        document.getElementById('rtUpdated').textContent = '조회 실패';
+                        return;
+                    }
+                    document.querySelectorAll('.popover').forEach(function (p) { p.remove(); });
+                    data.events.forEach(decorate);
+                    document.getElementById('rtUpdated').textContent = data.now.substring(11);
+                    render(data, first === true);
                 }
-                document.getElementById('btnSearch').addEventListener('click', function () {
-                    if (!form.elements.date.value) return siemens.alert('기간을 입력하세요.');
-                    load(true);
+                document.getElementById('btnSearch').addEventListener('click', async function () {
+                    if (!form.elements.date.value) {
+                        await siemens.alert('기간을 입력하세요.');
+                        return;
+                    }
+                    await load(true);
                 });
                 setInterval(load, INTERVAL);
                 return load(true);

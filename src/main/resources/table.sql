@@ -53,3 +53,15 @@ CREATE TABLE IF NOT EXISTS siemens_code (
     PRIMARY KEY (idx),
     KEY idx_code_code (code, use_yn)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='공통 코드';
+
+-- PM/TS 관리
+CREATE TABLE IF NOT EXISTS siemens_pmts (
+    year       CHAR(4)      NOT NULL COMMENT '연도',
+    month      CHAR(2)      NOT NULL COMMENT '월',
+    hr_idx     BIGINT       NOT NULL COMMENT '등록자 IDX ( HR_DATA idx )',
+    cse        VARCHAR(100) NULL COMMENT 'CSE 정보',
+    pmts       CHAR(2)      NULL COMMENT 'PM, TS 구분',
+    created_at DATETIME     NULL COMMENT '등록일',
+    created_by VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (year, month, hr_idx)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PM/TS 관리';

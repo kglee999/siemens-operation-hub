@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- PM/TS 그룹 관리 (siemens_pmts). CS Webtool AdmPmTsMapper.xml 을 옮긴 것.
+     대상은 CS Webtool 의 "DI 플랜트(96E6) 사람 중 XX / APPS / Region TS 제외" 대신 siemens_hr_data 의 삭제되지 않은 CSE 팀이다.
+     월(month)은 '01' ~ '12' 로 저장한다 -->
+<mapper namespace="com.operation.hub.admin.mapper.PmtsMapper">
+
+    <!-- 목록: 사람마다 검색 연도의 월별 값을 한 행으로 모은다 -->
+    <select id="findAll" parameterType="PmtsCondition" resultType="PmtsData">
+        select h.idx as hr_idx
+             , h.pernr
+             , h.kor_name
+             , h.team
+             , h.main_modality
+             , h.region
+             , max(case when p.month = '01' then p.pmts end) as month1
+             , max(case when p.month = '02' then p.pmts end) as month2
+             , max(case when p.month = '03' then p.pmts end) as month3
+             , max(case when p.month = '04' then p.pmts end) as month4
+             , max(case when p.month = '05' then p.pmts end) as month5
+             , max(case when p.month = '06' then p.pmts end) as month6
+             , max(case when p.month = '07' then p.pmts end) as month7
+             , max(case when p.month = '08' then p.pmts end) as month8
+             , max(case when p.month = '09' then p.pmts end) as month9
+             , max(case when p.month = '10' then p.pmts end) as month10
+             , max(case when p.month = '11' then p.pmts end) as month11
+             , max(case when p.month = '12' then p.pmts end) as month12
+          from siemens_hr_data h
+          left join siemens_pmts p on p.hr_idx = h.idx and p.year = #{year}
+         where h.discarded = 0
+           and h.team = 'CSE'
+        <if test="mainModality != null and mainModality != ''">
+           and h.main_modality = #{mainModality}
+        </if>
+        <if test="region != null and region != ''">
+           and h.region = #{region}
+        </if>
+        <!-- 그룹: 이번 달 값이 그 그룹인 사람 -->
+        <if test="pmts != null and pmts != ''">
+           and exists (
+                   select 1
+                     from siemens_pmts c
+                    where c.hr_idx = h.idx
+                      and c.year = #{year}
+                      and c.month = date_format(now(), '%m')
+                      and c.pmts = #{pmts}
+               )
+        </if>
+         group by h.idx, h.pernr, h.kor_name, h.team, h.main_modality, h.region
+         order by h.main_modality, h.region, h.kor_name, h.idx
+    </select>
+
+    <!-- 대상 CSE 중 idx 가 목록에 있는 사람 -->
+    <select id="findHrListByIdx" parameterType="map" resultType="PmtsData">
+        select h.idx as hr_idx
+             , h.pernr
+             , h.kor_name
+             , h.team
+             , h.main_modality
+             , h.region
+          from siemens_hr_data h
+         where h.discarded = 0
+           and h.team = 'CSE'
+           and h.idx in
+        <foreach collection="idxList" item="idx" open="(" separator="," close=")">
+               #{idx}
+        </foreach>
+    </select>
+
+    <!-- 대상 CSE 중 이름(한글)이 같은 사람 -->
+    <select id="findHrListByKorName" parameterType="string" resultType="PmtsData">
+        select h.idx as hr_idx
+             , h.pernr
+             , h.kor_name
+             , h.team
+             , h.main_modality
+             , h.region
+          from siemens_hr_data h
+         where h.discarded = 0
+           and h.team = 'CSE'
+           and h.kor_name = #{korName}
+    </select>
+
+    <!-- 한 사람의 한 해 값을 모두 지운다 -->
+    <delete id="deleteByHrIdx" parameterType="map">
+        delete from siemens_pmts
+         where year = #{year}
+           and hr_idx = #{hrIdx}
+    </delete>
+
+    <insert id="insert" parameterType="map">
+        insert into siemens_pmts
+            (
+                year
+              , month
+              , hr_idx
+              , cse
+              , pmts
+              , created_at
+              , created_by
+            )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.year}
+              , #{item.month}
+              , #{item.hrIdx}
+              , #{item.cse}
+              , #{item.pmts}
+              , now()
+              , #{item.createdBy}
+            )
+        </foreach>
+    </insert>
+</mapper>

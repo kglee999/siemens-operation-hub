@@ -320,19 +320,23 @@
         if (x.url) {
             const params = x.params || (searchForm ? () => siemens.form.toObject(searchForm) : null);
             if (x.serverPaging) o.serverSide = true;
-            o.ajax = function (request, callback) {
+            o.ajax = async function (request, callback) {
                 const query = Object.assign({}, typeof params === 'function' ? params() : params);
                 // 서버 페이징: DataTables 가 알려 주는 시작 위치 / 건수를 조건에 붙인다
                 if (x.serverPaging) Object.assign(query, { offset: request.start, limit: request.length });
-                siemens.fetch.get(x.url, query)
-                    .then(res => (res && !Array.isArray(res) && res.data !== undefined ? res.data : res), () => null)   // 오류는 siemens.fetch 가 이미 알렸다
-                    .then(body => {
-                        // 응답: 배열, { data: [...] }, 서버 페이징이면 { data: { list, totalCount } }
-                        const rows = Array.isArray(body) ? body : (body && body.list) || [];
-                        const total = body && typeof body.totalCount === 'number' ? body.totalCount : rows.length;
-                        callback(x.serverPaging ? { draw: request.draw, recordsTotal: total, recordsFiltered: total, data: rows } : { data: rows });
-                        if (x.onLoad) x.onLoad(rows, dt);
-                    });
+
+                let body = null;
+                try {
+                    const res = await siemens.fetch.get(x.url, query);
+                    body = res && !Array.isArray(res) && res.data !== undefined ? res.data : res;
+                } catch (e) {
+                    // 오류는 siemens.fetch 가 이미 알렸다. 표는 빈 목록으로 그린다
+                }
+                // 응답: 배열, { data: [...] }, 서버 페이징이면 { data: { list, totalCount } }
+                const rows = Array.isArray(body) ? body : (body && body.list) || [];
+                const total = body && typeof body.totalCount === 'number' ? body.totalCount : rows.length;
+                callback(x.serverPaging ? { draw: request.draw, recordsTotal: total, recordsFiltered: total, data: rows } : { data: rows });
+                if (x.onLoad) x.onLoad(rows, dt);
             };
         }
         // 스크립트 데이터의 셀 값은 기본으로 이스케이프 (JSP 가 그린 표는 <c:out> 으로 이미 처리됨)
@@ -341,8 +345,12 @@
         }
         dt = new DataTable(target, o);
 
-        dt.reload = function () {
-            return new Promise(resolve => { if (x.url) dt.ajax.reload(() => resolve(dt)); else resolve(dt.draw()); });
+        // 다시 조회 (url 이 없으면 다시 그리기). Promise<dt>: 다시 그린 뒤 resolve. 예) await table.reload();
+        // DataTables 의 ajax.reload 는 콜백만 받으므로, 콜백을 await 할 수 있게 Promise 로 감싼다
+        dt.reload = async function () {
+            if (!x.url) return dt.draw();
+            await new Promise(resolve => dt.ajax.reload(resolve));
+            return dt;
         };
         dt.clearColumnFilters = function () { dt.draw(); return dt; };
         if (filterCols.length > 0) attachColumnFilters(dt, filterCols);

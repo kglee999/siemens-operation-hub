@@ -31,6 +31,7 @@
         contextPath: ctxMeta ? ctxMeta.content.replace(/\/+$/, '') : '',
         loginUrl: '/login',         // 세션 만료(401) 시 이동할 주소 (contextPath 제외)
         timeout: 30000,             // 서버 호출 기본 타임아웃(ms)
+        downloadTimeout: 600000,    // 파일 다운로드(siemens.excel.download) 타임아웃(ms). 큰 엑셀은 만드는 데 오래 걸린다
         messages: {
             error: '오류가 발생했습니다.',          // 아래 세 문구(error / session / forbidden)는 CS Webtool 의 handleError 와 같다
             network: '서버에 연결할 수 없습니다. 네트워크 상태를 확인해 주세요.',
@@ -140,8 +141,8 @@
         return null;
     }
 
-    // 공통 에러 처리 (gb-siemens handleError)
-    function handleError(err) {
+    // 공통 에러 처리 (gb-siemens handleError). 알림을 닫은 뒤 resolve
+    async function handleError(err) {
         const m = siemens.config.messages;
         const serverMsg = serverMessage(err.data);
 
@@ -152,11 +153,15 @@
             case 401:   // 세션 만료(로그인 안 됨): 알림 뒤 로그인 화면으로. 여러 요청이 동시에 실패해도 한 번만 알림
                 if (sessionAlerted) return;
                 sessionAlerted = true;
-                return siemens.alert(m.session).then(() => { location.href = siemens.url(siemens.config.loginUrl); });
+                await siemens.alert(m.session);
+                location.href = siemens.url(siemens.config.loginUrl);
+                return;
             case 403:   // 권한 없음: 서버가 준 안내 문구(없으면 기본 문구). 여러 요청이 함께 막혀도 알림은 하나만 띄운다
                 if (sessionAlerted || forbiddenAlerted) return;
                 forbiddenAlerted = true;
-                return siemens.alert(serverMsg || m.forbidden).then(() => { forbiddenAlerted = false; });
+                await siemens.alert(serverMsg || m.forbidden);
+                forbiddenAlerted = false;
+                return;
             case 404: return siemens.alert(m.notFound);
             case 400: return siemens.alert(serverMsg || m.invalid);
             default: return siemens.alert(serverMsg || m.error);
@@ -170,6 +175,16 @@
         return /\/login(\b|$|\?)/.test(u.pathname + u.search);
     }
 
+    // 응답의 Content-Disposition 에서 파일 이름 (filename*=UTF-8'' 를 먼저, 없으면 filename). 없으면 null
+    function fileName(res) {
+        const cd = res.headers.get('Content-Disposition') || '';
+        const star = /filename\*=UTF-8''([^;]+)/i.exec(cd);
+        const plain = /filename="?([^";]+)"?/i.exec(cd);
+        const raw = star ? star[1] : plain ? plain[1] : null;
+        if (!raw) return null;
+        try { return decodeURIComponent(raw); } catch (e) { return raw; }
+    }
+
     async function readBody(res, dataType) {
         const text = await res.text();
         if (dataType === 'html' || dataType === 'text') return text;
@@ -178,12 +193,12 @@
     }
 
     // 서버 호출. Promise<응답 본문>. siemens.fetch.get 과 siemens.modal.open 이 함께 쓴다.
-    // GET 은 data 를 쿼리스트링으로, 그 외는 x-www-form-urlencoded 본문으로 보낸다 (contentType: 'json' 이면 JSON 본문).
+    // GET 은 data 를 쿼리스트링으로, 그 외는 x-www-form-urlencoded 본문으로 보낸다 (contentType: 'json' 이면 JSON 본문, 'multipart' 면 FormData).
     // 이 함수가 브라우저의 fetch 와 이름이 같아 가리므로, 이 파일 안에서 브라우저 fetch 는 window.fetch 로 부른다.
     async function fetch(options) {
         const o = Object.assign({
             method: 'GET',
-            dataType: 'json',       // json | html | text
+            dataType: 'json',       // json | html | text | blob (파일: { blob, fileName } 으로 resolve)
             loading: true,          // 로딩바 표시
             timeout: siemens.config.timeout,
             handleError: true       // false: 공통 에러 메시지를 띄우지 않음 (화면에서 .catch 로 직접 처리)
@@ -200,6 +215,9 @@
         } else if (o.contentType === 'json') {
             headers['Content-Type'] = 'application/json;charset=UTF-8';
             body = JSON.stringify(isNil(o.data) ? {} : (o.data instanceof HTMLFormElement || o.data instanceof FormData ? toJson(o.data) : o.data));
+        } else if (o.contentType === 'multipart') {
+            // Content-Type(경계 값 포함)은 브라우저가 붙이도록 비워 둔다
+            body = o.data instanceof FormData ? o.data : new FormData($el(o.data));
         } else {
             headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
             body = toParams(o.data);
@@ -219,6 +237,9 @@
             }
             if (isLoginRedirect(res)) throw new FetchError('http', 401, null);
 
+            // 파일: 본문을 받는 동안 로딩바가 떠 있다. 오류 응답은 아래에서 JSON 으로 읽어 공통 처리한다
+            if (res.ok && o.dataType === 'blob') return { blob: await res.blob(), fileName: fileName(res) };
+
             const data = await readBody(res, res.ok ? o.dataType : 'json');
             if (!res.ok) throw new FetchError('http', res.status, data);
             return data;
@@ -234,7 +255,7 @@
 
     siemens.fetch = {
         // GET. options: { loading, timeout, handleError, headers }
-        // 예) siemens.fetch.get('/adm/user/list', { page: 1 }).then(res => ...)
+        // 예) const res = await siemens.fetch.get('/adm/user/list', { page: 1 });
         get: function (url, data, options) {
             return fetch(Object.assign({ url, data, method: 'GET' }, options));
         },
@@ -242,11 +263,32 @@
         // 본문을 application/json 으로 보낸다 (컨트롤러: @RequestBody). data: 객체 | 폼 | FormData.
         // 폼을 넘기면 siemens.form.toJson 규칙으로 바꿔 보낸다.
         // options: { method, loading, timeout, handleError, headers }. method 는 기본 'POST' 이고 'PUT' / 'PATCH' / 'DELETE' 로 바꿀 수 있다.
-        // 예) siemens.fetch.postJson('/adm/user/save', form).then(res => ...)
+        // 예) const res = await siemens.fetch.postJson('/adm/user/save', form);
         //     siemens.fetch.postJson('/adm/user/3', form, { method: 'PUT' })
         //     siemens.fetch.postJson('/adm/user/3', null, { method: 'DELETE' })
         postJson: function (url, data, options) {
             return fetch(Object.assign({ url, data, method: 'POST', contentType: 'json' }, options));
+        },
+
+        // 파일을 함께 보낸다 (multipart/form-data, 컨트롤러: @RequestParam MultipartFile). data: 폼(선택자 / 요소) | FormData.
+        // options: { loading, timeout, handleError, headers }
+        // 예) const res = await siemens.fetch.multipart('/admin/pmts/excel-upload', '#pmts-excel-upload-form');
+        multipart: function (url, data, options) {
+            return fetch(Object.assign({ url, data, method: 'POST', contentType: 'multipart' }, options));
+        },
+
+        // handleError: false 로 부른 화면이 직접 다루지 않는 오류를 공통 처리(알림, 401 로그인 이동, 403)에 넘긴다.
+        // message(err): 오류 응답에서 화면에 보여 줄 문구 (JsonResponse 의 data 문구 또는 항목 오류의 첫 문구, 없으면 null)
+        // 예) try { await siemens.fetch.multipart(url, form, { handleError: false }); }
+        //     catch (err) { if (err.status === 400) result.textContent = siemens.fetch.message(err); else siemens.fetch.handleError(err); }
+        handleError: function (err) {
+            if (!(err instanceof FetchError)) err = new FetchError('http', 0, { message: err && err.message });
+            err.handled = true;
+            return handleError(err);
+        },
+
+        message: function (err) {
+            return err ? serverMessage(err.data) : null;
         }
     };
 
@@ -301,15 +343,14 @@
     });
 
     // 알림 창. CS Webtool 과 같이 브라우저 기본 알림 창(window.alert)으로 띄운다.
-    // 화면 코드는 창이 닫힌 뒤의 일을 .then 으로 잇는다 (Promise<void>). 예) siemens.alert('저장되었습니다.').then(() => table.reload())
-    siemens.alert = function (message) {
+    // 화면 코드는 창이 닫힌 뒤의 일을 await 뒤에 쓴다 (Promise<void>). 예) await siemens.alert('저장되었습니다.'); table.reload();
+    siemens.alert = async function (message) {
         window.alert(message);
-        return Promise.resolve();
     };
 
-    // 확인 창. 브라우저 기본 확인 창(window.confirm). Promise<boolean>. 예) siemens.confirm('삭제하시겠습니까?').then(ok => { if (ok) ... })
-    siemens.confirm = function (message) {
-        return Promise.resolve(window.confirm(message));
+    // 확인 창. 브라우저 기본 확인 창(window.confirm). Promise<boolean>. 예) if (!await siemens.confirm('삭제하시겠습니까?')) return;
+    siemens.confirm = async function (message) {
+        return window.confirm(message);
     };
 
     // ===========================================================================
@@ -336,10 +377,26 @@
     }
 
     // 모달과, 그 모달을 담고 있던 칸(.siemens-modal-holder)을 지운다
+    // 요소에서 이벤트가 한 번 일어날 때 resolve 하는 Promise (이벤트를 await 할 수 있게 하는 곳은 여기 하나다)
+    function waitEvent(el, name) {
+        return new Promise(resolve => el.addEventListener(name, resolve, { once: true }));
+    }
+
+    // 모달마다 open 의 onClose 콜백과 close(target, result) 로 넘긴 결과
+    const modalCallbacks = new WeakMap();
+    const modalResults = new WeakMap();
+
+    // 모달을 DOM 에서 지우고, open 에서 받은 onClose 콜백을 한 번 부른다 (close 로 넘긴 결과를 인자로)
     function removeModal(box) {
         const instance = bootstrap.Modal.getInstance(box);
         if (instance) instance.dispose();
         (box.closest('.siemens-modal-holder') || box).remove();
+
+        const onClose = modalCallbacks.get(box);
+        const result = modalResults.get(box);
+        modalCallbacks.delete(box);
+        modalResults.delete(box);
+        if (onClose) onClose(result);
     }
 
     // #modal_area 에 떠 있는 모달 중 맨 위(마지막에 연 것)
@@ -354,12 +411,15 @@
         //   method:   'GET' | 'POST',
         //   multiple: false  이미 열린 모달을 닫고 연다 (기본)
         //             true   열린 모달을 그대로 두고 그 위에 겹쳐 연다 (모달 안에서 검색 팝업을 여는 경우 등)
-        //   backdrop: 'static', keyboard: true
+        //   backdrop: 'static', keyboard: true,
+        //   onClose:  function (result)  팝업이 닫혀 DOM 에서 지워진 뒤 한 번 불린다 (닫기 버튼, X, Esc, close / closeAll 모두).
+        //             result 는 팝업 안에서 siemens.modal.close(box, result) 로 넘긴 값이고, 그냥 닫았으면 undefined
         // }
-        // 예) siemens.modal.open('/adm/holiday/addForm', { seq: 3 }).then(box => box.querySelector('input').focus())
+        // 예) const box = await siemens.modal.open('/adm/holiday/addForm', { seq: 3 }); box.querySelector('input').focus();
         //     siemens.modal.open('/com/hospital/search', null, { multiple: true })
+        //     siemens.modal.open('/admin/hr-table/form', { idx: 3 }, { onClose: saved => { if (saved) table.reload(); } })
         // 겹쳐 열 때 주의: 같은 조각을 두 번 열면 id 가 겹친다. 조각 안의 스크립트는 id 대신 자기 모달 요소 안에서 찾는다.
-        open: async function (url, params, { method = 'GET', multiple = false, backdrop = 'static', keyboard = true } = {}) {
+        open: async function (url, params, { method = 'GET', multiple = false, backdrop = 'static', keyboard = true, onClose = null } = {}) {
             const html = await fetch({ url, data: params, method, dataType: 'html' });
             if (!multiple) await siemens.modal.closeAll();
 
@@ -374,28 +434,30 @@
                 holder.remove();
                 throw new Error('응답에 .modal 요소가 없습니다: ' + url);
             }
+            if (typeof onClose === 'function') modalCallbacks.set(box, onClose);
             box.addEventListener('hidden.bs.modal', e => { if (e.target === box) removeModal(box); });
             showModal(bootstrap.Modal.getOrCreateInstance(box, { backdrop, keyboard }), box);
             return box;
         },
 
         // 맨 위의 모달 하나를 닫는다 (모달 안에서 저장 완료 후 호출). 특정 모달을 닫으려면 그 요소를 넘긴다.
-        // Promise<void>: 완전히 닫힌 뒤 resolve
-        close: function (target) {
+        // result: open 의 onClose 콜백에 넘길 값 (예: 저장했으면 true). Promise<void>: 완전히 닫힌 뒤(onClose 가 불린 뒤) resolve
+        // 예) await siemens.modal.close(box, true);
+        close: async function (target, result) {
             const box = target ? $el(target) : topModal();
-            if (!box) return Promise.resolve();
+            if (!box) return;
+            if (result !== undefined) modalResults.set(box, result);
             const instance = bootstrap.Modal.getInstance(box);
             if (!instance || !box.classList.contains('show')) {
                 removeModal(box);
-                return Promise.resolve();
+                return;
             }
-            return new Promise(resolve => {
-                box.addEventListener('hidden.bs.modal', () => resolve(), { once: true });
-                // 뜨는 중(애니메이션)에는 Bootstrap 이 hide 를 무시한다. 그 경우에는 다 뜬 뒤에 다시 닫는다
-                // (팝업을 열자마자 저장해서 바로 닫는 경우에 팝업이 남지 않도록)
-                box.addEventListener('shown.bs.modal', () => instance.hide(), { once: true });
-                instance.hide();
-            });
+            const hidden = waitEvent(box, 'hidden.bs.modal');
+            // 뜨는 중(애니메이션)에는 Bootstrap 이 hide 를 무시한다. 그 경우에는 다 뜬 뒤에 다시 닫는다
+            // (팝업을 열자마자 저장해서 바로 닫는 경우에 팝업이 남지 않도록)
+            box.addEventListener('shown.bs.modal', () => instance.hide(), { once: true });
+            instance.hide();
+            await hidden;
         },
 
         // 겹쳐 열린 모달을 위에서부터 모두 닫는다. Promise<void>
@@ -408,17 +470,24 @@
     // siemens.excel  (gb-siemens siemens.excel.download)
     // ===========================================================================
     siemens.excel = {
-        // 엑셀 다운로드. 서버가 만든 파일을 GET 으로 받는다 (컨트롤러: excelHelper.export). 화면은 그대로 있고 메시지는 띄우지 않는다.
-        // data: 조회 조건. 객체 또는 검색 폼(선택자 / 요소). 예) siemens.excel.download('/admin/hr-table/excel', '#search-form')
-        download: function (url, data) {
+        // 엑셀 다운로드. 서버가 만든 파일을 siemens.fetch 로 GET 해서 받고 브라우저 저장으로 넘긴다 (컨트롤러: excelHelper.export).
+        // 파일이 다 내려올 때까지 로딩바가 뜨고, 서버 오류는 다른 호출과 같은 공통 알림으로 보여 준다. 성공 메시지는 없다.
+        // data: 조회 조건. 객체 또는 검색 폼(선택자 / 요소). options: { loading, timeout (기본 siemens.config.downloadTimeout), handleError }
+        // Promise<void>: 저장 창으로 넘긴 뒤 resolve. 예) await siemens.excel.download('/admin/hr-table/excel', '#search-form');
+        download: async function (url, data, options) {
             const target = typeof data === 'string' ? document.querySelector(data) : data;
             const params = target instanceof HTMLFormElement ? siemens.form.toObject(target) : (target || {});
-            const query = new URLSearchParams();
-            Object.keys(params).forEach(key => [].concat(params[key]).forEach(value => {
-                if (value !== null && value !== undefined && value !== '') query.append(key, value);
-            }));
-            const qs = query.toString();
-            location.href = siemens.url(url) + (qs ? (url.includes('?') ? '&' : '?') + qs : '');
+            const file = await fetch(Object.assign({ url, data: params, method: 'GET', dataType: 'blob', timeout: siemens.config.downloadTimeout }, options));
+
+            const href = URL.createObjectURL(file.blob);
+            const a = document.createElement('a');
+            a.href = href;
+            a.download = file.fileName || 'download.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            // 클릭 직후 지우면 일부 브라우저에서 저장이 끊기므로 잠시 뒤에 해제한다
+            setTimeout(() => URL.revokeObjectURL(href), 10000);
         }
     };
 

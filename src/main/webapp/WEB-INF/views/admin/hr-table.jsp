@@ -73,8 +73,8 @@
     (function () {
         'use strict';
 
-        // 팝업(hr-table-form.jsp)이 저장 / 삭제 뒤에 window.hrTable.reload() 로 목록을 다시 조회한다
-        window.hrTable = siemens.dataTable('#hr-table-list', {
+        // 팝업(hr-table-form.jsp)이 저장 / 삭제한 뒤 닫히면 onClose 콜백(reloadIfSaved)으로 목록을 다시 조회한다
+        const table = siemens.dataTable('#hr-table-list', {
             // siemens_hr_data 조회 (HrTableController → HrTableMapper.xml). 검색 폼의 name 은 HrTableCondition 의 필드 이름과 같다
             url: '/admin/hr-table/list',
             serverPaging: true,     // 한 페이지(100건)씩 서버에서 조회
@@ -113,22 +113,27 @@
             ]
         });
 
-        // 엑셀받기: 지금의 검색 조건에 맞는 전체 목록을 내려받는다 (안내 메시지 없음)
-        document.getElementById('btn-hr-excel').addEventListener('click', function () {
-            siemens.excel.download('/admin/hr-table/excel', '#search-form');
+        // 추가 / 수정 팝업의 onClose 콜백: 팝업이 저장 / 삭제하고 siemens.modal.close(팝업, true) 로 닫혔을 때만 목록을 다시 조회한다
+        function reloadIfSaved(saved) {
+            if (saved) table.reload();
+        }
+
+        // 엑셀받기: 지금의 검색 조건에 맞는 전체 목록을 내려받는다 (받는 동안 로딩바, 안내 메시지 없음)
+        document.getElementById('btn-hr-excel').addEventListener('click', async function () {
+            await siemens.excel.download('/admin/hr-table/excel', '#search-form');
         });
 
         // 추가 팝업
-        document.getElementById('btn-hr-add').addEventListener('click', function () {
-            siemens.modal.open('/admin/hr-table/form');
+        document.getElementById('btn-hr-add').addEventListener('click', async function () {
+            await siemens.modal.open('/admin/hr-table/form', null, { onClose: reloadIfSaved });
         });
 
         // 수정 팝업: 목록은 조회할 때마다 다시 그려지므로 표에 한 번만 걸어 두고, 눌린 것이 사번 링크인지 확인한다
-        document.getElementById('hr-table-list').addEventListener('click', function (e) {
+        document.getElementById('hr-table-list').addEventListener('click', async function (e) {
             const link = e.target.closest('.hr-modify');
             if (!link) return;
             e.preventDefault();
-            siemens.modal.open('/admin/hr-table/form', { idx: link.dataset.idx });
+            await siemens.modal.open('/admin/hr-table/form', { idx: link.dataset.idx }, { onClose: reloadIfSaved });
         });
     })();
 </script>

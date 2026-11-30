@@ -122,7 +122,7 @@
                     <div class="collapse" id="menu-adm">
                         <ul class="child_menu">
                             <li><a href="<c:url value='/admin/hr-table'/>">HR Table</a></li>
-                            <li><a href="<c:url value='/sample/adm/pmts'/>">PM/TS 그룹 관리</a></li>
+                            <li><a href="<c:url value='/admin/pmts'/>">PM/TS 그룹 관리</a></li>
                             <li><a href="<c:url value='/sample/adm/skill-dashboard'/>">Skill Dashboard</a></li>
                         </ul>
                     </div>

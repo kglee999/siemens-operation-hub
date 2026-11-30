@@ -57,10 +57,11 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(new JsonResponse<>(false, ErrorCode.EXCEL_UPLOAD_ERROR.name(), e.getMessage()), HttpStatus.BAD_REQUEST);
     }
 
-    // 업무 오류: message 는 ErrorCode 이름, data 는 안내 문구
+    // 업무 오류: message 는 ErrorCode 이름, data 는 안내 문구 (오류 목록으로 던졌으면 그 목록)
     @ExceptionHandler(BusinessException.class)
     protected ResponseEntity<JsonResponse<Object>> handleBusinessException(BusinessException e) {
         log.error(e.getMessage());
-        return new ResponseEntity<>(new JsonResponse<>(false, e.getMessage(), e.getText()), HttpStatus.BAD_REQUEST);
+        Object data = e.getErrors() != null ? e.getErrors() : e.getText();
+        return new ResponseEntity<>(new JsonResponse<>(false, e.getMessage(), data), HttpStatus.BAD_REQUEST);
     }
 }

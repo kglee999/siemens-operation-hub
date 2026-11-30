@@ -245,13 +245,11 @@
             siemens.alert('저장되었습니다.');
         });
 
-        btnDelete.addEventListener('click', function () {
-            siemens.confirm('스케쥴을 삭제하시겠습니까?').then(function (ok) {
-                if (!ok) return;
-                bootstrap.Modal.getInstance(el).hide();
-                if (scheduleModal.onDelete) scheduleModal.onDelete(current);
-                siemens.alert('삭제되었습니다.');
-            });
+        btnDelete.addEventListener('click', async function () {
+            if (!await siemens.confirm('스케쥴을 삭제하시겠습니까?')) return;
+            bootstrap.Modal.getInstance(el).hide();
+            if (scheduleModal.onDelete) scheduleModal.onDelete(current);
+            await siemens.alert('삭제되었습니다.');
         });
     });
 </script>

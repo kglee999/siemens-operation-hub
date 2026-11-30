@@ -3,7 +3,7 @@
 <%-- HR Table 사용자 정보 추가 / 수정 팝업 (CS Webtool operation/hrData/form.jsp).
      HrTableController 의 /admin/hr-table/form 이 돌려주는 조각이고, 화면(hr-table.jsp)에서 siemens.modal.open 으로 연다.
      hrData 가 있으면 수정: Company, Team 은 바꿀 수 없고 삭제 버튼이 나온다.
-     저장 / 삭제 뒤에는 팝업을 닫고 목록(window.hrTable)을 다시 조회한다. --%>
+     저장 / 삭제 뒤에는 siemens.modal.close(팝업, true) 로 닫고, 화면(hr-table.jsp)이 open 의 onClose 콜백에서 목록을 다시 조회한다. --%>
 <c:set var="isModify" value="${not empty hrData}"/>
 <div class="modal fade" id="hr-form-modal" tabindex="-1" aria-labelledby="hr-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -192,6 +192,7 @@
     (function () {
         'use strict';
 
+        const modal = document.getElementById('hr-form-modal');
         const form = document.getElementById('hr-form');
         const enable = siemens.form.enable;
         const el = form.elements;
@@ -200,7 +201,7 @@
         el.region.addEventListener('change', sync);
         sync();
 
-        form.addEventListener('submit', function (e) {
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
 
@@ -209,7 +210,7 @@
             data.standbyOffStartDt = (data.standbyOffStartDt || '').replace(/-/g, '');
             data.standbyOffEndDt = (data.standbyOffEndDt || '').replace(/-/g, '');
             if ((data.standbyOffStartDt === '') !== (data.standbyOffEndDt === '')) {
-                siemens.alert('724 Off 설정 기간의 시작일과 종료일을 모두 선택하세요.');
+                await siemens.alert('724 Off 설정 기간의 시작일과 종료일을 모두 선택하세요.');
                 return;
             }
             // 비어 있는 값은 null 로 보낸다 (숫자 항목 idx, manager 포함)
@@ -219,27 +220,23 @@
 
             // 등록과 수정은 주소가 다르다: 등록할 때만 필수인 항목(Company, Team)을 서버가 구분해서 검사한다
             // 성공하면 완료 알림을 확인한 뒤 팝업을 닫고 목록을 다시 조회한다.
-            // 실패(HTTP 400, JsonResponse 의 data 가 안내 문구)는 siemens.fetch 가 알림으로 띄우므로 여기서 다루지 않는다
+            // 실패(HTTP 400, JsonResponse 의 data 가 안내 문구)는 siemens.fetch 가 알림으로 띄우고 reject 하므로
+            // try / catch 없이 await 한다 (실패하면 그 뒤의 줄은 실행되지 않는다)
             const url = data.idx ? '/admin/hr-table/update' : '/admin/hr-table/insert';
 
-            siemens.fetch.postJson(url, data).then(function () {
-                siemens.alert(data.idx ? '사용자 수정이 완료되었습니다.' : '사용자 저장이 완료되었습니다.')
-                    .then(function () { return siemens.modal.closeAll(); })
-                    .then(function () { window.hrTable.reload(); });
-            });
+            await siemens.fetch.postJson(url, data);
+            await siemens.alert(data.idx ? '사용자 수정이 완료되었습니다.' : '사용자 저장이 완료되었습니다.');
+            await siemens.modal.close(modal, true);
         });
 
         const btnDelete = document.getElementById('hr-form-delete');
         if (btnDelete) {
-            btnDelete.addEventListener('click', function () {
-                siemens.confirm('이 사용자를 삭제하시겠습니까?').then(function (ok) {
-                    if (!ok) return;
-                    siemens.fetch.postJson('/admin/hr-table/delete', { idx: Number(el.idx.value) }).then(function () {
-                        siemens.alert('사용자를 삭제했습니다.')
-                            .then(function () { return siemens.modal.closeAll(); })
-                            .then(function () { window.hrTable.reload(); });
-                    });
-                });
+            btnDelete.addEventListener('click', async function () {
+                if (!await siemens.confirm('이 사용자를 삭제하시겠습니까?')) return;
+
+                await siemens.fetch.postJson('/admin/hr-table/delete', { idx: Number(el.idx.value) });
+                await siemens.alert('사용자를 삭제했습니다.');
+                await siemens.modal.close(modal, true);
             });
         }
 

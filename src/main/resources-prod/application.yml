@@ -9,11 +9,11 @@ spring:
     view:
       prefix: /WEB-INF/views/
       suffix: .jsp
-  # 파일 업로드 크기 제한 (CS Webtool 과 같은 값)
+  # 파일 업로드 크기 제한 (파일 하나, 요청 전체)
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      max-file-size: 1000MB
+      max-request-size: 1000MB
   # MySQL (HikariCP)
   # 접속은 첫 쿼리 때 맺으므로 DB 가 없어도 앱은 뜬다 (쿼리를 쓰는 화면만 오류).
   datasource:

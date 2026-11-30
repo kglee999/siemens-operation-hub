@@ -133,10 +133,11 @@
         el.region.addEventListener('change', sync);
         sync();
 
-        form.addEventListener('submit', function (e) {
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
-            siemens.modal.close().then(function () { siemens.alert('계정 등록을 요청했습니다.'); });
+            await siemens.modal.close();
+            await siemens.alert('계정 등록을 요청했습니다.');
         });
     })();
 </script>

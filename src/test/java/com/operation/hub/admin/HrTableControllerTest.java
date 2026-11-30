@@ -1,0 +1,301 @@
+package com.operation.hub.admin;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.operation.hub.admin.mapper.HrTableMapper;
+import com.operation.hub.admin.model.HrData;
+import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.common.mapper.CodeMapper;
+import com.operation.hub.common.service.CodeService;
+
+// HR Table (HrTableController): 목록, 엑셀 다운로드, 등록 / 수정 팝업, 등록, 수정, 삭제를 화면과 같은 요청으로 확인한다.
+// DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다
+@SpringBootTest
+@AutoConfigureMockMvc
+@DisplayName("HR Table (사용자 관리)")
+class HrTableControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private CodeService codeService;
+
+    @MockitoBean
+    private HrTableMapper hrTableMapper;
+
+    @MockitoBean
+    private CodeMapper codeMapper;
+
+    @BeforeEach
+    void setUp() {
+        codeService.clearCache();
+        given(codeMapper.findCodeList(anyString())).willReturn(new ArrayList<>());
+    }
+
+    // 저장된 사용자 한 명
+    private static HrData stored(long idx, String team) {
+        HrData data = new HrData();
+        data.setIdx(idx);
+        data.setPernr("20250001");
+        data.setKorName("홍길동");
+        data.setTeam(team);
+        return data;
+    }
+
+    private static final String INSERT_BODY = """
+            {"pernr":"2025001 ","korName":"홍길동","company":"SHS","team":"CSE","region":"RE","subRegion":"대구",
+             "mainModality":"CT","subModality":"MR","role":"S","gid":" ","email":"a@b.com"}""";
+
+    // ---------------------------------------------------------------- 목록 / 엑셀 / 화면
+
+    @Test
+    @DisplayName("목록: 검색 조건과 페이지(offset / limit)를 넘기고 목록과 전체 건수를 돌려준다")
+    void listReturnsPage() throws Exception {
+        given(hrTableMapper.findAll(any())).willReturn(List.of(stored(1, "CSE"), stored(2, "APP")));
+        given(hrTableMapper.countAll(any())).willReturn(250);
+
+        mockMvc.perform(get("/admin/hr-table/list").param("korName", "홍").param("offset", "100").param("limit", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(true))
+                .andExpect(jsonPath("$.data.list", hasSize(2)))
+                .andExpect(jsonPath("$.data.totalCount").value(250))
+                .andExpect(jsonPath("$.data.offset").value(100))
+                .andExpect(jsonPath("$.data.limit").value(100));
+
+        ArgumentCaptor<HrTableCondition> search = ArgumentCaptor.forClass(HrTableCondition.class);
+        verify(hrTableMapper).findAll(search.capture());
+        assertThat(search.getValue().getKorName()).isEqualTo("홍");
+    }
+
+    // 한 페이지 건수는 1 ~ 1000
+    @Test
+    @DisplayName("목록: 한 페이지 건수가 1000 을 넘으면 400")
+    void listRejectsBadLimit() throws Exception {
+        mockMvc.perform(get("/admin/hr-table/list").param("limit", "5000"))
+                .andExpect(status().isBadRequest());
+
+        verify(hrTableMapper, never()).findAll(any());
+    }
+
+    @Test
+    @DisplayName("엑셀 다운로드: 열 제목과 목록, 이스케이프된 값은 원래 글자로")
+    void excelDownload() throws Exception {
+        HrData row = stored(1, "CSE");
+        row.setKorName("A&amp;B");
+        given(hrTableMapper.findExcelList(any())).willReturn(List.of(row));
+
+        byte[] body = mockMvc.perform(get("/admin/hr-table/excel"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andReturn().getResponse().getContentAsByteArray();
+
+        // 1행 제목, 3행 열 제목, 4행부터 목록. 저장된 XSS 이스케이프 값은 원래 글자로
+        try (Workbook workbook = new XSSFWorkbook(new java.io.ByteArrayInputStream(body))) {
+            Sheet sheet = workbook.getSheetAt(0);
+            assertThat(sheet.getRow(2).getCell(0).getStringCellValue()).isEqualTo("사번");
+            assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("20250001");
+            assertThat(sheet.getRow(3).getCell(3).getStringCellValue()).isEqualTo("A&B");
+        }
+    }
+
+    @Test
+    @DisplayName("수정 팝업: 원래 글자로 되돌린 사용자 정보와 선택 목록")
+    void formForEditPutsUnescapedRow() throws Exception {
+        HrData row = stored(7, "CSE");
+        row.setKorName("A&amp;B");
+        given(hrTableMapper.findByIdx(7L)).willReturn(row);
+        given(hrTableMapper.findManagerList()).willReturn(List.of());
+
+        mockMvc.perform(get("/admin/hr-table/form").param("idx", "7"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/hr-table-form"))
+                .andExpect(model().attributeExists("teamList", "regionList", "managers", "companyCodes"));
+
+        assertThat(row.getKorName()).isEqualTo("A&B");
+    }
+
+    // ---------------------------------------------------------------- 등록
+
+    // 응답 data 는 새 idx. 값은 다듬어서 저장한다 (사번 trim, 빈 값 → null, 기본값, Sub Region / Sub Modality 확인)
+    @Test
+    @DisplayName("등록: 새 idx 를 돌려주고 값을 다듬어 저장한다")
+    void insertReturnsNewIdx() throws Exception {
+        given(hrTableMapper.countByPernr(eq("2025001"), isNull())).willReturn(0);
+        given(hrTableMapper.insert(any())).willAnswer(inv -> {
+            inv.<HrData>getArgument(0).setIdx(123L);
+            return 1;
+        });
+
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(INSERT_BODY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(true))
+                .andExpect(jsonPath("$.data.idx").value(123));
+
+        ArgumentCaptor<HrData> saved = ArgumentCaptor.forClass(HrData.class);
+        verify(hrTableMapper).insert(saved.capture());
+        HrData p = saved.getValue();
+        assertThat(p.getPernr()).isEqualTo("2025001");
+        assertThat(p.getGid()).isNull();
+        assertThat(p.getStandbyYn()).isEqualTo(1);
+        assertThat(p.getStatus()).isEqualTo(1);
+        assertThat(p.getSubRegion()).isEqualTo("대구");
+        assertThat(p.getSubModality()).isEqualTo("MR");
+    }
+
+    // 등록할 때만 필수인 항목(OnCreate): Company, Team
+    @Test
+    @DisplayName("등록: Company, Team 은 필수")
+    void insertRequiresCompanyAndTeam() throws Exception {
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pernr\":\"20250001\",\"korName\":\"홍길동\",\"role\":\"S\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("INVALID_PARAM"))
+                .andExpect(jsonPath("$.data.company").value("Company 를 선택하세요."))
+                .andExpect(jsonPath("$.data.team").value("Team 을 선택하세요."));
+
+        verify(hrTableMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("등록: 목록에 없는 Team 값은 400")
+    void insertRejectsUnknownTeam() throws Exception {
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(INSERT_BODY.replace("\"team\":\"CSE\"", "\"team\":\"XXX\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.data.team").value("Team 값이 올바르지 않습니다."));
+    }
+
+    @Test
+    @DisplayName("등록: 이미 있는 사번은 HR_PERNR_ALREADY_EXISTS")
+    void insertRejectsDuplicatePernr() throws Exception {
+        given(hrTableMapper.countByPernr(eq("2025001"), isNull())).willReturn(1);
+
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(INSERT_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("HR_PERNR_ALREADY_EXISTS"))
+                .andExpect(jsonPath("$.data").value("이미 등록된 사번입니다."));
+
+        verify(hrTableMapper, never()).insert(any());
+    }
+
+    // 724 Off 기간: 둘 다 있거나 둘 다 없어야 하고, 시작일이 종료일보다 늦을 수 없다
+    @Test
+    @DisplayName("등록: 724 Off 기간은 둘 다 있어야 하고 시작일이 종료일보다 늦을 수 없다")
+    void insertChecksStandbyOffPeriod() throws Exception {
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(INSERT_BODY.replace("}", ",\"standbyOffStartDt\":\"20260101\"}")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("HR_STANDBY_OFF_PERIOD_REQUIRED"));
+
+        mockMvc.perform(post("/admin/hr-table/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(INSERT_BODY.replace("}", ",\"standbyOffStartDt\":\"20260201\",\"standbyOffEndDt\":\"20260101\"}")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("HR_STANDBY_OFF_PERIOD_INVALID"));
+
+        verify(hrTableMapper, never()).insert(any());
+    }
+
+    // ---------------------------------------------------------------- 수정
+
+    @Test
+    @DisplayName("수정: idx 를 돌려주고, Team 이 CSE 가 아니면 Sub Modality 는 저장하지 않는다")
+    void updateReturnsIdx() throws Exception {
+        given(hrTableMapper.findByIdx(5L)).willReturn(stored(5, "APP"));
+        given(hrTableMapper.countByPernr("20250001", 5L)).willReturn(0);
+        given(hrTableMapper.update(any())).willReturn(1);
+
+        mockMvc.perform(post("/admin/hr-table/update").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idx\":5,\"pernr\":\"20250001\",\"korName\":\"홍길동\",\"role\":\"S\",\"subModality\":\"MR\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.idx").value(5));
+
+        // 저장된 Team 이 CSE 가 아니면 Sub Modality 는 저장하지 않는다
+        ArgumentCaptor<HrData> saved = ArgumentCaptor.forClass(HrData.class);
+        verify(hrTableMapper).update(saved.capture());
+        assertThat(saved.getValue().getSubModality()).isNull();
+    }
+
+    // 수정할 때만 필수인 항목(OnUpdate): idx
+    @Test
+    @DisplayName("수정: idx 는 필수")
+    void updateRequiresIdx() throws Exception {
+        mockMvc.perform(post("/admin/hr-table/update").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pernr\":\"20250001\",\"korName\":\"홍길동\",\"role\":\"S\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.data.idx").value("수정할 사용자가 없습니다."));
+    }
+
+    @Test
+    @DisplayName("수정: 없는 사용자는 DATA_NOT_FOUND, 본인을 Manager 로 지정하면 HR_MANAGER_SELF")
+    void updateRejectsMissingRowAndSelfManager() throws Exception {
+        given(hrTableMapper.findByIdx(9L)).willReturn(null);
+        mockMvc.perform(post("/admin/hr-table/update").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idx\":9,\"pernr\":\"20250001\",\"korName\":\"홍길동\",\"role\":\"S\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("DATA_NOT_FOUND"));
+
+        given(hrTableMapper.findByIdx(5L)).willReturn(stored(5, "CSE"));
+        mockMvc.perform(post("/admin/hr-table/update").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"idx\":5,\"pernr\":\"20250001\",\"korName\":\"홍길동\",\"role\":\"S\",\"manager\":5}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("HR_MANAGER_SELF"));
+
+        verify(hrTableMapper, never()).update(any());
+    }
+
+    // ---------------------------------------------------------------- 삭제
+
+    @Test
+    @DisplayName("삭제: 성공, 없는 사용자 / idx 없음은 DATA_NOT_FOUND")
+    void delete() throws Exception {
+        given(hrTableMapper.delete(eq(3L), any())).willReturn(1);
+        mockMvc.perform(post("/admin/hr-table/delete").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"idx\":3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(true));
+
+        // 없는 사용자 (이미 삭제된 경우 포함) / idx 없음
+        given(hrTableMapper.delete(eq(4L), any())).willReturn(0);
+        mockMvc.perform(post("/admin/hr-table/delete").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"idx\":4}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("DATA_NOT_FOUND"));
+        mockMvc.perform(post("/admin/hr-table/delete").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("DATA_NOT_FOUND"));
+
+        verify(hrTableMapper, never()).delete(isNull(), any());
+    }
+}

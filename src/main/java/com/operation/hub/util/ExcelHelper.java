@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
-
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
@@ -33,14 +32,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriUtils;
-
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.exception.ExcelUploadException;
 import com.operation.hub.model.ExcelModel;
 import com.operation.hub.config.xss.XssEscaper;
-
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -128,19 +125,23 @@ public class ExcelHelper {
                 }
             }
 
-            String name = excel.sheetName() + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx";
-            // 한글 / 공백이 든 파일 이름도 그대로 받도록 인코딩한다
-            String fileName = UriUtils.encode(name, StandardCharsets.UTF_8);
-
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"; filename*=UTF-8''" + fileName);
-            ServletOutputStream out = response.getOutputStream();
-            workbook.write(out);
-            out.flush();
+            write(response, workbook, excel.sheetName() + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".xlsx");
         } catch (Exception e) {
             log.error("excel export error", e);
             throw new IllegalStateException(e.getMessage(), e);
         }
+    }
+
+    // 만든 엑셀을 내려받는 파일로 응답에 쓴다
+    private static void write(HttpServletResponse response, SXSSFWorkbook workbook, String name) throws java.io.IOException {
+        // 한글 / 공백이 든 파일 이름도 그대로 받도록 인코딩한다
+        String fileName = UriUtils.encode(name, StandardCharsets.UTF_8);
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"; filename*=UTF-8''" + fileName);
+        ServletOutputStream out = response.getOutputStream();
+        workbook.write(out);
+        out.flush();
     }
 
     // 업로드한 엑셀을 목록으로 읽는다. @ExcelRead(order = 열 위치) 가 붙은 필드에 그 열의 값을 넣는다.
@@ -149,7 +150,7 @@ public class ExcelHelper {
     // - 글자 값은 XSS 입력 필터와 같이 HTML 특수문자를 바꿔서 넣는다 (화면 입력으로 저장한 값과 같은 모양이 되도록)
     // - 읽을 칸이 모두 빈 행은 건너뛴다
     // - 파일이 없거나 엑셀이 아니거나, 숫자 칸에 숫자가 아닌 값이 있으면 ExcelUploadException (화면에 보여 줄 문구)
-    // 예) List<PmtsUpload> list = excelHelper.read(excelFile, 1, PmtsUpload.class);
+    // 예) List<PmtsExcelUpload> list = excelHelper.read(excelFile, 1, PmtsExcelUpload.class);
     public <T> List<T> read(MultipartFile file, int startRow, Class<T> type) {
         if (file == null || file.isEmpty()) throw new ExcelUploadException("업로드할 엑셀 파일을 선택하세요.");
         String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
