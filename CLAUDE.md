@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Language
+
+**Every reply to the user is written in Korean (한글)**: answers, explanations, progress notes and the final summary after a task, including after long tool work and when the user's message is short or in English. Code identifiers, file paths, commands and error texts stay as they are. Comments in code and UI texts are Korean too, as in the existing code.
+
 ## Project state
 
 Sample (publishing) screens under `views/sample` plus the shared JS/CSS standards. No login yet; the libraries for it (Security + OAuth2 client, Entra ID) are wired but not configured. Base package: `com.operation.hub`.
@@ -84,7 +88,7 @@ No linter or formatter is configured.
   - Handsontable **6.2.2**: the same version CS Webtool uses, and the last MIT release. 7.0+ needs a commercial licence, so do not upgrade.
     - Use `assets/js/siemens-handsontable.js` → `siemens.grid(el, opts)`. It and the Handsontable files are loaded on every page by `include/head.jsp`; the vendor paths live only there.
     - Defaults are set once: centred cells, 23px rows, `stretchH: 'none'`, width taken from the wrapping `.table-responsive`. Do not repeat `className: 'htCenter htMiddle'`, `rowHeights` or `width` per screen.
-    - Read-only cells get red text. A `cells` callback can return `className: '... hot-empty-row'` for a yellow row (see `sample/adm/cse-list.jsp`).
+    - Read-only cells (`readOnly: true`) keep Handsontable's grey text (`htDimmed`, #777), as on most CS Webtool screens. A screen that showed them red in CS Webtool (duty, `egn_assign_di_seq`) passes `readOnlyCellClassName: 'not-editable-cell'` (`#ff253a`, see `sample/egn/duty.jsp`), and a screen whose read-only cells should keep the normal text colour passes `readOnlyCellClassName: 'siemens-readonly'` (`style.css`: normal text on a light grey `#f5f5f5` background that marks the cell as not editable; `admin/pmts.jsp` 사번 / CSE). A `cells` callback can return `className: '... hot-empty-row'` for a yellow row (see `sample/adm/cse-list.jsp`).
     - Only for spreadsheet-style editing screens. Ordinary lists use DataTables.
   - vis-timeline **8.5.4** (Apache-2.0 OR MIT) and EventCalendar **5.18.1** (`@event-calendar/build`, MIT): only for the Real-time Monitor comparison pages (`sample/egn/real-plain.jsp`, `real-vis.jsp`, `real-ec.jsp`, shared head `_real-head.jsp`, data `GET /sample/egn/real/data` polled with `siemens.fetch`). Remove the ones not chosen once the approach is decided.
   - To upgrade, replace the folder and update the paths that reference it (`grep -r vendor/<lib>` in `src/main/webapp/WEB-INF/`).

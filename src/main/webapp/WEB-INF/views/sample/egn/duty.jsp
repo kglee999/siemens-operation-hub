@@ -66,6 +66,8 @@
 
         const el = document.getElementById('grid_1');
         siemens.grid(el, {
+            // CS Webtool 듀티 화면과 같이 읽기 전용 칸은 빨간 글자
+            readOnlyCellClassName: 'not-editable-cell',
             data: [{ duty_date: '2026-11-19', region: el.dataset.region, modality: el.dataset.modality, emplName01: '홍길동' }],
             columns: [
                 { data: 'duty_date', width: 100, readOnly: true },

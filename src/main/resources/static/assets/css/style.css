@@ -802,6 +802,8 @@ table.table.dataTable.jambo_table > thead > tr > th:hover { background-color: rg
 /* 읽기 전용 칸 빨간 글자 / 빈 줄 노란 배경 (CS Webtool style-custom.css 와 같은 값) */
 .handsontable td.not-editable-cell, .not-editable-cell { color: #ff253a; }
 .handsontable td.hot-empty-row, .hot-empty-row { background-color: #fff3cd !important; }
+/* 읽기 전용 칸: 글자색은 편집 칸과 같게 두고 옅은 회색 배경으로 수정할 수 없음을 표시 (readOnlyCellClassName: 'siemens-readonly') */
+.handsontable td.siemens-readonly { background-color: #f5f5f5; }
 
 /* #LOGIN (CS Webtool login 화면과 같은 구성/크기) ------------------------------ */
 body.login {

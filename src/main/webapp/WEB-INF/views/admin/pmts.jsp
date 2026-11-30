@@ -97,6 +97,8 @@
 
         // 우클릭 메뉴(위 / 아래에 행 추가)는 CS Webtool 과 같이 siemens.grid 기본값을 쓴다. 추가한 빈 행은 대상자가 없어 저장하지 않는다
         const grid = siemens.grid('#pmts-grid', {
+            // 읽기 전용 열(사번, CSE): 글자색은 월 열과 같게, 옅은 회색 배경으로 수정할 수 없음을 표시 (기본 회색 글자 htDimmed 대신)
+            readOnlyCellClassName: 'siemens-readonly',
             data: [],
             columns: columns,
             colHeaders: headers,
