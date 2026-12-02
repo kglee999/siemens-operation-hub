@@ -65,3 +65,253 @@ CREATE TABLE IF NOT EXISTS siemens_pmts (
     created_by VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (year, month, hr_idx)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='PM/TS 관리';
+
+-- 장비정보 SOURCE (Snowflake 수신 원본)
+CREATE TABLE IF NOT EXISTS siemens_main_db_source (
+    equipment_no      VARCHAR(20)  NOT NULL COMMENT 'Equipment No',
+    equipment_name    VARCHAR(200) NOT NULL COMMENT 'Equipment Name',
+    serial_no         VARCHAR(20)  NOT NULL COMMENT 'Serial No',
+    material_no       VARCHAR(10)  NOT NULL COMMENT 'Material No',
+    country           VARCHAR(10)  NULL COMMENT 'Country',
+    warr_start_date   VARCHAR(8)   NULL COMMENT 'Warr Start Date',
+    warr_end_date     VARCHAR(8)   NULL COMMENT 'Warr End Date',
+    warr_pm_qm_freq   VARCHAR(100) NULL COMMENT 'Warr PM/QM Freq',
+    cse1              VARCHAR(40)  NULL COMMENT '1st CSE',
+    cse1_no           VARCHAR(100) NULL COMMENT '1st CSE No',
+    cse2              VARCHAR(40)  NULL COMMENT '2nd CSE',
+    cse2_no           VARCHAR(100) NULL COMMENT '2nd CSE No',
+    end_user_no       VARCHAR(10)  NULL COMMENT 'End User No',
+    active            VARCHAR(10)  NULL COMMENT 'Active',
+    service_by        VARCHAR(100) NULL COMMENT 'Service by',
+    application_by    VARCHAR(10)  NULL COMMENT 'Application By',
+    application_type  VARCHAR(20)  NULL COMMENT 'Application Type',
+    area              VARCHAR(50)  NULL COMMENT 'Area',
+    func_loc          VARCHAR(10)  NULL COMMENT 'Functional Location',
+    bl                VARCHAR(10)  NULL COMMENT 'BL',
+    bl_sub            VARCHAR(2)   NULL COMMENT 'BL sub',
+    cs_region         VARCHAR(2)   NULL COMMENT 'CS Region',
+    contract_status   VARCHAR(20)  NULL COMMENT 'Contract Status',
+    contract_type1    VARCHAR(20)  NULL COMMENT 'Contract Type 1',
+    end_user_floc     VARCHAR(100) NULL COMMENT 'End User FLOC',
+    end_user_floc_kr  VARCHAR(100) NULL COMMENT 'End User FLOC KR',
+    eos_date          VARCHAR(30)  NULL COMMENT 'EOS Date',
+    iso_in_house_demo VARCHAR(10)  NULL COMMENT 'ISO/In-House/Demo',
+    inst_noti_ihot    VARCHAR(50)  NULL COMMENT 'Inst Noti_IHOT',
+    inst_noti_sint    VARCHAR(50)  NULL COMMENT 'Inst Noti_SINT',
+    mc_pm_qm_freq     VARCHAR(100) NULL COMMENT 'MC PM/QM Freq',
+    maint_start_date  VARCHAR(8)   NULL COMMENT 'Maint Start Date',
+    maint_end_date    VARCHAR(8)   NULL COMMENT 'Maint End Date',
+    project_no        VARCHAR(50)  NULL COMMENT 'Project No',
+    ssm               VARCHAR(10)  NULL COMMENT 'SSM',
+    vip               CHAR(1)      NULL COMMENT 'VIP',
+    created_at        DATETIME     NULL COMMENT '등록일',
+    created_by        VARCHAR(100) NULL COMMENT '등록자'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='장비정보';
+
+-- 장비정보 CFRM (SOURCE 를 확정 반영한 장비정보)
+CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
+    equipment_no      VARCHAR(20)  NOT NULL COMMENT 'Equipment No',
+    equipment_name    VARCHAR(200) NOT NULL COMMENT 'Equipment Name',
+    serial_no         VARCHAR(20)  NOT NULL COMMENT 'Serial No',
+    material_no       VARCHAR(10)  NOT NULL COMMENT 'Material No',
+    country           VARCHAR(10)  NULL COMMENT 'Country',
+    warr_start_date   VARCHAR(8)   NULL COMMENT 'Warr Start Date',
+    warr_end_date     VARCHAR(8)   NULL COMMENT 'Warr End Date',
+    warr_pm_qm_freq   VARCHAR(100) NULL COMMENT 'Warr PM/QM Freq',
+    cse1              VARCHAR(40)  NULL COMMENT '1st CSE',
+    cse1_no           VARCHAR(100) NULL COMMENT '1st CSE No',
+    cse2              VARCHAR(40)  NULL COMMENT '2nd CSE',
+    cse2_no           VARCHAR(100) NULL COMMENT '2nd CSE No',
+    end_user_no       VARCHAR(10)  NULL COMMENT 'End User No',
+    active            VARCHAR(10)  NULL COMMENT 'Active',
+    service_by        VARCHAR(100) NULL COMMENT 'Service by',
+    application_by    VARCHAR(10)  NULL COMMENT 'Application By',
+    application_type  VARCHAR(20)  NULL COMMENT 'Application Type',
+    area              VARCHAR(50)  NULL COMMENT 'Area',
+    func_loc          VARCHAR(10)  NULL COMMENT 'Functional Location',
+    bl                VARCHAR(10)  NULL COMMENT 'BL',
+    bl_sub            VARCHAR(2)   NULL COMMENT 'BL sub',
+    cs_region         VARCHAR(2)   NULL COMMENT 'CS Region',
+    contract_status   VARCHAR(20)  NULL COMMENT 'Contract Status',
+    contract_type1    VARCHAR(20)  NULL COMMENT 'Contract Type 1',
+    end_user_floc     VARCHAR(100) NULL COMMENT 'End User FLOC',
+    end_user_floc_kr  VARCHAR(100) NULL COMMENT 'End User FLOC KR',
+    eos_date          VARCHAR(30)  NULL COMMENT 'EOS Date',
+    iso_in_house_demo VARCHAR(10)  NULL COMMENT 'ISO/In-House/Demo',
+    inst_noti_ihot    VARCHAR(50)  NULL COMMENT 'Inst Noti_IHOT',
+    inst_noti_sint    VARCHAR(50)  NULL COMMENT 'Inst Noti_SINT',
+    mc_pm_qm_freq     VARCHAR(100) NULL COMMENT 'MC PM/QM Freq',
+    maint_start_date  VARCHAR(8)   NULL COMMENT 'Maint Start Date',
+    maint_end_date    VARCHAR(8)   NULL COMMENT 'Maint End Date',
+    project_no        VARCHAR(50)  NULL COMMENT 'Project No',
+    ssm               VARCHAR(10)  NULL COMMENT 'SSM',
+    vip               CHAR(1)      NULL COMMENT 'VIP',
+    created_at        DATETIME     NULL COMMENT '등록일',
+    created_by        VARCHAR(100) NULL COMMENT '등록자',
+    updated_at        DATETIME     NULL COMMENT '수정일',
+    updated_by        VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (equipment_no),
+    KEY idx_cfrm_serial (serial_no),
+    KEY idx_cfrm_func_loc (func_loc)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='장비정보 CFRM';
+
+-- 신규 작업 체크 (Snowflake 수신 -> 장비정보 CFRM 반영 작업의 수행 여부)
+CREATE TABLE IF NOT EXISTS siemens_batch_job (
+    idx        BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    type       VARCHAR(20)  NULL COMMENT 'SNOW_FLAKE : 장비정보',
+    start_dt   DATETIME     NULL COMMENT '수행시간',
+    end_dt     DATETIME     NULL COMMENT '종료시간',
+    processed  INT          NULL DEFAULT 0 COMMENT '1: 진행완료, 0: 진행전',
+    created_at DATETIME     NULL COMMENT '등록일',
+    created_by VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (idx),
+    KEY idx_batch_job_type_processed (type, processed)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='신규 작업 체크 테이블';
+
+-- 변경 정보 확인 (siemens_main_db_cfrm 수정 내용을 컬럼 단위로 기록)
+CREATE TABLE IF NOT EXISTS siemens_main_db_change_log (
+    idx          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련 번호',
+    equipment_no VARCHAR(20)  NULL COMMENT '변경된 장비번호',
+    column_name  VARCHAR(100) NULL COMMENT '변경 컬럼 명칭',
+    old_value    TEXT         NULL COMMENT '이전 값',
+    new_value    TEXT         NULL COMMENT '신규 값',
+    source       VARCHAR(30)  NULL COMMENT '변경 경로',
+    created_at   DATETIME     NULL COMMENT '등록일',
+    created_by   VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (idx),
+    KEY idx_change_log_equipment (equipment_no, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='변경 정보 확인 테이블';
+
+-- 삭제 장비 저장 (같은 장비가 여러 번 삭제될 수 있어 equipment_no 는 PK 가 아님)
+CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm_del (
+    idx               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    equipment_no      VARCHAR(20)  NOT NULL COMMENT 'Equipment No',
+    equipment_name    VARCHAR(200) NOT NULL COMMENT 'Equipment Name',
+    serial_no         VARCHAR(20)  NOT NULL COMMENT 'Serial No',
+    material_no       VARCHAR(10)  NOT NULL COMMENT 'Material No',
+    country           VARCHAR(10)  NULL COMMENT 'Country',
+    warr_start_date   VARCHAR(8)   NULL COMMENT 'Warr Start Date',
+    warr_end_date     VARCHAR(8)   NULL COMMENT 'Warr End Date',
+    warr_pm_qm_freq   VARCHAR(100) NULL COMMENT 'Warr PM/QM Freq',
+    cse1              VARCHAR(40)  NULL COMMENT '1st CSE',
+    cse1_no           VARCHAR(100) NULL COMMENT '1st CSE No',
+    cse2              VARCHAR(40)  NULL COMMENT '2nd CSE',
+    cse2_no           VARCHAR(100) NULL COMMENT '2nd CSE No',
+    end_user_no       VARCHAR(10)  NULL COMMENT 'End User No',
+    active            VARCHAR(10)  NULL COMMENT 'Active',
+    service_by        VARCHAR(100) NULL COMMENT 'Service by',
+    application_by    VARCHAR(10)  NULL COMMENT 'Application By',
+    application_type  VARCHAR(20)  NULL COMMENT 'Application Type',
+    area              VARCHAR(50)  NULL COMMENT 'Area',
+    func_loc          VARCHAR(10)  NULL COMMENT 'Functional Location',
+    bl                VARCHAR(10)  NULL COMMENT 'BL',
+    bl_sub            VARCHAR(2)   NULL COMMENT 'BL sub',
+    cs_region         VARCHAR(2)   NULL COMMENT 'CS Region',
+    contract_status   VARCHAR(20)  NULL COMMENT 'Contract Status',
+    contract_type1    VARCHAR(20)  NULL COMMENT 'Contract Type 1',
+    end_user_floc     VARCHAR(100) NULL COMMENT 'End User FLOC',
+    end_user_floc_kr  VARCHAR(100) NULL COMMENT 'End User FLOC KR',
+    eos_date          VARCHAR(30)  NULL COMMENT 'EOS Date',
+    iso_in_house_demo VARCHAR(10)  NULL COMMENT 'ISO/In-House/Demo',
+    inst_noti_ihot    VARCHAR(50)  NULL COMMENT 'Inst Noti_IHOT',
+    inst_noti_sint    VARCHAR(50)  NULL COMMENT 'Inst Noti_SINT',
+    mc_pm_qm_freq     VARCHAR(100) NULL COMMENT 'MC PM/QM Freq',
+    maint_start_date  VARCHAR(8)   NULL COMMENT 'Maint Start Date',
+    maint_end_date    VARCHAR(8)   NULL COMMENT 'Maint End Date',
+    project_no        VARCHAR(50)  NULL COMMENT 'Project No',
+    ssm               VARCHAR(10)  NULL COMMENT 'SSM',
+    vip               CHAR(1)      NULL COMMENT 'VIP',
+    deleted_at        DATETIME     NULL COMMENT '삭제일',
+    deleted_by        VARCHAR(100) NULL COMMENT '삭제자',
+    PRIMARY KEY (idx),
+    KEY idx_cfrm_del_equipment (equipment_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='삭제 장비 저장 테이블';
+
+-- 724 엔지니어 배정 타입 (날짜 / 지역 / 모달리티별 DISPATCH 타입)
+CREATE TABLE IF NOT EXISTS siemens_dispatch_type (
+    date          VARCHAR(8)   NOT NULL COMMENT '배정 날짜',
+    region        VARCHAR(10)  NOT NULL COMMENT 'SIEMENS_REGION',
+    sub_region    VARCHAR(10)  NOT NULL DEFAULT '' COMMENT 'SIEMENS_REGION (없으면 빈 문자열)',
+    main_modality VARCHAR(10)  NOT NULL COMMENT 'SIEMENS_MODALITY',
+    dispatch_type VARCHAR(3)   NULL COMMENT '공통 코드 DISPATCH',
+    sn            INT          NULL DEFAULT 0 COMMENT '정렬 순서',
+    created_at    DATETIME     NULL COMMENT '등록일',
+    created_by    VARCHAR(100) NULL COMMENT '등록자',
+    updated_at    DATETIME     NULL COMMENT '수정일',
+    updated_by    VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (date, region, sub_region, main_modality)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 배정 타입';
+
+-- 724 엔지니어 배정 ROTATION TYPE (날짜별 담당 엔지니어)
+CREATE TABLE IF NOT EXISTS siemens_dispatch (
+    date          VARCHAR(8)   NOT NULL COMMENT '배정 날짜',
+    region        VARCHAR(10)  NOT NULL COMMENT 'SIEMENS_REGION',
+    sub_region    VARCHAR(10)  NOT NULL DEFAULT '' COMMENT 'SIEMENS_REGION (없으면 빈 문자열)',
+    main_modality VARCHAR(10)  NOT NULL COMMENT 'SIEMENS_MODALITY',
+    pernr         VARCHAR(8)   NOT NULL COMMENT '사번',
+    name          VARCHAR(50)  NULL COMMENT '영문 이름',
+    kor_name      VARCHAR(50)  NULL COMMENT '한글 이름',
+    sn            INT          NULL DEFAULT 0 COMMENT '정렬 순서',
+    created_at    DATETIME     NULL COMMENT '등록일',
+    created_by    VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (date, region, sub_region, main_modality, pernr),
+    KEY idx_dispatch_pernr (pernr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 배정 ROTATION TYPE';
+
+-- 724 엔지니어 DISPATCH HISTORY
+CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
+    idx            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    date           VARCHAR(8)   NULL COMMENT '일자 (yyyyMMdd)',
+    bl             VARCHAR(10)  NULL COMMENT 'BL',
+    hospital_name  VARCHAR(100) NULL COMMENT '병원명',
+    equipment_name VARCHAR(100) NULL COMMENT '장비명',
+    func_loc       VARCHAR(50)  NULL COMMENT 'Functional Location',
+    serial_no      VARCHAR(50)  NULL COMMENT 'Serial No',
+    pernr          VARCHAR(8)   NULL COMMENT '사번',
+    cse_name       VARCHAR(50)  NULL COMMENT 'CSE 이름',
+    w_hour         VARCHAR(20)  NULL DEFAULT '0.0' COMMENT '근무시간',
+    e_hour         VARCHAR(20)  NULL DEFAULT '0.0' COMMENT '연장근무시간',
+    service_noti   VARCHAR(20)  NULL COMMENT 'Service(Noti)',
+    dispatch       VARCHAR(20)  NULL COMMENT 'DISPATCH',
+    reason         TEXT         NULL COMMENT '사유',
+    remark         TEXT         NULL COMMENT '비고',
+    created_at     DATETIME     NULL COMMENT '등록일',
+    created_by     VARCHAR(100) NULL COMMENT '등록자',
+    updated_at     DATETIME     NULL COMMENT '수정일',
+    updated_by     VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (idx),
+    KEY idx_dispatch_history_date (date),
+    KEY idx_dispatch_history_pernr (pernr, date),
+    KEY idx_dispatch_history_serial (serial_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 DISPATCH_HISTORY';
+
+-- 724 엔지니어 당직 관리 (Responsible CSE): 날짜 / Region / Modality 별 당직 순번 (1 row = 순번 1명)
+CREATE TABLE IF NOT EXISTS siemens_duty (
+    duty_date     VARCHAR(8)   NOT NULL COMMENT '당직 날짜 (YYYYMMDD)',
+    region        VARCHAR(10)  NOT NULL COMMENT 'REGION (OperationType.REGION : SG, RW)',
+    main_modality VARCHAR(10)  NOT NULL COMMENT 'MODALITY (OperationType.MODALITY : CT)',
+    duty_seq      INT          NOT NULL COMMENT '당직 순번 (1~10)',
+    pernr         VARCHAR(8)   NOT NULL COMMENT '사번',
+    name          VARCHAR(50)  NULL COMMENT '영문 이름',
+    kor_name      VARCHAR(50)  NULL COMMENT '한글 이름',
+    created_at    DATETIME     NULL COMMENT '등록일',
+    created_by    VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (duty_date, region, main_modality, duty_seq, pernr),
+    KEY idx_duty_pernr (pernr)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 당직 관리 (Responsible CSE)';
+
+-- 배치 로그 (예: Snowflake 장비정보 수신)
+CREATE TABLE IF NOT EXISTS siemens_batch_log (
+    idx            BIGINT        NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    batch_type     VARCHAR(30)   NULL COMMENT '배치 구분 (예: MAIN_DB_SOURCE)',
+    status         VARCHAR(10)   NULL COMMENT '결과 (SUCCESS / FAIL)',
+    started_at     DATETIME      NULL COMMENT '작업 시작시간',
+    ended_at       DATETIME      NULL COMMENT '작업 종료시간',
+    elapsed_ms     BIGINT        NULL COMMENT '소요시간(ms)',
+    result_summary VARCHAR(1000) NULL COMMENT '작업별 처리 결과 요약 (수신/등록/수정/삭제 건수 등)',
+    error_message  VARCHAR(500)  NULL COMMENT '실패 사유 등',
+    created_at     DATETIME      NULL COMMENT '등록일',
+    created_by     VARCHAR(100)  NULL COMMENT '등록자 (수신 주체, 예: SNOWFLAKE)',
+    PRIMARY KEY (idx),
+    KEY idx_batch_log_type_started (batch_type, started_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='배치 로그 테이블';
