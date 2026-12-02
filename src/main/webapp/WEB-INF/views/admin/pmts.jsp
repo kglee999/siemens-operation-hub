@@ -84,7 +84,8 @@
         'use strict';
 
         const form = document.getElementById('search-form');
-        const source = ['PM', 'TS'];
+        // 빈 값을 골라 그 달을 비울 수 있도록 '' 를 넣는다 (CS Webtool 과 같다)
+        const source = ['', 'PM', 'TS'];
         const columns = [
             { data: 'pernr', width: 110, readOnly: true },
             { data: 'cse', width: 260, readOnly: true }
