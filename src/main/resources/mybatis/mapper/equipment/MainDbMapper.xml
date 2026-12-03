@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 장비 정보: Snowflake 수신(siemens_main_db_source) → 확정 반영(siemens_main_db_cfrm).
+     CS Webtool OpMainDbMapper.xml (deleteMainDbAll, insertMainDbList) + OpMainDbSyncMapper.xml 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.equipment.mapper.MainDbMapper">
+
+    <!-- 세 테이블(source / cfrm / cfrm_del)에 공통인 장비 컬럼 -->
+    <sql id="columns">
+        equipment_no, equipment_name, serial_no, material_no, country
+      , warr_start_date, warr_end_date, warr_pm_qm_freq
+      , cse1, cse1_no, cse2, cse2_no, end_user_no, active, service_by
+      , application_by, application_type, area, func_loc, bl, bl_sub, cs_region
+      , contract_status, contract_type1, end_user_floc, end_user_floc_kr, eos_date
+      , iso_in_house_demo, inst_noti_ihot, inst_noti_sint, mc_pm_qm_freq
+      , maint_start_date, maint_end_date, project_no, ssm, vip
+    </sql>
+
+    <!-- foreach item 의 값 (columns 와 같은 순서) -->
+    <sql id="itemValues">
+        #{item.equipmentNo}, #{item.equipmentName}, #{item.serialNo}, #{item.materialNo}, #{item.country}
+      , #{item.warrStartDate}, #{item.warrEndDate}, #{item.warrPmQmFreq}
+      , #{item.cse1}, #{item.cse1No}, #{item.cse2}, #{item.cse2No}, #{item.endUserNo}, #{item.active}, #{item.serviceBy}
+      , #{item.applicationBy}, #{item.applicationType}, #{item.area}, #{item.funcLoc}, #{item.bl}, #{item.blSub}, #{item.csRegion}
+      , #{item.contractStatus}, #{item.contractType1}, #{item.endUserFloc}, #{item.endUserFlocKr}, #{item.eosDate}
+      , #{item.isoInHouseDemo}, #{item.instNotiIhot}, #{item.instNotiSint}, #{item.mcPmQmFreq}
+      , #{item.maintStartDate}, #{item.maintEndDate}, #{item.projectNo}, #{item.ssm}, #{item.vip}
+    </sql>
+
+    <!-- SOURCE 전체 삭제 -->
+    <delete id="deleteSourceAll">
+        delete from siemens_main_db_source
+    </delete>
+
+    <!-- SOURCE 여러 행 등록 -->
+    <insert id="insertSource" parameterType="map">
+        insert into siemens_main_db_source
+            (<include refid="columns"/>, created_at, created_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="itemValues"/>, now(), #{item.createdBy})
+        </foreach>
+    </insert>
+
+    <!-- SOURCE 전체 -->
+    <select id="findSourceList" resultType="MainDb">
+        select <include refid="columns"/>, created_at, created_by
+          from siemens_main_db_source
+    </select>
+
+    <!-- CFRM 전체 -->
+    <select id="findCfrmList" resultType="MainDb">
+        select <include refid="columns"/>, created_at, created_by, updated_at, updated_by
+          from siemens_main_db_cfrm
+    </select>
+
+    <!-- CFRM 여러 행 등록 -->
+    <insert id="insertCfrm" parameterType="map">
+        insert into siemens_main_db_cfrm
+            (<include refid="columns"/>, created_at, created_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (<include refid="itemValues"/>, now(), #{item.createdBy})
+        </foreach>
+    </insert>
+
+    <!-- CFRM 한 장비 수정: 비교 대상 컬럼만 (MainDbSyncService.COLUMNS 와 같다. CS Webtool 과 같이 나머지 컬럼은 처음 등록한 값 그대로) -->
+    <update id="updateCfrm" parameterType="MainDb">
+        update siemens_main_db_cfrm
+           set equipment_name = #{equipmentName}
+             , serial_no = #{serialNo}
+             , material_no = #{materialNo}
+             , country = #{country}
+             , cse1 = #{cse1}
+             , cse1_no = #{cse1No}
+             , cse2 = #{cse2}
+             , cse2_no = #{cse2No}
+             , end_user_no = #{endUserNo}
+             , active = #{active}
+             , service_by = #{serviceBy}
+             , area = #{area}
+             , func_loc = #{funcLoc}
+             , bl = #{bl}
+             , bl_sub = #{blSub}
+             , cs_region = #{csRegion}
+             , contract_status = #{contractStatus}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where equipment_no = #{equipmentNo}
+    </update>
+
+    <!-- 지울 CFRM 장비를 삭제 테이블에 옮겨 적는다 -->
+    <insert id="insertCfrmDel" parameterType="map">
+        insert into siemens_main_db_cfrm_del
+            (<include refid="columns"/>, deleted_at, deleted_by)
+        select <include refid="columns"/>, now(), #{deletedBy}
+          from siemens_main_db_cfrm
+         where equipment_no in
+        <foreach collection="equipmentNoList" item="equipmentNo" open="(" separator="," close=")">#{equipmentNo}</foreach>
+    </insert>
+
+    <!-- CFRM 장비 삭제 -->
+    <delete id="deleteCfrm" parameterType="map">
+        delete from siemens_main_db_cfrm
+         where equipment_no in
+        <foreach collection="equipmentNoList" item="equipmentNo" open="(" separator="," close=")">#{equipmentNo}</foreach>
+    </delete>
+
+    <!-- 컬럼 단위 변경 이력 여러 행 등록 -->
+    <insert id="insertChangeLog" parameterType="map">
+        insert into siemens_main_db_change_log
+            (equipment_no, column_name, old_value, new_value, source, created_at, created_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.equipmentNo}, #{item.columnName}, #{item.oldValue}, #{item.newValue}, #{item.source}, now(), #{item.createdBy})
+        </foreach>
+    </insert>
+</mapper>

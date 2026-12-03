@@ -7,6 +7,7 @@ import org.springframework.util.StringUtils;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;
@@ -32,7 +33,7 @@ public class HrTableService {
 
     // 엑셀로 내려받을 목록 (검색 조건에 맞는 전체)
     @Transactional(readOnly = true)
-    public List<HrData> findExcelList(HrTableCondition search) {
+    public List<HrTableExcelDownload> findExcelList(HrTableCondition search) {
         return hrTableMapper.findExcelList(search);
     }
 

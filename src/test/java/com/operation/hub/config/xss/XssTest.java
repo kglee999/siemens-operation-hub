@@ -143,4 +143,16 @@ class XssTest {
         mockMvc().perform(post("/echo/map").contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isOk()).andExpect(content().string(ESCAPED + "|&lt;b&gt;"));
     }
+
+    // 제외한 주소는 JSON 본문도 바꾸지 않는다 (외부 시스템이 보내는 원본 데이터: /api/snowflake/**)
+    @Test
+    void excludedJsonBody() throws Exception {
+        String json = JsonMapper.builder().build().writeValueAsString(Map.of("name", ATTACK, "count", 3, "tags", List.of("D&A")));
+
+        mockMvc("/echo/body").perform(post("/echo/body").contentType(MediaType.APPLICATION_JSON).content(json))
+            .andExpect(status().isOk()).andExpect(content().string(ATTACK + "|3|D&A"));
+        // 제외하지 않은 주소는 그대로 바꾼다
+        mockMvc("/echo/body").perform(post("/echo/map").contentType(MediaType.APPLICATION_JSON).content(json))
+            .andExpect(status().isOk()).andExpect(content().string(ESCAPED + "|D&amp;A"));
+    }
 }

@@ -13,7 +13,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import com.operation.hub.admin.model.HrData;
+import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 
@@ -89,7 +89,7 @@ class ExcelHelperTest {
 
     @Test
     void HR_Table_의_열_구성() {
-        assertThat(excelHelper.getModelList(HrData.class)).extracting("title").containsExactly(
+        assertThat(excelHelper.getModelList(HrTableExcelDownload.class)).extracting("title").containsExactly(
             "사번", "GID", "이름(영문)", "이름(한글)", "Company", "Team", "Region", "Sub Region", "Main Modality", "Sub Modality",
             "Role", "Mobile", "Email", "Manager", "Access Level", "Standby", "Standby Off", "Status");
     }

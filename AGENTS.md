@@ -1,39 +1,46 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+**`CLAUDE.md` is the full, authoritative guide for this repository** (package layout, API/validation/paging/Excel patterns, frontend standards). Read it before changing code. This file is only a short summary; when the two differ, `CLAUDE.md` wins.
 
-Operation Hub is a Java 17 Spring Boot 4.1.2 application packaged as a WAR. The repository currently contains the application skeleton; domain modules and persistence are not implemented.
+## Language
 
-- `src/main/java/com/operation/hub/`: application code, including `SiemensOperationHubApplication` and the external-container entry point, `ServletInitializer`. Place new packages beneath `com.operation.hub`.
-- `src/main/resources/application.yaml`: application configuration.
-- `src/main/resources/static/` and `templates/`: static assets and server-rendered templates.
-- `src/test/java/com/operation/hub/`: tests; mirror production package paths.
-- `pom.xml` and `.mvn/wrapper/`: dependencies, build configuration, and Maven wrapper settings. Generated artifacts belong in `target/`.
+Replies to the user, code comments and UI texts are in Korean (한글). Code identifiers, paths, commands and error texts stay as they are.
+
+## Project Structure
+
+Operation Hub is a Java 17, Spring Boot 4.1.2 application packaged as a WAR (JSP views), with MyBatis on MySQL.
+
+- `src/main/java/com/operation/hub/`: shared building blocks (`annotation`, `enums`, `exception`, `interfaces`, `model`, `util`, `validation`, `validator`), `common` (shared `service` / `mapper` / `web`), `config`, one top-level package per domain (`admin` = HR Table and PM/TS), and `sample` (static publishing screens).
+- `src/main/resources/`: MyBatis mapper XML (`mybatis/mapper/<group>/`), static assets (`static/assets/`), Excel upload forms (`excel/guide/`), sample JSON data, `table.sql` (DDL).
+- `src/main/resources-local|dev|prod/application.yml`: one complete config per environment, selected by Maven profile (`-Pdev`, `-Pprod`; default `local`). A shared setting must be changed in all three.
+- `src/main/webapp/WEB-INF/views/`: JSP pages (`include/` shared pieces, `admin/` real screens, `sample/` publishing pages).
+- `src/test/java/com/operation/hub/`: tests, mirroring the production packages.
+
+New screens copy the HR Table pattern (`admin/HrTableController` → `HrTableService` → `HrTableMapper` + XML, `views/admin/hr-table.jsp`).
 
 ## Build, Test, and Development Commands
 
-Use the Maven wrapper from the repository root with JDK 17 installed. PowerShell examples:
+Use the Maven wrapper with JDK 17 (`./mvnw` in Bash, `.\mvnw.cmd` in PowerShell):
 
-- `.\mvnw.cmd spring-boot:run`: start the application locally with DevTools available.
-- `.\mvnw.cmd test`: run all tests.
-- `.\mvnw.cmd test -Dtest=SiemensOperationHubApplicationTests`: run one test class.
-- `.\mvnw.cmd clean package`: run tests and build the WAR in `target/`.
-- `java -jar target/operation-hub-0.0.1-SNAPSHOT.war`: run the packaged application.
+- `./mvnw spring-boot:run`: run locally on http://localhost:8090.
+- `./mvnw test`: run all tests; `./mvnw test -Dtest=HrTableControllerTest` for one class.
+- `./mvnw clean package [-Pdev | -Pprod]`: build the WAR in `target/`.
 
-On Bash, replace `.\mvnw.cmd` with `./mvnw`.
+## Coding Style
 
-## Coding Style & Naming Conventions
+- Java: four-space indentation, explicit imports, Lombok. One-line comments are `//`. `@Transactional` per service method. Method names follow showcle (`findAll`, `countAll`, `findByIdx`, `insert`, `update`, `delete`).
+- JavaScript: four-space indentation, each script one strict-mode IIFE, no `var`, `async` / `await`, `//` comments only, shared helpers on `window.siemens` (`siemens.fetch`, `siemens.alert`, `siemens.modal`, `siemens.dataTable`, `siemens.grid`). No jQuery, no native `fetch` / `alert` / `confirm` in screens.
+- Element ids are kebab-case (`search-form`); `name` attributes are the model's camelCase field names.
+- No linter or formatter is configured.
 
-Match existing Java files: four-space indentation, opening braces on the declaration line, and explicit imports. Use lowercase package names, `PascalCase` classes, `camelCase` methods and fields, and `UPPER_SNAKE_CASE` constants. Use two spaces per YAML indentation level. Lombok annotation processing is configured; no formatter or linter is configured. Check Spring Boot 4 compatibility when adding dependencies or configuration.
+## Testing
 
-## Testing Guidelines
+JUnit Jupiter with Spring Boot test support. Each real screen has a controller test (`@SpringBootTest` + `@AutoConfigureMockMvc`, the mapper replaced with `@MockitoBean`, requests sent `with(csrf())`). Test classes are named `*Test`. Run `./mvnw test` before committing.
 
-Use JUnit Jupiter and Spring Boot testing support. Name test classes `*Tests` and methods descriptively. Retain the existing `@SpringBootTest` context-load check; add focused behavior tests for new functionality and security rules. Run `.\mvnw.cmd test` before submitting changes. No coverage threshold is configured.
+## Commits
 
-## Commit & Pull Request Guidelines
-
-Git metadata is unavailable in this checkout, so existing commit conventions cannot be verified. Use concise imperative subjects, such as `Add health endpoint tests`. Keep changes focused. Pull requests should explain the purpose, describe behavior changes, link relevant issues, and report validation commands and results. Include screenshots for visible UI changes.
+Commit subjects are short Korean descriptions of the change (`PM/TS 관리 적용`). Keep changes focused.
 
 ## Security & Configuration
 
-Keep credentials outside committed configuration; use environment variables or external configuration. Spring Security is included without custom rules. Test authentication and authorization explicitly when adding endpoints.
+Never commit plain-text passwords: use `ENC(...)` (Jasypt) or environment variables. Request values are XSS-escaped on input, so stored values are already escaped. `config/SecurityConfig` currently permits every URL; CSRF stays on.

@@ -33,7 +33,7 @@ spring:
 # MyBatis: 매퍼 인터페이스에 @Mapper 를 붙이면 자동 등록된다. SQL 은 mybatis/mapper/<그룹>/<이름>Mapper.xml
 mybatis:
   mapper-locations: classpath:mybatis/mapper/**/*.xml
-  type-aliases-package: com.operation.hub.**.model    # XML 에서 클래스 이름만으로 사용 (resultType="User")
+  type-aliases-package: com.operation.hub.**.model, com.operation.hub.**.model.excel    # XML 에서 클래스 이름만으로 사용 (resultType="User")
   configuration:
     map-underscore-to-camel-case: true    # 컬럼 kor_name → 필드 korName
     jdbc-type-for-null: 'NULL'
@@ -66,9 +66,19 @@ siemens:
   # 업로드 경로: 파일을 여는 주소는 server.web.directory, 저장하는 폴더는 server.save.directory / siemens.admin.upload
   admin:
     upload: /home/cliadmin/upload
-  # XSS 입력 필터 (config/xss): 모든 요청 값의 HTML 특수문자를 바꾼다. 제외할 주소만 적는다 (Ant 패턴)
-  # xss:
-  #   exclude-paths: /api/editor/**, /callback/**
+  # XSS 입력 필터 (config/xss): 모든 요청 값(파라미터, JSON 본문)의 HTML 특수문자를 바꾼다. 제외할 주소만 적는다 (Ant 패턴, 쉼표로 구분)
+  # /api/snowflake/**: 외부 시스템이 보내는 원본 장비 정보라 바꾸지 않는다 (CS Webtool 과 같이 원문 저장, 기존 CFRM 값과 비교)
+  xss:
+    exclude-paths: /api/snowflake/**
+  # Snowflake 장비 정보 수신 API (POST /api/snowflake/main-db) 의 Basic 인증 계정 (CS Webtool application_key.properties 와 같은 값)
+  snowflake:
+    api:
+      username: snowflake
+      password: ENC(SJjXNNcWtBbCBspj5Nzc0+l+pkG9MCfxgZJ6BpnTRummlc6C3tjZBXu/upuSI7JfMtRh/jOoRrgPMTqpXQtR3g==)
+  # 장비 반영 배치 (scheduler/MainDbScheduler, 5분마다 SOURCE → CFRM). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
+  operation:
+    maindb:
+      yn: Y
 
 server:
   port: 8090

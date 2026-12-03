@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 배치 작업 체크 (siemens_batch_job). CS Webtool OpBatchJobMapper.xml 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.common.mapper.BatchJobMapper">
+
+    <!-- 작업 등록 (진행전) -->
+    <insert id="insert" parameterType="map">
+        insert into siemens_batch_job
+            (type, processed, created_at, created_by)
+        values
+            (#{type}, 0, now(), #{createdBy})
+    </insert>
+
+    <!-- 진행전 작업 idx 목록 -->
+    <select id="findIdxListByType" parameterType="string" resultType="long">
+        select idx
+          from siemens_batch_job
+         where type = #{type}
+           and processed = 0
+         order by idx
+    </select>
+
+    <!-- 작업 수행 시작 -->
+    <update id="updateStartByIdx" parameterType="map">
+        update siemens_batch_job
+           set start_dt = now()
+         where processed = 0
+           and idx in
+        <foreach collection="idxList" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+    </update>
+
+    <!-- 작업 진행완료 -->
+    <update id="updateEndByIdx" parameterType="map">
+        update siemens_batch_job
+           set end_dt = now()
+             , processed = 1
+         where processed = 0
+           and idx in
+        <foreach collection="idxList" item="idx" open="(" separator="," close=")">#{idx}</foreach>
+    </update>
+</mapper>

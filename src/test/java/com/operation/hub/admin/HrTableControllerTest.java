@@ -38,6 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.common.mapper.CodeMapper;
 import com.operation.hub.common.service.CodeService;
 
@@ -114,8 +115,10 @@ class HrTableControllerTest {
     @Test
     @DisplayName("엑셀 다운로드: 열 제목과 목록, 이스케이프된 값은 원래 글자로")
     void excelDownload() throws Exception {
-        HrData row = stored(1, "CSE");
+        HrTableExcelDownload row = new HrTableExcelDownload();
+        row.setPernr("20250001");
         row.setKorName("A&amp;B");
+        row.setTeam("CSE");
         given(hrTableMapper.findExcelList(any())).willReturn(List.of(row));
 
         byte[] body = mockMvc.perform(get("/admin/hr-table/excel"))

@@ -45,7 +45,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.admin.mapper.PmtsMapper;
 import com.operation.hub.admin.model.Pmts;
 import com.operation.hub.admin.model.PmtsData;
-import com.operation.hub.admin.model.PmtsExcelUpload;
+import com.operation.hub.admin.model.excel.PmtsExcelUpload;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.util.ExcelHelper;
 

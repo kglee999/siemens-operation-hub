@@ -25,7 +25,7 @@ import com.operation.hub.admin.model.PmtsCondition;
 import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.admin.model.PmtsSaveRequest;
 import com.operation.hub.admin.model.PmtsType;
-import com.operation.hub.admin.model.PmtsExcelUpload;
+import com.operation.hub.admin.model.excel.PmtsExcelUpload;
 import com.operation.hub.admin.service.PmtsService;
 import com.operation.hub.model.JsonResponse;
 import com.operation.hub.util.ExcelHelper;

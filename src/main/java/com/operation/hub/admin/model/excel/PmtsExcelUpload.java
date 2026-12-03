@@ -1,5 +1,6 @@
-package com.operation.hub.admin.model;
+package com.operation.hub.admin.model.excel;
 
+import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.annotation.ExcelRead;
 
 import lombok.Data;

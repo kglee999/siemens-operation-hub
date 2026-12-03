@@ -1,0 +1,18 @@
+package com.operation.hub.enums;
+
+import lombok.Getter;
+
+// 배치 구분 (siemens_batch_log.batch_type). CS Webtool OperationType.BATCH_TYPE 과 같은 값
+@Getter
+public enum BatchType {
+    // Snowflake 장비 정보 수신 (siemens_main_db_source)
+    MAIN_DB_SOURCE("MAIN_DB_SOURCE"),
+    // 수신 장비 정보를 CFRM 에 반영 (siemens_main_db_cfrm)
+    MAIN_DB_CFRM("MAIN_DB_CFRM");
+
+    private final String code;
+
+    BatchType(String code) {
+        this.code = code;
+    }
+}

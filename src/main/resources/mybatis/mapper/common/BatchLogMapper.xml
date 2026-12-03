@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 배치 실행 로그 (siemens_batch_log). CS Webtool OpBatchLogMapper.xml 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.common.mapper.BatchLogMapper">
+
+    <!-- 로그 등록 -->
+    <insert id="insert" parameterType="BatchLog">
+        insert into siemens_batch_log
+            (batch_type, status, started_at, ended_at, elapsed_ms, result_summary, error_message, created_at, created_by)
+        values
+            (#{batchType}, #{status}, #{startedAt}, #{endedAt}, #{elapsedMs}, #{resultSummary}, #{errorMessage}, now(), #{createdBy})
+    </insert>
+</mapper>

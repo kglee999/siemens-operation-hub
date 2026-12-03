@@ -25,7 +25,10 @@ public enum ErrorCode {
     // PM/TS 그룹 관리: 그리드 저장 대상 중 삭제(discarded = 1)되었거나 CSE 팀이 아닌 사람이 있다 (화면을 띄운 사이 바뀐 경우)
     PMTS_HR_NOT_FOUND("삭제되었거나 대상(CSE)이 아닌 사용자가 있습니다. 다시 조회한 뒤 저장하세요."),
     // PM/TS 그룹 관리: 업로드한 엑셀의 내용이 잘못됐다. 문구는 잘못된 행마다 한 줄씩 서비스가 정한다
-    PMTS_EXCEL_UPLOAD_INVALID("엑셀 내용을 확인해 주세요.");
+    PMTS_EXCEL_UPLOAD_INVALID("엑셀 내용을 확인해 주세요."),
+
+    // 장비 API (Snowflake 수신): 받은 장비 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다 ("[2] Serial No is required")
+    MAIN_DB_INVALID("Parameter Error");
 
     private final String text;
 

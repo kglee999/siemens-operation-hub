@@ -27,6 +27,8 @@ public class SecurityConfig {
         SessionExpiredHandler sessionExpired = new SessionExpiredHandler(LOGIN_URL);
 
         http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            // 외부 시스템이 세션 없이 부르는 API 는 CSRF 검사에서 뺀다 (CS Webtool 과 같다). 각 API 가 자체 인증을 한다 (SnowflakeController)
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(sessionExpired)
                 .accessDeniedHandler(sessionExpired));

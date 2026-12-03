@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 
 // HR Table: 사용자 관리 (siemens_hr_data). SQL 은 mybatis/mapper/admin/HrTableMapper.xml
 @Mapper
@@ -19,7 +20,7 @@ public interface HrTableMapper {
     List<HrData> findAll(HrTableCondition search);
 
     // 엑셀로 내려받을 목록: 검색 조건에 맞는 전체 (페이징 없음)
-    List<HrData> findExcelList(HrTableCondition search);
+    List<HrTableExcelDownload> findExcelList(HrTableCondition search);
 
     // 한 건 (없으면 null)
     HrData findByIdx(Long idx);

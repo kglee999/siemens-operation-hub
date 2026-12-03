@@ -17,7 +17,7 @@ import com.operation.hub.admin.model.Pmts;
 import com.operation.hub.admin.model.PmtsCondition;
 import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.admin.model.PmtsType;
-import com.operation.hub.admin.model.PmtsExcelUpload;
+import com.operation.hub.admin.model.excel.PmtsExcelUpload;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;
 import lombok.RequiredArgsConstructor;

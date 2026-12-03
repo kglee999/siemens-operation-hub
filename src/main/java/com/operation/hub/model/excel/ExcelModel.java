@@ -1,4 +1,4 @@
-package com.operation.hub.model;
+package com.operation.hub.model.excel;
 
 import org.apache.poi.ss.usermodel.CellType;
 

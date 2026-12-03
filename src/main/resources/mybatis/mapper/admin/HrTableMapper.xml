@@ -97,7 +97,7 @@
     </select>
 
     <!-- 엑셀로 내려받을 목록: 검색 조건에 맞는 전체 (페이징 없음). 화면 목록과 같은 순서이고, 코드 값은 글자로 바꿔서 준다 -->
-    <select id="findExcelList" parameterType="HrTableCondition" resultType="HrData">
+    <select id="findExcelList" parameterType="HrTableCondition" resultType="HrTableExcelDownload">
         select a.pernr
              , a.gid
              , a.name
