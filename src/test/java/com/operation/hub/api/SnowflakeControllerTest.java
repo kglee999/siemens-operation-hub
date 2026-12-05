@@ -157,4 +157,37 @@ class SnowflakeControllerTest {
 
         verify(mainDbMapper, never()).deleteSourceAll();
     }
+
+    @Test
+    @DisplayName("Basic 값이 base64 가 아니거나 ':' 가 없으면 401 Authorization is Invalid")
+    void invalidBasic() throws Exception {
+        String body = "{ \"list\": [" + row("E001", "S1") + "] }";
+
+        mockMvc.perform(request("Basic %%%", body))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.data").value("Authorization is Invalid"));
+        mockMvc.perform(request(basic("snowflake"), body))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.data").value("Authorization is Invalid"));
+
+        verify(mainDbMapper, never()).deleteSourceAll();
+    }
+
+    @Test
+    @DisplayName("저장 중 DB 오류: 500 FAIL, 작업은 등록하지 않고 실패 로그를 남긴다")
+    void dbError() throws Exception {
+        given(mainDbMapper.deleteSourceAll()).willReturn(1);
+        given(mainDbMapper.insertSource(anyList())).willThrow(new IllegalStateException("Data too long"));
+
+        mockMvc.perform(request(basic("snowflake:test-pass"), "{ \"list\": [" + row("E001", "S1") + "] }"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(jsonPath("$.result").value(false))
+            .andExpect(jsonPath("$.message").value("FAIL"));
+
+        verify(batchJobMapper, never()).insert(anyString(), anyString());
+        BatchLog log = savedBatchLog();
+        assertThat(log.getStatus()).isEqualTo("FAIL");
+        assertThat(log.getResultSummary()).isEqualTo("수신: 1건");
+        assertThat(log.getErrorMessage()).isEqualTo("IllegalStateException: Data too long");
+    }
 }

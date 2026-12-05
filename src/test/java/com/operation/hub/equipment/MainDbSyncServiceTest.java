@@ -79,6 +79,33 @@ class MainDbSyncServiceTest {
     }
 
     @Test
+    @DisplayName("첫 반영 (CFRM 비어 있음): 전부 추가만 하고 삭제 / 수정 / 이력은 없다")
+    @SuppressWarnings("unchecked")
+    void firstSync() {
+        given(mainDbMapper.findSourceList()).willReturn(List.of(equipment("E1", "홍길동", "02"), equipment("E2", "김철수", "02")));
+        given(mainDbMapper.findCfrmList()).willReturn(List.of());
+        given(mainDbMapper.insertCfrm(anyList())).willAnswer(inv -> ((List<MainDb>) inv.getArgument(0)).size());
+
+        assertThat(service.sync("BATCH")).isEqualTo("SOURCE: 2건, CFRM: 0건 → 추가: 2건, 수정: 0건(변경 컬럼 0개), 삭제: 0건");
+        verify(mainDbMapper, never()).deleteCfrm(anyList());
+        verify(mainDbMapper, never()).insertChangeLog(anyList());
+        verify(mainDbMapper, never()).updateCfrm(any());
+    }
+
+    @Test
+    @DisplayName("바뀐 것이 없으면 매퍼에 쓰기 요청을 하지 않는다")
+    void noChange() {
+        given(mainDbMapper.findSourceList()).willReturn(List.of(equipment("E1", "홍길동", "02")));
+        given(mainDbMapper.findCfrmList()).willReturn(List.of(equipment("E1", "홍길동", "02")));
+
+        assertThat(service.sync("BATCH")).isEqualTo("SOURCE: 1건, CFRM: 1건 → 추가: 0건, 수정: 0건(변경 컬럼 0개), 삭제: 0건");
+        verify(mainDbMapper, never()).insertCfrm(anyList());
+        verify(mainDbMapper, never()).deleteCfrm(anyList());
+        verify(mainDbMapper, never()).insertChangeLog(anyList());
+        verify(mainDbMapper, never()).updateCfrm(any());
+    }
+
+    @Test
     @DisplayName("SOURCE 가 비어 있으면 CFRM 을 지우지 않고 멈춘다")
     void emptySource() {
         given(mainDbMapper.findSourceList()).willReturn(List.of());

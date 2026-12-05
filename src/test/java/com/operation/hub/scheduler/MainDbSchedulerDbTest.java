@@ -26,7 +26,7 @@ import com.operation.hub.equipment.service.MainDbService;
 /**
  * 장비 반영 스케줄러를 실제 로컬 DB 로 끝까지 돌려 본다: 수신(SOURCE 교체 + 작업 등록) → MainDbScheduler.run → CFRM / 변경 이력 / 작업 완료.
  * DB 가 필요하므로 평소 ./mvnw test 에서는 건너뛰고, -Dmaindb.db-test=true 일 때만 돈다.
- * 테스트 트랜잭션이 끝나면 롤백되어 데이터는 남지 않는다 (배치 로그만 REQUIRES_NEW 라 한 행 남는다).
+ * 테스트 트랜잭션이 끝나면 롤백되어 데이터는 남지 않는다 (배치 로그만 REQUIRES_NEW 라 작업이 있던 두 번의 실행분 MAIN_DB_CFRM 두 행이 남는다).
  */
 @SpringBootTest
 @Transactional
