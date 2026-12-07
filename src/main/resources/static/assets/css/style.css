@@ -783,15 +783,35 @@ table.table.dataTable.jambo_table > thead > tr > th:hover { background-color: rg
 .siemens-calendar h2 { font-size: 22px; font-weight: 400; color: var(--siemens-heading); }
 .siemens-calendar [role="columnheader"] { font-weight: 700; }
 
-/* #TABLE FILTER (siemens-datatables.js: 열 제목의 ▼ 버튼과 값 선택 메뉴) ------------ */
-.th-filter { display: inline-block; margin-left: 6px; vertical-align: 1px; font-weight: 400; }
-.th-filter-btn { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 1px solid #b5bcc3; border-radius: 2px; background: #fff; color: #555; font-size: 8px; line-height: 1; }
-.th-filter-btn:hover { border-color: #8a939b; color: #333; }
-.th-filter-btn.active { border-color: var(--siemens-success-dark); background: var(--siemens-success); color: #fff; }
-.th-filter-menu { min-width: 180px; padding: 8px; font-size: 13px; text-align: left; }
-.th-filter-list { max-height: 240px; margin-bottom: 8px; padding: 2px 4px; overflow-y: auto; border: 1px solid #ddd; }
-.th-filter-list .form-check { margin: 0; padding-top: 3px; padding-bottom: 3px; white-space: nowrap; }
-.th-filter-foot { display: flex; justify-content: flex-end; gap: 4px; }
+/* #TABLE FILTER (siemens-datatables.js 열 필터 = ColumnControl searchList) -----------
+   이전 자체 필터(.th-filter)와 같은 모양: 열 제목 바로 뒤 16px ▼ 버튼, 체크박스(iCheck) 값 목록 */
+/* 열 제목: 버튼을 오른쪽 끝이 아니라 제목 글자 바로 뒤에 (숫자 열의 row-reverse 도 되돌림) */
+table.dataTable > thead > tr > * > div.dt-column-header:has(> span.dtcc) { flex-direction: row; justify-content: center; align-items: center; gap: 6px; }
+table.dataTable > thead > tr > * > div.dt-column-header:has(> span.dtcc) > .dt-column-title { flex-grow: 0; }
+table.dataTable > thead > tr > .a-left > div.dt-column-header { justify-content: flex-start; }
+/* ▼ 버튼 */
+table.dataTable span.dtcc { vertical-align: 1px; }
+table.dataTable span.dtcc button.dtcc-button { align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 1px solid #b5bcc3; border-radius: 2px; background: #fff; color: #555; opacity: 1; line-height: 1; }
+table.dataTable span.dtcc button.dtcc-button:hover { border: 1px solid #8a939b; background: #fff; color: #333; opacity: 1; }
+table.dataTable span.dtcc button.dtcc-button.dtcc-button_active { border-color: var(--siemens-success-dark); background: var(--siemens-success); color: #fff; }
+table.dataTable span.dtcc button.dtcc-button span.dtcc-button-icon { display: none; }
+table.dataTable span.dtcc button.dtcc-button::before { content: "\f229"; font-family: "bootstrap-icons"; font-size: 8px; line-height: 1; }
+/* 값 선택 메뉴 */
+div.dtcc-dropdown.dropdown-menu { --dtcc-dropdown_width: 200px; --dtcc-dropdown_padding: 8px; --dtcc-dropdown_border-radius: 0; --dtcc-dropdown-button_padding: 3px 4px; --dtcc-list-buttons_max-height: 240px; --dtcc-list-buttons_background: #fff; font-size: 13px; text-align: left; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-title { display: none; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-controls { padding: 0 0 6px; gap: 4px 8px; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-controls button.dtcc-list-selectAll,
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-controls button.dtcc-list-selectNone { font-size: 12px; color: var(--siemens-link); }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons { padding: 2px 4px; border: 1px solid #ddd; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button { padding: 3px 0; font-size: 13px; color: var(--siemens-text); white-space: nowrap; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button:hover { background: #f5f5f5; }
+/* 값 앞의 체크박스: 선택 표시(✓ 아이콘) 자리를 iCheck 이미지로 바꿈 */
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button > span.dtcc-button-state { display: block; flex: 0 0 21px; order: -1; width: 21px; height: 21px; margin: 0 6px 0 0; background: url("../image/green.png") no-repeat 0 0 / 176px 22px; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button > span.dtcc-button-state:not(:empty) { background-position: -22px 0; }
+div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button > span.dtcc-button-state svg { display: none; }
+@media (min-resolution: 1.25dppx) {
+  div.dtcc-dropdown div.dtcc-list div.dtcc-list-buttons button.dtcc-button > span.dtcc-button-state { background-image: url("../image/green@2x.png"); }
+}
 
 /* #HANDSONTABLE (6.2.2, jambo_table 과 같은 헤더색 · 13px) ------------------- */
 .siemens-grid.handsontable, .siemens-grid .handsontable { font-size: 13px; color: var(--siemens-text); }

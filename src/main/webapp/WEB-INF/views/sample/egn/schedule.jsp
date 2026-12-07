@@ -147,7 +147,7 @@
                 ['date', 'Date'],
                 ['start', 'Start Time'],
                 ['end', 'End Time'],
-                ['work', 'Work Type', { render: function (v) { return '<span class="ms-badge ' + wsClass(v) + '">' + esc(v) + '</span>'; } }],
+                ['work', 'Work Type', { render: function (v, type) { return type !== 'display' ? v : '<span class="ms-badge ' + wsClass(v) + '">' + esc(v) + '</span>'; } }],
                 ['service', 'Service'],
                 ['hospital', 'Hospital Name', { className: 'ms-ellipsis', ellipsis: true }],
                 ['equip', 'Equipment Name'],

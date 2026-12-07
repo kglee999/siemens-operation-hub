@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="<c:url value='/assets/vendor/bootstrap-5.3.8/css/bootstrap.min.css'/>">
 <link rel="stylesheet" href="<c:url value='/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css'/>">
 <link rel="stylesheet" href="<c:url value='/assets/vendor/datatables-3.1.4/css/dataTables.bootstrap5.min.css'/>">
+<link rel="stylesheet" href="<c:url value='/assets/vendor/datatables-columncontrol-2.1.3/css/columnControl.bootstrap5.min.css'/>">
 <link rel="stylesheet" href="<c:url value='/assets/css/style.css'/>">
 <%-- 그리드(Handsontable), 달력(FullCalendar) CSS --%>
 <link rel="stylesheet" href="<c:url value='/assets/vendor/handsontable-6.2.2/handsontable.full.min.css'/>">
@@ -27,6 +28,8 @@
 <%-- 목록 테이블(DataTables): siemens.dataTable --%>
 <script src="<c:url value='/assets/vendor/datatables-3.1.4/js/dataTables.min.js'/>"></script>
 <script src="<c:url value='/assets/vendor/datatables-3.1.4/js/dataTables.bootstrap5.min.js'/>"></script>
+<script src="<c:url value='/assets/vendor/datatables-columncontrol-2.1.3/js/dataTables.columnControl.min.js'/>"></script>
+<script src="<c:url value='/assets/vendor/datatables-columncontrol-2.1.3/js/columnControl.bootstrap5.min.js'/>"></script>
 <script src="<c:url value='/assets/js/siemens-datatables.js'/>"></script>
 <%-- 그리드(Handsontable): siemens.grid --%>
 <script src="<c:url value='/assets/vendor/handsontable-6.2.2/handsontable.full.min.js'/>"></script>

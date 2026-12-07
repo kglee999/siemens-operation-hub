@@ -82,7 +82,7 @@
             if (!first) return;
             const update = function () { box.style.setProperty('--siemens-freeze-head1', first.getBoundingClientRect().height + 'px'); };
             update();
-            if (window.ResizeObserver) new ResizeObserver(update).observe(first);
+            new ResizeObserver(update).observe(first);
         });
     }
 

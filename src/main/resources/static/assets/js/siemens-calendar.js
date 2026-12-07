@@ -1,28 +1,12 @@
-// FullCalendar 7 공통 기본값 (jQuery 없음). 아래 순서로 로드한 뒤 사용:
-//   vendor/fullcalendar-7.1.3/fullcalendar.global.js
-//   vendor/fullcalendar-7.1.3/themes/classic/classic.global.js
-//   vendor/fullcalendar-7.1.3/locales/ko.global.js
-//   assets/js/siemens-calendar.js
-// CSS: skeleton.css, themes/classic/theme.css, themes/classic/palette.css (페이지 <head>)
+// FullCalendar 7 공통 기본값 (jQuery 없음). include/head.jsp 가 FullCalendar 와 이 파일을 모든 화면에 불러온다.
 // 모양은 style.css 의 #CALENDAR 영역 (.siemens-calendar) 에서 CS Webtool(FullCalendar 3) 에 맞춤.
 //
-// 사용: const cal = siemens.calendar('#calendar', { events: [...] });   // 화면별 옵션만 넘기면 됨
+// 사용: const calendar = siemens.calendar('#calendar', { events: [...] });   // 화면별 옵션만 넘기면 됨
 // 일정별 색: v7 에서는 color / contrastColor 를 쓴다 (v3 의 backgroundColor / textColor 는 무시됨).
 (function () {
     'use strict';
 
-    if (!window.FullCalendar) return;
-
     const siemens = window.siemens = window.siemens || {};
-
-    // 캘린더를 만들고 바로 그림. el 은 요소 또는 선택자. Calendar 객체 반환
-    siemens.calendar = function (el, options) {
-        const target = typeof el === 'string' ? document.querySelector(el) : el;
-        target.classList.add('siemens-calendar');
-        const cal = new FullCalendar.Calendar(target, Object.assign({}, DEFAULTS, options || {}));
-        cal.render();
-        return cal;
-    };
 
     const DEFAULTS = {
         locale: 'ko',
@@ -37,5 +21,15 @@
         dayMaxEvents: true,
         fixedWeekCount: false,
         eventDisplay: 'block'
+    };
+
+    // 캘린더를 만들고 바로 그림. target 은 요소 또는 선택자. Calendar 객체 반환
+    siemens.calendar = function (target, options) {
+        const calendarElement = siemens.converter.toElement(target);
+        calendarElement.classList.add('siemens-calendar');
+
+        const calendar = new FullCalendar.Calendar(calendarElement, Object.assign({}, DEFAULTS, options));
+        calendar.render();
+        return calendar;
     };
 })();

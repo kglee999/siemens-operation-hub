@@ -205,7 +205,7 @@
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
 
-            const data = siemens.form.toJson(form);
+            const data = siemens.converter.toJson(form);
             // 날짜는 yyyyMMdd 로 저장한다
             data.standbyOffStartDt = (data.standbyOffStartDt || '').replace(/-/g, '');
             data.standbyOffEndDt = (data.standbyOffEndDt || '').replace(/-/g, '');
