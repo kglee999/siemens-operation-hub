@@ -16,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,8 @@ import com.operation.hub.admin.model.HrTableCondition;
 /** 실제 애플리케이션 설정(Spring Security, Boot 의 JSON 설정 포함)에서 XSS 입력 필터가 동작하는지 확인 */
 @SpringBootTest
 @AutoConfigureMockMvc
+// 모든 화면은 로그인이 필요하므로 일반 사용자로 로그인한 상태에서 요청한다
+@WithMockUser(roles = "BASIC")
 @Import(XssIntegrationTest.EchoController.class)
 class XssIntegrationTest {
 

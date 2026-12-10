@@ -30,6 +30,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -39,6 +40,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.test.context.support.TestExecutionEvent;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -47,16 +50,21 @@ import com.operation.hub.admin.model.Pmts;
 import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.admin.model.excel.PmtsExcelUpload;
 import com.operation.hub.annotation.ExcelRead;
+import com.operation.hub.common.mapper.LoginMapper;
+import com.operation.hub.constants.Constant;
+import com.operation.hub.model.LoginVO;
 import com.operation.hub.util.ExcelHelper;
 
 // PM/TS 그룹 관리 (PmtsController): 샘플 다운로드, 그리드 저장, 엑셀 업로드를 화면과 같은 요청으로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다
 @SpringBootTest
 @AutoConfigureMockMvc
+// /admin/** 는 관리자만 열 수 있으므로 관리자로 로그인한 상태에서 요청한다.
+// 실제 LoginService 가 사번 2025000 을 읽어 LoginVO 로 로그인한다 (로그인 매퍼만 가짜, 값은 setUp 에서)
+@WithUserDetails(value = "2025000", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
 @DisplayName("PM/TS 그룹 관리")
 class PmtsControllerTest {
 
-    private static final String SAMPLE = "excel/guide/siemens_pmts_sample.xlsx";
     private static final String HR_NOT_FOUND_TEXT = "삭제되었거나 대상(CSE)이 아닌 사용자가 있습니다. 다시 조회한 뒤 저장하세요.";
 
     @Autowired
@@ -64,6 +72,22 @@ class PmtsControllerTest {
 
     @MockitoBean
     private PmtsMapper pmtsMapper;
+
+    @MockitoBean
+    private LoginMapper loginMapper;
+
+    @BeforeEach
+    void setUp() {
+        given(loginMapper.findByPernr("2025000")).willReturn(admin());
+    }
+
+    // 로그인한 관리자 (사번 2025000, access_level ADM)
+    private static LoginVO admin() {
+        LoginVO u = new LoginVO();
+        u.setPernr("2025000");
+        u.setAccessLevel("ADM");
+        return u;
+    }
 
     private final ExcelHelper excelHelper = new ExcelHelper();
 
@@ -94,7 +118,7 @@ class PmtsControllerTest {
     }
 
     private static byte[] sampleBytes() throws Exception {
-        try (InputStream in = new ClassPathResource(SAMPLE).getInputStream()) {
+        try (InputStream in = new ClassPathResource(Constant.PMTS_EXCEL_SAMPLE).getInputStream()) {
             return in.readAllBytes();
         }
     }
@@ -117,7 +141,7 @@ class PmtsControllerTest {
     @Test
     @DisplayName("샘플 파일: 열 제목이 업로드 모델(@ExcelRead)과 같고 2행부터 읽힌다")
     void sampleMatchesUploadModel() throws Exception {
-        try (Workbook workbook = new XSSFWorkbook(new ClassPathResource(SAMPLE).getInputStream())) {
+        try (Workbook workbook = new XSSFWorkbook(new ClassPathResource(Constant.PMTS_EXCEL_SAMPLE).getInputStream())) {
             Row header = workbook.getSheetAt(0).getRow(0);
             for (var field : PmtsExcelUpload.class.getDeclaredFields()) {
                 ExcelRead read = field.getAnnotation(ExcelRead.class);
@@ -180,6 +204,8 @@ class PmtsControllerTest {
                 org.assertj.core.groups.Tuple.tuple(18L, "01", "PM", "CSE / RE / 이호준"),
                 org.assertj.core.groups.Tuple.tuple(18L, "02", "TS", "CSE / RE / 이호준"),
                 org.assertj.core.groups.Tuple.tuple(15L, "03", "TS", "CSE / RE / 이향준"));
+        // 등록자는 로그인 세션의 사번 (@AuthenticationPrincipal LoginVO)
+        assertThat(rows.getValue()).extracting(Pmts::getCreatedBy).containsOnly("2025000");
     }
 
     // 삭제되었거나 CSE 가 아닌 사람이 하나라도 있으면 아무것도 지우거나 넣지 않는다
@@ -231,6 +257,7 @@ class PmtsControllerTest {
         ArgumentCaptor<List<Pmts>> rows = ArgumentCaptor.forClass(List.class);
         verify(pmtsMapper).insert(rows.capture());
         assertThat(rows.getValue()).hasSize(3);
+        assertThat(rows.getValue()).extracting(Pmts::getCreatedBy).containsOnly("2025000");
     }
 
     // 잘못된 행이 여러 개면 모든 오류를 목록(data)으로 돌려주고 아무것도 저장하지 않는다

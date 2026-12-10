@@ -15,7 +15,8 @@ public enum ErrorCode {
     DATA_NOT_FOUND("존재하지 않는 데이터입니다."),
     // 업로드한 엑셀을 읽을 수 없다. 문구는 ExcelUploadException 이 정한다
     EXCEL_UPLOAD_ERROR("엑셀 파일을 읽을 수 없습니다."),
-
+    // 로그인: 없는 사번이거나 비밀번호가 틀렸다 (어느 쪽인지 알리지 않는다, CS Webtool 과 같은 문구)
+    LOGIN_NOT_MATCH("입력하신 사번 혹은 비밀번호를 다시 확인해주세요."),
     // HR Table (사용자 관리)
     HR_PERNR_ALREADY_EXISTS("이미 등록된 사번입니다."),
     HR_MANAGER_SELF("본인을 Manager 로 지정할 수 없습니다."),

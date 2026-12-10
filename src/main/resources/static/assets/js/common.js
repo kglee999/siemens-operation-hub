@@ -96,11 +96,23 @@
         });
     }
 
+    // 상단 LOGOUT: 숨은 로그아웃 폼(POST /logout, CSRF 토큰 포함)을 보낸다 (CS Webtool 의 logoutForm 과 같다)
+    function initLogout() {
+        const link = document.querySelector('.user_logout');
+        const form = document.getElementById('logout-form');
+        if (!link || !form) return;
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            form.submit();
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initSidebarToggle();
         markCurrentMenu();
         initFreezeTables();
         initMyAccount();
+        initLogout();
     });
 
 })();

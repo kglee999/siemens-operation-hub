@@ -1,37 +1,115 @@
 package com.operation.hub.config;
 
+import com.operation.hub.common.service.LoginService;
+import com.operation.hub.config.security.SecurityLoginFailHandler;
+import com.operation.hub.config.security.SessionExpiredHandler;
+import com.operation.hub.config.security.SiemensAuthenticationProvider;
+import com.operation.hub.enums.Role;
+import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
-import com.operation.hub.config.security.SessionExpiredHandler;
-
-/**
- * Spring Security 설정.
- * 지금은 로그인(Entra ID SSO)을 붙이기 전이라 모든 주소를 열어 둔다. 퍼블(샘플) 화면이 로그인 없이 열려야 하기 때문이다.
- * 로그인을 붙일 때 여기서 인증이 필요한 주소와 oauth2Login 을 설정한다.
- * CSRF 보호는 기본값(켜짐) 그대로다: include/head.jsp 의 _csrf 메타 값을 siemens.fetch 가 헤더로 보낸다.
- * <p>
- * 세션 만료: 세션 유지 시간은 application.yml 의 server.servlet.session.timeout.
- * 만료된 뒤의 요청은 {@link SessionExpiredHandler} 가 처리한다 (화면 요청은 로그인 화면으로 이동, ajax 요청은 401).
- */
 @Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    /** 로그인 화면 주소 (contextPath 제외). siemens.js 의 siemens.config.loginUrl 과 같아야 한다 */
-    public static final String LOGIN_URL = "/login";
+    public static final String LOGIN_URL = "/user/login";
+    public static final String LOGIN_PROCESS_URL = "/user/loginProcess";
+    public static final String LOGOUT_SUCCESS_URL = "/user/logout";
+
+    public static final String CONTENT_SECURITY_POLICY = "default-src 'self'; "
+            + "script-src 'self' 'unsafe-inline'; "
+            + "style-src 'self' 'unsafe-inline'; "
+            + "img-src 'self' data:; "
+            + "object-src 'none'; "
+            + "base-uri 'self'; "
+            + "form-action 'self'; "
+            + "frame-ancestors 'none'";
+
+    @Value("${server.dev.mode}")
+    private String devMode;
+
+    @Autowired
+    private LoginService loginService;
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        SessionExpiredHandler sessionExpired = new SessionExpiredHandler(LOGIN_URL);
 
-        http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
-            // 외부 시스템이 세션 없이 부르는 API 는 CSRF 검사에서 뺀다 (CS Webtool 과 같다). 각 API 가 자체 인증을 한다 (SnowflakeController)
+        http
+            // CSRF 설정
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+            // 인증 설정
+            .authorizeHttpRequests(auth -> auth
+                    .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
+                    .requestMatchers(LOGIN_URL, LOGOUT_SUCCESS_URL, "/api/**", "/sample/**").permitAll()
+                    .requestMatchers("/admin/**").hasRole(Role.ROLE_ADMIN.getRoleName())
+                    .anyRequest().hasRole(Role.ROLE_BASIC.getRoleName()))
+            // FORM LOGIN
+            .formLogin(form -> form
+                    .loginPage(LOGIN_URL)
+                    .usernameParameter("login_id")
+                    .passwordParameter("login_pwd")
+                    .loginProcessingUrl(LOGIN_PROCESS_URL)
+                    .defaultSuccessUrl("/", true)
+                    .failureHandler(new SecurityLoginFailHandler()))
+            // LOGOUT
+            .logout(logout -> logout
+                    .logoutUrl("/logout")
+                    .logoutSuccessUrl(LOGOUT_SUCCESS_URL)
+                    .deleteCookies("JSESSIONID")
+                    .invalidateHttpSession(true))
+            // EXCEPTION HANDLING
             .exceptionHandling(ex -> ex
-                .authenticationEntryPoint(sessionExpired)
-                .accessDeniedHandler(sessionExpired));
+                .authenticationEntryPoint(new SessionExpiredHandler(LOGIN_URL))
+                .accessDeniedHandler(new SessionExpiredHandler(LOGIN_URL)))
+            // SESSION MANAGEMENT
+            .sessionManagement(session -> session
+                .maximumSessions(1)
+                .maxSessionsPreventsLogin(true)
+                .expiredUrl(LOGIN_URL))
+            // HEADER 설정 ( CSP )
+            .headers(headers -> {
+                headers
+                    .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                    .frameOptions(frame -> frame.deny());
+
+                // HSTS 는 개발 / 운영 서버에서만 (브라우저는 https 응답의 이 헤더만 따른다)
+                if ("local".equalsIgnoreCase(devMode)) {
+                    headers.httpStrictTransportSecurity(hsts -> hsts.disable());
+                } else {
+                    headers.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000));
+                }
+            })
+            // 로그인 프로바이더 설정
+            .authenticationProvider(new SiemensAuthenticationProvider(loginService));
         return http.build();
+    }
+
+    // 동시 세션 수 제한이 세션 종료(만료, 로그아웃)를 알 수 있도록 세션 이벤트를 Spring 에 전달한다
+    @Bean
+    HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
+    }
+
+    // 로그인 프로바이더
+    @Bean
+    public AuthenticationProvider siemensAuthenticationProvider() {
+        return new SiemensAuthenticationProvider(loginService);
+    }
+
+    // 시큐리티 예외 처리
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return (web) ->web.ignoring().requestMatchers("/assets/**", "/favicon.ico", "/error");
     }
 }

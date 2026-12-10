@@ -14,6 +14,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** 세션 만료 / 권한 없음 처리: 화면 요청은 로그인 화면으로, ajax 요청은 401 / 403 과 공통 응답(JsonResponse) 모양의 JSON */
@@ -21,7 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class SessionExpiredHandlerTest {
 
-    private final SessionExpiredHandler handler = new SessionExpiredHandler("/login");
+    private final SessionExpiredHandler handler = new SessionExpiredHandler("/user/login");
 
     @Autowired
     MockMvc mvc;
@@ -38,7 +39,7 @@ class SessionExpiredHandlerTest {
         handler.commence(new MockHttpServletRequest("GET", "/adm/user"), response, new InsufficientAuthenticationException("x"));
 
         assertThat(response.getStatus()).isEqualTo(302);
-        assertThat(response.getRedirectedUrl()).endsWith("/login");
+        assertThat(response.getRedirectedUrl()).endsWith("/user/login");
     }
 
     @Test
@@ -91,6 +92,7 @@ class SessionExpiredHandlerTest {
 
     /** 세션이 살아 있으면(CSRF 토큰이 맞으면) 필터를 그대로 통과한다 */
     @Test
+    @WithMockUser(roles = "BASIC")
     void 세션이_있는_ajax_POST_는_막지_않는다() throws Exception {
         int status = mvc.perform(post("/sample/data/home").header("x-ajax-call", "true").with(csrf()))
             .andReturn().getResponse().getStatus();

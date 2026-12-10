@@ -1,7 +1,6 @@
 package com.operation.hub.admin.controller;
 
 import java.nio.charset.StandardCharsets;
-import java.security.Principal;
 import java.time.Year;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -11,6 +10,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -27,7 +27,9 @@ import com.operation.hub.admin.model.PmtsSaveRequest;
 import com.operation.hub.admin.model.PmtsType;
 import com.operation.hub.admin.model.excel.PmtsExcelUpload;
 import com.operation.hub.admin.service.PmtsService;
+import com.operation.hub.constants.Constant;
 import com.operation.hub.model.JsonResponse;
+import com.operation.hub.model.LoginVO;
 import com.operation.hub.util.ExcelHelper;
 import lombok.RequiredArgsConstructor;
 
@@ -43,9 +45,6 @@ public class PmtsController {
 
     // 연도 선택의 첫 해 (CS Webtool 과 같다). 마지막 해는 올해 + 5
     private static final int MIN_YEAR = 2025;
-
-    // 엑셀 업로드 양식 파일 (클래스패스, src/main/resources/excel/guide/)
-    private static final String EXCEL_SAMPLE = "excel/guide/siemens_pmts_sample.xlsx";
 
     private final PmtsService pmtsService;
     private final ExcelHelper excelHelper;
@@ -73,9 +72,9 @@ public class PmtsController {
 
     // 그리드 저장 (JSON 본문 { year, list: [{ hrIdx, month1 ~ month12 }] }). 응답 data: { idxList } (저장한 사람들의 idx)
     @PostMapping("/save")
-    public ResponseEntity<JsonResponse<PmtsSaveRequest.Response>> save(@Validated @RequestBody PmtsSaveRequest param, Principal principal) {
+    public ResponseEntity<JsonResponse<PmtsSaveRequest.Response>> save(@Validated @RequestBody PmtsSaveRequest param, @AuthenticationPrincipal LoginVO loginVO) {
 
-        List<Long> idxList = pmtsService.save(param.getYear(), param.getList(), userId(principal));
+        List<Long> idxList = pmtsService.save(param.getYear(), param.getList(), loginVO.getPernr());
         return ResponseEntity.ok(new JsonResponse<>(new PmtsSaveRequest.Response(idxList)));
     }
 
@@ -89,8 +88,8 @@ public class PmtsController {
     // 양식을 바꿀 때는 그 파일을 고친다 (열 순서는 PmtsExcelUpload 의 @ExcelRead order 와 맞춘다)
     @GetMapping("/excel-upload-sample")
     public ResponseEntity<Resource> excelUploadSample() {
-        Resource file = new ClassPathResource(EXCEL_SAMPLE);
-        if (!file.exists()) throw new IllegalStateException("샘플 파일이 없습니다: " + EXCEL_SAMPLE);
+        Resource file = new ClassPathResource(Constant.PMTS_EXCEL_SAMPLE);
+        if (!file.exists()) throw new IllegalStateException("샘플 파일이 없습니다: " + Constant.PMTS_EXCEL_SAMPLE);
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
@@ -100,15 +99,10 @@ public class PmtsController {
 
     // 엑셀 업로드 (multipart, 파일 이름 excelFile). 1행은 열 제목, 2행부터 값
     @PostMapping("/excel-upload")
-    public ResponseEntity<JsonResponse<Object>> excelUpload(@RequestParam(required = false) MultipartFile excelFile, Principal principal) {
+    public ResponseEntity<JsonResponse<Object>> excelUpload(@RequestParam(required = false) MultipartFile excelFile, @AuthenticationPrincipal LoginVO loginVO) {
         
         List<PmtsExcelUpload> list = excelHelper.read(excelFile, 1, PmtsExcelUpload.class);
-        pmtsService.excelUpload(list, userId(principal));
+        pmtsService.excelUpload(list, loginVO.getPernr());
         return ResponseEntity.ok(new JsonResponse<>(null));
-    }
-
-    // 등록자로 남길 로그인 사용자. 로그인을 붙이기 전에는 null
-    private static String userId(Principal principal) {
-        return principal == null ? null : principal.getName();
     }
 }

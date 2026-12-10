@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.operation.hub.common.mapper.LoginMapper">
+
+    <!-- 사용자 조회 -->
+    <select id="findByPernr" parameterType="string" resultType="LoginVO">
+        select idx
+             , pernr
+             , gid
+             , name
+             , kor_name
+             , company
+             , team
+             , region
+             , sub_region
+             , main_modality
+             , sub_modality
+             , role
+             , mobile
+             , email
+             , manager
+             , access_level
+             , standby_yn
+             , standby_off_start_dt
+             , standby_off_end_dt
+             , status
+             , date_format(last_login_dt, '%Y-%m-%d %H:%i:%s') as last_login_dt
+          from siemens_hr_data
+         where pernr = trim(#{pernr})
+           and discarded = 0
+         limit 1
+    </select>
+
+    <!-- 최종 로그인 일시 업데이트 -->
+    <update id="updateLastLoginDt" parameterType="string">
+        update siemens_hr_data
+           set last_login_dt = now()
+         where pernr = #{pernr}
+           and discarded = 0
+    </update>
+</mapper>

@@ -32,6 +32,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.TestExecutionEvent;
+import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -40,12 +42,17 @@ import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.common.mapper.CodeMapper;
+import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.common.service.CodeService;
+import com.operation.hub.model.LoginVO;
 
 // HR Table (HrTableController): 목록, 엑셀 다운로드, 등록 / 수정 팝업, 등록, 수정, 삭제를 화면과 같은 요청으로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다
 @SpringBootTest
 @AutoConfigureMockMvc
+// /admin/** 는 관리자만 열 수 있으므로 관리자로 로그인한 상태에서 요청한다.
+// 실제 LoginService 가 사번 2025000 을 읽어 LoginVO 로 로그인한다 (로그인 매퍼만 가짜, 값은 setUp 에서)
+@WithUserDetails(value = "2025000", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
 @DisplayName("HR Table (사용자 관리)")
 class HrTableControllerTest {
 
@@ -61,10 +68,22 @@ class HrTableControllerTest {
     @MockitoBean
     private CodeMapper codeMapper;
 
+    @MockitoBean
+    private LoginMapper loginMapper;
+
     @BeforeEach
     void setUp() {
         codeService.clearCache();
         given(codeMapper.findCodeList(anyString())).willReturn(new ArrayList<>());
+        given(loginMapper.findByPernr("2025000")).willReturn(admin());
+    }
+
+    // 로그인한 관리자 (사번 2025000, access_level ADM)
+    private static LoginVO admin() {
+        LoginVO u = new LoginVO();
+        u.setPernr("2025000");
+        u.setAccessLevel("ADM");
+        return u;
     }
 
     // 저장된 사용자 한 명
@@ -171,6 +190,9 @@ class HrTableControllerTest {
         ArgumentCaptor<HrData> saved = ArgumentCaptor.forClass(HrData.class);
         verify(hrTableMapper).insert(saved.capture());
         HrData p = saved.getValue();
+        // 등록자 / 수정자는 로그인 세션의 사번 (@AuthenticationPrincipal LoginVO)
+        assertThat(p.getCreatedBy()).isEqualTo("2025000");
+        assertThat(p.getUpdatedBy()).isEqualTo("2025000");
         assertThat(p.getPernr()).isEqualTo("2025001");
         assertThat(p.getGid()).isNull();
         assertThat(p.getStandbyYn()).isEqualTo(1);
@@ -250,6 +272,7 @@ class HrTableControllerTest {
         ArgumentCaptor<HrData> saved = ArgumentCaptor.forClass(HrData.class);
         verify(hrTableMapper).update(saved.capture());
         assertThat(saved.getValue().getSubModality()).isNull();
+        assertThat(saved.getValue().getUpdatedBy()).isEqualTo("2025000");
     }
 
     // 수정할 때만 필수인 항목(OnUpdate): idx

@@ -1,8 +1,8 @@
 package com.operation.hub.admin.controller;
 
-import java.security.Principal;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
@@ -17,6 +17,7 @@ import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.admin.service.HrTableService;
 import com.operation.hub.model.JsonResponse;
+import com.operation.hub.model.LoginVO;
 import com.operation.hub.model.ListResponse;
 import com.operation.hub.common.service.CodeService;
 import com.operation.hub.util.ExcelHelper;
@@ -90,27 +91,22 @@ public class HrTableController {
 
     // 등록 (JSON 본문). 등록할 때만 필수인 항목(OnCreate)까지 검사한다. 응답의 data 는 { idx: 새로 생긴 idx }
     @PostMapping("/insert")
-    public ResponseEntity<JsonResponse<Object>> insert(@Validated(OnCreate.class) @RequestBody HrData param, Principal principal) {
-        hrTableService.insert(param, userId(principal));
+    public ResponseEntity<JsonResponse<Object>> insert(@Validated(OnCreate.class) @RequestBody HrData param, @AuthenticationPrincipal LoginVO loginVO) {
+        hrTableService.insert(param, loginVO.getPernr());
         return ResponseEntity.ok(new JsonResponse<>(new HrData.HrDataResponse(param.getIdx())));
     }
 
     // 수정 (JSON 본문, idx 필수). 수정할 때만 필수인 항목(OnUpdate)까지 검사한다. 응답의 data 는 { idx: 수정한 idx }
     @PostMapping("/update")
-    public ResponseEntity<JsonResponse<Object>> update(@Validated(OnUpdate.class) @RequestBody HrData param, Principal principal) {
-        hrTableService.update(param, userId(principal));
+    public ResponseEntity<JsonResponse<Object>> update(@Validated(OnUpdate.class) @RequestBody HrData param, @AuthenticationPrincipal LoginVO loginVO) {
+        hrTableService.update(param, loginVO.getPernr());
         return ResponseEntity.ok(new JsonResponse<>(new HrData.HrDataResponse(param.getIdx())));
     }
 
     // 삭제 (JSON 본문 { "idx": 1 })
     @PostMapping("/delete")
-    public ResponseEntity<JsonResponse<Object>> delete(@RequestBody HrData param, Principal principal) {
-        hrTableService.delete(param.getIdx(), userId(principal));
+    public ResponseEntity<JsonResponse<Object>> delete(@RequestBody HrData param, @AuthenticationPrincipal LoginVO loginVO) {
+        hrTableService.delete(param.getIdx(), loginVO.getPernr());
         return ResponseEntity.ok(new JsonResponse<>(null));
-    }
-
-    // 등록자 / 수정자로 남길 로그인 사용자. 로그인을 붙이기 전에는 null
-    private static String userId(Principal principal) {
-        return principal == null ? null : principal.getName();
     }
 }

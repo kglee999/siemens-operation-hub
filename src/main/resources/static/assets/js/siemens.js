@@ -26,7 +26,7 @@
 
     siemens.config = {
         contextPath: contextPathMeta ? contextPathMeta.content.replace(/\/+$/, '') : '',
-        loginUrl: '/login',         // 세션 만료(401) 시 이동할 주소 (contextPath 제외)
+        loginUrl: '/user/login',    // 세션 만료(401) 시 이동할 주소 (contextPath 제외)
         timeout: 30000,             // 서버 호출 기본 타임아웃(ms)
         downloadTimeout: 600000,    // 파일 다운로드(siemens.excel.download) 타임아웃(ms). 큰 엑셀은 만드는 데 오래 걸린다
         messages: {
