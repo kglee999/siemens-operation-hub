@@ -40,3 +40,5 @@
 <script src="<c:url value='/assets/vendor/fullcalendar-7.1.3/themes/classic/classic.global.js'/>"></script>
 <script src="<c:url value='/assets/vendor/fullcalendar-7.1.3/locales/ko.global.js'/>"></script>
 <script src="<c:url value='/assets/js/siemens-calendar.js'/>"></script>
+<%-- siemens.alert / confirm 메시지 모달 틀 (<template>) --%>
+<%@ include file="/WEB-INF/views/include/message-modal.jsp" %>

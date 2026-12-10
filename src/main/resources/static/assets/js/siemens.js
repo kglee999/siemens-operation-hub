@@ -3,7 +3,7 @@
 //
 //   siemens.fetch   서버 호출 (로딩바, CSRF, 타임아웃, 공통 에러 처리)
 //   siemens.modal   서버 렌더링 모달 조각 열기 (gb-siemens modal_show)
-//   siemens.alert / confirm / loading
+//   siemens.alert / confirm  메시지 모달 (브라우저 alert / confirm 대신),  siemens.loading
 //   siemens.excel   엑셀 다운로드
 //   siemens.converter  서버로 보낼 값 바꾸기 (쿼리스트링, JSON 본문)
 //   siemens.form    폼 → 객체, 필수값 검사, 항목 켜고 끄기, 목록 필터 비교
@@ -304,12 +304,69 @@
     // ===========================================================================
     // siemens.alert / confirm
     // ===========================================================================
+    // 브라우저 alert / confirm 대신 Bootstrap 모달로 메시지를 띄운다. 닫히면 resolve 되므로 await 로 다음 동작을 이어 간다.
+    // 다른 모달(등록 팝업 등) 위에도 뜬다 (.siemens-dialog 의 z-index). 여러 개가 겹쳐 불리면 차례로 하나씩 띄운다.
+    // 확인: 확인 버튼 / Enter,  취소: 취소 버튼 / Esc / X
+    let dialogQueue = Promise.resolve();
+
+    function dialog(message, withCancel) {
+        const run = dialogQueue.then(() => showDialog(message, withCancel));
+        dialogQueue = run.catch(() => {});
+        return run;
+    }
+
+    function showDialog(message, withCancel) {
+        return new Promise(resolve => {
+            // 모달 틀은 include/message-modal.jsp 의 <template> (head.jsp 가 모든 화면에 넣는다). 띄울 때마다 복사한다
+            const template = document.getElementById('siemens-message-modal');
+            const box = template.content.firstElementChild.cloneNode(true);
+            box.setAttribute('role', withCancel ? 'alertdialog' : 'dialog');
+            if (!withCancel) box.querySelector('[data-result="false"]').remove();
+            // 메시지는 글자로만 넣는다 (서버 문구에 HTML 이 있어도 실행되지 않게). 줄바꿈(\n)은 CSS(pre-line)로 보인다
+            box.querySelector('.siemens-dialog-message').textContent = siemens.util.nvl(message, '');
+            document.body.append(box);
+
+            let result = !withCancel;   // Esc / X 로 닫으면 alert 는 확인, confirm 은 취소
+            const modal = new bootstrap.Modal(box, { backdrop: 'static', keyboard: true });
+            box.addEventListener('click', event => {
+                const button = event.target.closest('[data-result]');
+                if (!button) return;
+                result = button.dataset.result === 'true';
+                modal.hide();
+            });
+            box.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' || event.isComposing) return;
+                event.preventDefault();
+                result = true;
+                modal.hide();
+            });
+            box.addEventListener('shown.bs.modal', () => box.querySelector('[data-result="true"]').focus());
+            box.addEventListener('show.bs.modal', () => {
+                // 방금 생긴 backdrop 을 다른 모달보다 위로 올린다
+                requestAnimationFrame(() => {
+                    const backdrops = document.querySelectorAll('.modal-backdrop');
+                    if (backdrops.length) backdrops[backdrops.length - 1].classList.add('siemens-dialog-backdrop');
+                });
+            });
+            box.addEventListener('hidden.bs.modal', () => {
+                modal.dispose();
+                box.remove();
+                // 아래에 열린 모달이 남아 있으면 Bootstrap 이 지운 스크롤 잠금을 되살린다
+                if (document.querySelector('.modal.show')) document.body.classList.add('modal-open');
+                resolve(result);
+            });
+            modal.show();
+        });
+    }
+
+    // 알림. 예) await siemens.alert('저장되었습니다.');
     siemens.alert = async function (message) {
-        alert(message);
+        await dialog(message, false);
     };
 
+    // 확인 / 취소. Promise<boolean>. 예) if (!await siemens.confirm('삭제하시겠습니까?')) return;
     siemens.confirm = async function (message) {
-        return confirm(message);
+        return dialog(message, true);
     };
 
     // ===========================================================================

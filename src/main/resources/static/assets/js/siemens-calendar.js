@@ -8,7 +8,29 @@
 
     const siemens = window.siemens = window.siemens || {};
 
-    const DEFAULTS = {
+    // v7 의 ko 로케일(locales/ko.global.js)에 없는 문구. 없으면 영어('Close', 'Prev year', 'Timed')가 나오고
+    // 버튼 툴팁(hint)은 비어 있으므로 여기서 한글로 채운다. $0 은 FullCalendar 가 단위('월', '주', '일')로 바꾼다
+    const KO_TEXTS = {
+        prevYearText: '이전 연도',
+        nextYearText: '다음 연도',
+        weekTextShort: '주',
+        timedText: '시간',
+        closeHint: '닫기',
+        eventsHint: '일정',
+        prevHint: '이전 $0',
+        nextHint: '다음 $0',
+        todayHint: function (unitText, unit) {
+            return unit === 'day' ? '오늘' : '이번 ' + unitText;
+        },
+        viewHint: '$0 보기',
+        viewChangeHint: '보기 변경',
+        navLinkHint: '$0(으)로 이동',
+        moreLinkHint: function (eventCnt) {
+            return '일정 ' + eventCnt + '개 더보기';
+        }
+    };
+
+    const DEFAULTS = Object.assign({}, KO_TEXTS, {
         locale: 'ko',
         initialView: 'dayGridMonth',
         // CS Webtool: 왼쪽 이전/다음/오늘, 가운데 제목, 오른쪽 월/주/일
@@ -21,7 +43,7 @@
         dayMaxEvents: true,
         fixedWeekCount: false,
         eventDisplay: 'block'
-    };
+    });
 
     // 캘린더를 만들고 바로 그림. target 은 요소 또는 선택자. Calendar 객체 반환
     siemens.calendar = function (target, options) {

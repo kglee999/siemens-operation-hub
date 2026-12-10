@@ -143,9 +143,6 @@
             const list = table.rows().data().toArray();
             setRows(isNew ? list.concat(row(r)) : list);
         };
-        scheduleModal.onDelete = function (r) {
-            setRows(table.rows().data().toArray().filter(function (x) { return x !== r; }));
-        };
     })();
 </script>
 </body>

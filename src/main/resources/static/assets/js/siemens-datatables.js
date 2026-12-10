@@ -46,6 +46,30 @@
     const COLUMN_FILTER = [[{ extend: 'searchList', orthogonal: 'filter' }]];
 
     // ===========================================================================
+    // 화면 크기 변경: 표를 감싼 영역의 너비가 바뀌면 열 너비를 다시 맞춘다.
+    // autoWidth: false 라 DataTables 가 스스로 맞추지 않고, 스크롤 목록(scroll)은 제목 줄이 별도 표라 본문과 어긋난다.
+    // 창 크기뿐 아니라 사이드바 접기 등으로 영역 너비만 바뀌어도 맞춘다 (ResizeObserver, 한 프레임에 한 번)
+    // ===========================================================================
+    function watchResize(table) {
+        const container = table.table().container();
+        let width = container.clientWidth;
+        let frame = 0;
+        const observer = new ResizeObserver(() => {
+            if (frame || container.clientWidth === width) return;
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                width = container.clientWidth;
+                if (width > 0) table.columns.adjust();   // 숨겨진 표(탭, 모달 안)는 보일 때 맞춘다
+            });
+        });
+        observer.observe(container);
+        table.on('destroy', () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        });
+    }
+
+    // ===========================================================================
     // 여러 줄 열 제목 (표 옵션 header): rows = [[{ title, colspan, rowspan }], ...] 로 thead 를 만든다 (title 은 HTML)
     // ===========================================================================
     function buildHeader(tableElement, rows) {
@@ -223,6 +247,7 @@
         // 셀 값은 기본으로 HTML 이스케이프 (render 가 있는 열은 render 가 이스케이프한다)
         dataTableOptions.columnDefs = [{ targets: '_all', render: DataTable.render.text() }].concat(dataTableOptions.columnDefs || []);
         const table = new DataTable(tableElement, dataTableOptions);
+        watchResize(table);
 
         // 다시 조회. Promise<table>: 다시 그린 뒤 resolve. 예) await table.reload();
         // DataTables 의 ajax.reload 는 콜백만 받으므로, 콜백을 await 할 수 있게 Promise 로 감싼다

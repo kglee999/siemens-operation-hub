@@ -275,12 +275,15 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
     dispatch       VARCHAR(20)  NULL COMMENT 'DISPATCH',
     reason         TEXT         NULL COMMENT '사유',
     remark         TEXT         NULL COMMENT '비고',
+    discarded      INT          NULL DEFAULT 0 COMMENT '1: 삭제',
     created_at     DATETIME     NULL COMMENT '등록일',
     created_by     VARCHAR(100) NULL COMMENT '등록자',
     updated_at     DATETIME     NULL COMMENT '수정일',
     updated_by     VARCHAR(100) NULL COMMENT '수정자',
+    deleted_at     DATETIME     NULL COMMENT '삭제일',
+    deleted_by     VARCHAR(100) NULL COMMENT '삭제자',
     PRIMARY KEY (idx),
-    KEY idx_dispatch_history_date (date),
+    KEY idx_dispatch_history_date (date, discarded),
     KEY idx_dispatch_history_pernr (pernr, date),
     KEY idx_dispatch_history_serial (serial_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 DISPATCH_HISTORY';

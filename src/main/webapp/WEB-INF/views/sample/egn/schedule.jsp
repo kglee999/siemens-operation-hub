@@ -22,34 +22,36 @@
 
     <div class="x_panel ms-panel">
         <div class="x_content">
-            <div class="ms-toolbar">
-                <div class="ms-toolbar-left">
-                    <button type="button" class="btn btn-success" id="btnNew"><i class="bi bi-plus-lg"></i>New Schedule</button>
-                </div>
-                <div class="ms-nav">
-                    <button type="button" class="ms-nav-btn" id="btnPrev" aria-label="이전 달"><i class="bi bi-chevron-left"></i></button>
-                    <div class="dropdown">
-                        <button type="button" class="ms-title" id="msTitle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                            <span id="msTitleText">April 2026</span><i class="bi bi-chevron-down"></i>
-                        </button>
-                        <div class="dropdown-menu ms-month-menu" aria-labelledby="msTitle">
-                            <div class="ms-year">
-                                <button type="button" class="ms-nav-btn sm" id="btnYearPrev" aria-label="이전 해"><i class="bi bi-chevron-left"></i></button>
-                                <strong id="msYear">2026</strong>
-                                <button type="button" class="ms-nav-btn sm" id="btnYearNext" aria-label="다음 해"><i class="bi bi-chevron-right"></i></button>
-                            </div>
-                            <div class="ms-months" id="msMonths"></div>
-                        </div>
+            <div class="ms-head">
+                <div class="ms-toolbar">
+                    <div class="ms-toolbar-left">
+                        <button type="button" class="btn btn-success" id="btnNew"><i class="bi bi-plus-lg"></i>New Schedule</button>
                     </div>
-                    <button type="button" class="ms-nav-btn" id="btnNext" aria-label="다음 달"><i class="bi bi-chevron-right"></i></button>
+                    <div class="ms-nav">
+                        <button type="button" class="ms-nav-btn" id="btnPrev" aria-label="이전 달"><i class="bi bi-chevron-left"></i></button>
+                        <div class="dropdown">
+                            <button type="button" class="ms-title" id="msTitle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                                <span id="msTitleText">2026년 4월</span><i class="bi bi-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu ms-month-menu" aria-labelledby="msTitle">
+                                <div class="ms-year">
+                                    <button type="button" class="ms-nav-btn sm" id="btnYearPrev" aria-label="이전 해"><i class="bi bi-chevron-left"></i></button>
+                                    <strong id="msYear">2026</strong>
+                                    <button type="button" class="ms-nav-btn sm" id="btnYearNext" aria-label="다음 해"><i class="bi bi-chevron-right"></i></button>
+                                </div>
+                                <div class="ms-months" id="msMonths"></div>
+                            </div>
+                        </div>
+                        <button type="button" class="ms-nav-btn" id="btnNext" aria-label="다음 달"><i class="bi bi-chevron-right"></i></button>
+                    </div>
+                    <div class="ms-toolbar-right">
+                        <button type="button" class="btn btn-default" id="btnToday"><i class="bi bi-calendar-check"></i>Today</button>
+                    </div>
                 </div>
-                <div class="ms-toolbar-right">
-                    <button type="button" class="btn btn-default" id="btnToday"><i class="bi bi-calendar-check"></i>Today</button>
-                </div>
-            </div>
 
-            <%-- Work Type 별 이번 달 건수 (취소 제외). 스크립트가 채운다 --%>
-            <div class="legend ms-legend" id="msLegend"></div>
+                <%-- Work Type 별 이번 달 건수 (취소 제외). 스크립트가 채운다 --%>
+                <div class="legend ms-legend" id="msLegend"></div>
+            </div>
 
             <div id="calendar" class="ms-calendar"></div>
         </div>
@@ -59,7 +61,7 @@
         <div class="x_content">
             <div class="ms-list-title">
                 <h2>Schedule List</h2>
-                <small><span id="msListMonth">April 2026</span> · 총 <b id="msListCount">0</b>건</small>
+                <small><span id="msListMonth">2026년 4월</span> · 총 <b id="msListCount">0</b>건</small>
             </div>
             <div class="ms-table-wrap">
                 <table class="table table-striped jambo_table ms-table" id="tableList"></table>
@@ -67,7 +69,10 @@
         </div>
     </div>
 
-    <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp"/>
+    <%-- 샘플: ?myTeam=APP 이면 APP 사용자의 등록 화면 (기본 CSE) --%>
+    <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp">
+        <jsp:param name="myTeam" value="${param.myTeam}"/>
+    </jsp:include>
     </main>
 </div>
 <script>
@@ -89,7 +94,6 @@
         const titleText = document.getElementById('msTitleText');
         const yearText = document.getElementById('msYear');
         const monthsBox = document.getElementById('msMonths');
-        const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         let menuYear = 2026;
 
         // 조회한 스케쥴 전체 (목록이 가지고 있다). 달력·목록을 만드는 도중의 콜백이 먼저 참조하므로 cal, table 은 위에서 선언한다
@@ -193,7 +197,7 @@
         // ----- 상단 월 이동 -----
         function onMonthChange() {
             const d = cal.getDate();
-            titleText.textContent = MONTH_NAMES[d.getMonth()] + ' ' + d.getFullYear();
+            titleText.textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월';   // 2026년 4월
             document.getElementById('msListMonth').textContent = titleText.textContent;
             menuYear = d.getFullYear();
             renderMonths();
@@ -223,16 +227,13 @@
             bootstrap.Dropdown.getOrCreateInstance(document.getElementById('msTitle')).hide();
         });
 
-        // ----- 등록 / 수정 / 삭제 -----
+        // ----- 등록 / 수정 (삭제 대신 Real-time Monitor 를 "취소" 로 바꾼다) -----
         document.getElementById('btnNew').addEventListener('click', function () {
             scheduleModal.open({ date: currentYm() === TODAY.substring(0, 7) ? TODAY : currentYm() + '-01' });
         });
         // 샘플은 화면의 목록만 바꾼다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
         scheduleModal.onSave = function (r, isNew) {
             refresh(isNew ? allRows().concat(r) : null);
-        };
-        scheduleModal.onDelete = function (r) {
-            refresh(allRows().filter(function (x) { return x !== r; }));
         };
 
         onMonthChange();

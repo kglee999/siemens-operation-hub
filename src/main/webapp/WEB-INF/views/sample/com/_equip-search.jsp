@@ -40,7 +40,8 @@
             { fl: '728-106384', sn: '83864', bl: 'CT', hospital: '성남시의료원', equip: 'SOMATOM Definition Edge', location: '영상의학과 기업검진센터 CT실', contract: 'Contract', active: 'ACTV', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'Yes' },
             { fl: '728-106384', sn: '176964', bl: 'AX', hospital: '한강병원', equip: 'Icono Biplane', location: 'Room #6', contract: 'Warranty', active: 'ACTV', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'No' },
             { fl: '728-106555', sn: '83924', bl: 'CT', hospital: '고려대학교 구로병원', equip: 'SOMATOM Definition Edge', location: '본관 CT실', contract: 'On Call', active: 'ACTV', country: 'KR', serviceBy: 'DONGBO', appBy: '', ruhReady: 'Yes' },
-            { fl: '728-105208', sn: '92599', bl: 'CT', hospital: '인천광역시의료원', equip: 'SOMATOM Scope Power (DE)', location: '영상의학과 CT실', contract: 'Contract', active: 'INAC', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'No' }
+            { fl: '728-105208', sn: '92599', bl: 'CT', hospital: '인천광역시의료원', equip: 'SOMATOM Scope Power (DE)', location: '영상의학과 CT실', contract: 'Contract', active: 'INAC', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'No' },
+            { fl: '728-109440', sn: '175210', bl: 'MR', hospital: '명지병원 일산', equip: 'MAGNETOM Vida (DE)', location: 'MRI실', contract: 'Installation', active: 'ACTV', country: 'KR', serviceBy: '', appBy: 'SHL', ruhReady: 'No' }
         ];
 
         return function (id) {

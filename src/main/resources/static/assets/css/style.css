@@ -1140,6 +1140,13 @@ body.login {
 /* 팝업 좌우 여백: 위아래 15px 는 그대로 두고 좌우만 넓힌다 */
 .modal-header, .modal-body, .modal-footer { padding-left: 25px; padding-right: 25px; }
 .modal-title { font-weight: 600; color: #2a3f54; }
+/* 메시지 모달 (siemens.alert / confirm): 다른 모달 위에 뜨고, 메시지의 줄바꿈을 그대로 보인다 */
+.siemens-dialog { --bs-modal-zindex: 1075; }
+.modal-backdrop.siemens-dialog-backdrop { z-index: 1070; }
+.siemens-dialog .modal-dialog { --bs-modal-width: 360px; }
+.siemens-dialog-message { padding-top: 25px; padding-bottom: 20px; font-size: 13px; line-height: 1.6; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
+.siemens-dialog .modal-footer { padding-top: 12px; padding-bottom: 12px; }
+.siemens-dialog .modal-footer .btn { min-width: 80px; }
 
 /* 로그인 화면 하단 로고, 로컬 로그인 입력 */
 .login_content .login_logo { margin-top: 40px; }
