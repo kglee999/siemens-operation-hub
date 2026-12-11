@@ -3,7 +3,6 @@ package com.operation.hub.util;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -31,13 +30,13 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.util.UriUtils;
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.exception.ExcelUploadException;
 import com.operation.hub.model.excel.ExcelModel;
 import com.operation.hub.config.xss.XssEscaper;
+import com.operation.hub.enums.FileType;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -134,11 +133,9 @@ public class ExcelHelper {
 
     // 만든 엑셀을 내려받는 파일로 응답에 쓴다
     private static void write(HttpServletResponse response, SXSSFWorkbook workbook, String name) throws java.io.IOException {
-        // 한글 / 공백이 든 파일 이름도 그대로 받도록 인코딩한다
-        String fileName = UriUtils.encode(name, StandardCharsets.UTF_8);
-
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"; filename*=UTF-8''" + fileName);
+        // 내려받기 헤더는 파일 다운로드 공통(FileHelper)과 같은 값
+        response.setContentType(FileType.APPLICATION_XLSX);
+        response.setHeader("Content-Disposition", FileHelper.attachment(name));
         ServletOutputStream out = response.getOutputStream();
         workbook.write(out);
         out.flush();

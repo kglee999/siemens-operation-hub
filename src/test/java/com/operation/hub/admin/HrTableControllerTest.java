@@ -37,6 +37,7 @@ import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
@@ -142,7 +143,7 @@ class HrTableControllerTest {
 
         byte[] body = mockMvc.perform(get("/admin/hr-table/excel"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andExpect(header().string("Content-Type", FileType.APPLICATION_XLSX))
                 .andReturn().getResponse().getContentAsByteArray();
 
         // 1행 제목, 3행 열 제목, 4행부터 목록. 저장된 XSS 이스케이프 값은 원래 글자로

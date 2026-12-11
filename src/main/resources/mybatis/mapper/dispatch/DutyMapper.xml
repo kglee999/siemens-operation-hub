@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 724 당직 관리 (siemens_duty). CS Webtool OpDutyMapper.xml 의 dutyList / dutyDelete / dutyInsertList 와
+     OpHrDataMapper.xml 의 hrDataByName 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.dispatch.mapper.DutyMapper">
+
+    <!-- 한 날짜 / Region / Modality 의 당직 순번. 삭제된 사용자는 빼고 순번 순서로 -->
+    <select id="findAll" parameterType="map" resultType="Duty">
+        select d.duty_date
+             , d.region
+             , d.main_modality
+             , d.duty_seq
+             , d.pernr
+             , d.name
+             , d.kor_name
+          from siemens_duty d
+          join siemens_hr_data h on h.pernr = d.pernr and h.discarded = 0
+         where d.duty_date     = #{dutyDate}
+           and d.region        = #{region}
+           and d.main_modality = #{modality}
+         order by d.duty_seq
+    </select>
+
+    <!-- 이름(한글 또는 영문)이 같은 사용자 -->
+    <select id="findHrListByName" parameterType="string" resultType="Duty">
+        select h.idx as hr_idx
+             , h.pernr
+             , h.name
+             , h.kor_name
+          from siemens_hr_data h
+         where h.discarded = 0
+           and (h.kor_name = #{name} or h.name = #{name})
+    </select>
+
+    <!-- 한 날짜 / Region / Modality 의 순번을 모두 지운다 -->
+    <delete id="deleteByDutyKey" parameterType="map">
+        delete from siemens_duty
+         where duty_date     = #{dutyDate}
+           and region        = #{region}
+           and main_modality = #{modality}
+    </delete>
+
+    <insert id="insert" parameterType="map">
+        insert into siemens_duty
+            (
+                duty_date
+              , region
+              , main_modality
+              , duty_seq
+              , pernr
+              , name
+              , kor_name
+              , created_at
+              , created_by
+            )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.dutyDate}
+              , #{item.region}
+              , #{item.mainModality}
+              , #{item.dutySeq}
+              , #{item.pernr}
+              , #{item.name}
+              , #{item.korName}
+              , now()
+              , #{item.createdBy}
+            )
+        </foreach>
+    </insert>
+</mapper>

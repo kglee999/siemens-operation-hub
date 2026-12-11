@@ -100,8 +100,8 @@
                     <div class="collapse" id="menu-724">
                         <ul class="child_menu">
                             <li><a href="<c:url value='/sample/adm/cse-list'/>">724 CSE List</a></li>
-                            <li><a href="<c:url value='/sample/egn/duty-ct-sg'/>">724 당직관리(CT-SG)</a></li>
-                            <li><a href="<c:url value='/sample/egn/duty-ct-rw'/>">724 당직관리(CT-RW)</a></li>
+                            <li><a href="<c:url value='/dispatch724/duty/ct/sg'/>">724 당직관리(CT-SG)</a></li>
+                            <li><a href="<c:url value='/dispatch724/duty/ct/rw'/>">724 당직관리(CT-RW)</a></li>
                             <li><a href="<c:url value='/sample/adm/cse-dispatch-724'/>">724 CSE Dispatch</a></li>
                             <li><a href="<c:url value='/sample/egn/dispatch-history'/>">724 CSE Dispatch History</a></li>
                         </ul>

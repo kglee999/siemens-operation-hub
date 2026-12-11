@@ -1,14 +1,9 @@
 package com.operation.hub.admin.controller;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Year;
 import java.util.List;
 import java.util.stream.IntStream;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -31,6 +26,7 @@ import com.operation.hub.constants.Constant;
 import com.operation.hub.model.JsonResponse;
 import com.operation.hub.model.LoginVO;
 import com.operation.hub.util.ExcelHelper;
+import com.operation.hub.util.FileHelper;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -48,6 +44,7 @@ public class PmtsController {
 
     private final PmtsService pmtsService;
     private final ExcelHelper excelHelper;
+    private final FileHelper fileHelper;
 
     // 화면
     @GetMapping
@@ -88,21 +85,15 @@ public class PmtsController {
     // 양식을 바꿀 때는 그 파일을 고친다 (열 순서는 PmtsExcelUpload 의 @ExcelRead order 와 맞춘다)
     @GetMapping("/excel-upload-sample")
     public ResponseEntity<Resource> excelUploadSample() {
-        Resource file = new ClassPathResource(Constant.PMTS_EXCEL_SAMPLE);
-        if (!file.exists()) throw new IllegalStateException("샘플 파일이 없습니다: " + Constant.PMTS_EXCEL_SAMPLE);
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(file.getFilename(), StandardCharsets.UTF_8).build().toString())
-                .body(file);
+        return fileHelper.download(Constant.PMTS_EXCEL_SAMPLE);
     }
 
-    // 엑셀 업로드 (multipart, 파일 이름 excelFile). 1행은 열 제목, 2행부터 값
+    // 엑셀 업로드 (multipart, 파일 이름 excelFile). 1행은 열 제목, 2행부터 값. 응답 data: { idxList } (저장한 사람들의 idx)
     @PostMapping("/excel-upload")
-    public ResponseEntity<JsonResponse<Object>> excelUpload(@RequestParam(required = false) MultipartFile excelFile, @AuthenticationPrincipal LoginVO loginVO) {
-        
+    public ResponseEntity<JsonResponse<PmtsSaveRequest.Response>> excelUpload(@RequestParam(required = false) MultipartFile excelFile, @AuthenticationPrincipal LoginVO loginVO) {
+
         List<PmtsExcelUpload> list = excelHelper.read(excelFile, 1, PmtsExcelUpload.class);
-        pmtsService.excelUpload(list, loginVO.getPernr());
-        return ResponseEntity.ok(new JsonResponse<>(null));
+        List<Long> idxList = pmtsService.excelUpload(list, loginVO.getPernr());
+        return ResponseEntity.ok(new JsonResponse<>(new PmtsSaveRequest.Response(idxList)));
     }
 }

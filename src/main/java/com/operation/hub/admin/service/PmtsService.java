@@ -68,9 +68,9 @@ public class PmtsService {
     }
 
     // 엑셀 업로드. 이름(한글)으로 대상 CSE 를 찾는다. 하나라도 잘못된 행이 있으면 아무것도 저장하지 않고
-    // 모든 오류를 목록으로 돌려준다 (HTTP 400, data: ["...", "..."])
+    // 모든 오류를 목록으로 돌려준다 (HTTP 400, data: ["...", "..."]). 저장한 사람들의 idx (siemens_hr_data.idx) 를 돌려준다
     @Transactional
-    public void excelUpload(List<PmtsExcelUpload> list, String userId) {
+    public List<Long> excelUpload(List<PmtsExcelUpload> list, String userId) {
         if (list.isEmpty()) throw new BusinessException(ErrorCode.PMTS_EXCEL_UPLOAD_INVALID, List.of("엑셀에 저장할 내용이 없습니다."));
 
         List<String> errors = new ArrayList<>();
@@ -124,6 +124,7 @@ public class PmtsService {
         if (!errors.isEmpty()) throw new BusinessException(ErrorCode.PMTS_EXCEL_UPLOAD_INVALID, errors);
 
         idxByYear.forEach((year, idxList) -> replace(year, idxList, rows.stream().filter(r -> r.getYear().equals(year)).toList()));
+        return idxByYear.values().stream().flatMap(List::stream).distinct().toList();
     }
 
     // 한 사람의 값이 있는 달만 siemens_pmts 행으로 (월 값은 PM / TS 로 맞춘다)

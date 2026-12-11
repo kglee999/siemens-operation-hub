@@ -45,6 +45,7 @@ import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.mapper.PmtsMapper;
 import com.operation.hub.admin.model.Pmts;
 import com.operation.hub.admin.model.PmtsData;
@@ -113,7 +114,7 @@ class PmtsControllerTest {
                 for (int c = 0; c < rows[r].length; c++) row.createCell(c).setCellValue(rows[r][c]);
             }
             workbook.write(out);
-            return new MockMultipartFile("excelFile", "upload.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+            return new MockMultipartFile("excelFile", "upload.xlsx", FileType.APPLICATION_XLSX, out.toByteArray());
         }
     }
 
@@ -130,7 +131,7 @@ class PmtsControllerTest {
     void sampleDownloadSendsResourceFile() throws Exception {
         byte[] body = mockMvc.perform(get("/admin/pmts/excel-upload-sample"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .andExpect(header().string("Content-Type", FileType.APPLICATION_XLSX))
                 .andExpect(header().string("Content-Disposition", containsString("siemens_pmts_sample.xlsx")))
                 .andReturn().getResponse().getContentAsByteArray();
 
@@ -249,7 +250,8 @@ class PmtsControllerTest {
                         new String[]{"2099", "이호준", "PM", "PM"},
                         new String[]{"2099", "이향준", "", "", "TS"})).with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result").value(true));
+                .andExpect(jsonPath("$.result").value(true))
+                .andExpect(jsonPath("$.data.idxList", contains(18, 15)));
 
         verify(pmtsMapper).deleteByHrIdx("2099", 18L);
         verify(pmtsMapper).deleteByHrIdx("2099", 15L);

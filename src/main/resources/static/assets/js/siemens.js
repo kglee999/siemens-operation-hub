@@ -127,6 +127,7 @@
         if (!data || typeof data !== 'object') return null;
         if (data.result !== false) return data.message || null;
         if (typeof data.data === 'string') return data.data;
+        if (Array.isArray(data.data)) return data.data.join('\n') || null;
         if (data.data && typeof data.data === 'object') return Object.values(data.data)[0] || null;
         return null;
     }

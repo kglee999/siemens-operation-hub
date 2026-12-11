@@ -13,6 +13,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
@@ -51,7 +52,7 @@ class ExcelHelperTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         excelHelper.export(response, Sample.class, List.of(new Sample(1, "홍길동"), new Sample(2, "A &amp; B &lt;b&gt; &middot;"), new Sample(null, null)));
 
-        assertThat(response.getContentType()).isEqualTo("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        assertThat(response.getContentType()).isEqualTo(FileType.APPLICATION_XLSX);
         assertThat(response.getHeader("Content-Disposition")).startsWith("attachment; filename=\"%EC%83%98%ED%94%8C%20%EC%8B%9C%ED%8A%B8_").contains(".xlsx");
 
         try (XSSFWorkbook workbook = read(response)) {
