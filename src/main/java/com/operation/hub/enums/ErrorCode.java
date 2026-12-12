@@ -31,6 +31,11 @@ public enum ErrorCode {
     // 724 당직 관리: 저장(그리드 / 엑셀)할 내용이 잘못됐다. 문구는 잘못된 행마다 한 줄씩 서비스가 정한다 (하나라도 있으면 아무것도 저장하지 않는다)
     DUTY_INVALID("당직 내용을 확인해 주세요."),
 
+    // 724 CSE List: 저장할 내용이 잘못됐다. 문구는 잘못된 행마다 한 줄씩 서비스가 정한다 (하나라도 있으면 아무것도 저장하지 않는다)
+    CSE_LIST_INVALID("CSE List 내용을 확인해 주세요."),
+    // 724 CSE List: 운영일(08시 ~ 익일 08시) 기준 당일이 아닌 날짜는 저장할 수 없다
+    CSE_LIST_NOT_EDITABLE_DATE("당일(08시 기준) 날짜만 수정할 수 있습니다."),
+
     // 장비 API (Snowflake 수신): 받은 장비 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다 ("[2] Serial No is required")
     MAIN_DB_INVALID("Parameter Error");
 

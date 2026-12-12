@@ -1,0 +1,54 @@
+package com.operation.hub.util;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
+/**
+ * 날짜 공통 함수 (CS Webtool 의 DateUtil). 저장하는 날짜는 yyyyMMdd 문자열이고,
+ * 화면의 날짜 입력칸(input type=date)은 yyyy-MM-dd 를 쓴다.
+ */
+public final class DateUtil {
+
+    private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+    // 운영일이 바뀌는 시각 (CS Webtool DateUtil.OPERATION_DAY_CHANGE_HOUR)
+    public static final int OPERATION_DAY_CHANGE_HOUR = 8;
+
+    private DateUtil() {
+    }
+
+    // 오늘 (yyyyMMdd)
+    public static String today() {
+        return LocalDate.now().format(YMD);
+    }
+
+    // 오늘 (운영일, yyyyMMdd): 08시 전이면 어제. 724 CSE Dispatch 의 날짜 기준
+    // 예) 12/11 07:59 → 20261210, 12/11 08:00 → 20261211
+    public static String operationDay() {
+        return LocalDateTime.now().minusHours(OPERATION_DAY_CHANGE_HOUR).toLocalDate().format(YMD);
+    }
+
+    // 지금 시각을 pattern 으로 (예: 파일 이름의 yyyyMMddHHmmss)
+    public static String now(String pattern) {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern(pattern));
+    }
+
+    // yyyyMMdd → 날짜 입력칸 값 (yyyy-MM-dd). 여덟 자리가 아니면 그대로 돌려준다
+    public static String toInputDate(String yyyyMMdd) {
+        if (yyyyMMdd == null || yyyyMMdd.length() != 8) return yyyyMMdd;
+        return yyyyMMdd.substring(0, 4) + "-" + yyyyMMdd.substring(4, 6) + "-" + yyyyMMdd.substring(6);
+    }
+
+    // yyyyMMdd 이고 실제 있는 날짜인지 (20261131 은 false)
+    public static boolean isDate(String value) {
+        if (value == null || !value.matches("^\\d{8}$")) return false;
+
+        try {
+            return LocalDate.parse(value, YMD).format(YMD).equals(value);
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+}

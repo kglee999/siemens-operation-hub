@@ -2,7 +2,9 @@ package com.operation.hub.admin.model;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.util.StringUtils;
 
@@ -60,6 +62,11 @@ public final class HrType {
             this.code = code;
         }
 
+        // REGION 코드 목록 (선언 순서: SG, RE, RW). 724 CSE List 그리드의 Region 선택 값
+        public static List<String> codeList() {
+            return Arrays.stream(values()).map(REGION::getCode).toList();
+        }
+
         // 텍스트 -> REGION (없으면 null)
         public static REGION of(String code) {
             if (!StringUtils.hasText(code)) return null;
@@ -103,6 +110,16 @@ public final class HrType {
                 if (v.region == region) list.add(v);
             }
             return list;
+        }
+
+        // REGION 코드마다 고를 수 있는 SUB REGION 코드 (REGION 순서, 없으면 빈 목록). 724 CSE List 그리드의 Sub Region 선택 값
+        public static Map<String, List<String>> codeMap() {
+            Map<String, List<String>> map = new LinkedHashMap<>();
+
+            for (REGION region : REGION.values()) {
+                map.put(region.getCode(), list(region).stream().map(SUB_REGION::getCode).toList());
+            }
+            return map;
         }
     }
 
@@ -163,6 +180,11 @@ public final class HrType {
                 sb.append(t.getCode());
             }
             return sb.toString();
+        }
+
+        // 그 TEAM 이 MAIN 으로 쓰는 MODALITY 코드 목록 (CSE: ATAX, CT, MR, MI). 724 CSE List 그리드의 Main Modality 선택 값
+        public static List<String> mainCodeList(TEAM team) {
+            return Arrays.stream(values()).filter(v -> v.isMain(team)).map(MODALITY::getCode).toList();
         }
 
         // 어느 팀이든 MAIN 으로 사용하는 MODALITY 목록

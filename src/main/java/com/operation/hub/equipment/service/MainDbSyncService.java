@@ -11,8 +11,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
+import com.operation.hub.util.StringUtil;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.equipment.mapper.MainDbMapper;
 import com.operation.hub.equipment.model.MainDb;
@@ -45,7 +45,7 @@ public class MainDbSyncService {
     static {
         try {
             for (String column : COLUMNS) {
-                Field f = MainDb.class.getDeclaredField(toFieldName(column));
+                Field f = MainDb.class.getDeclaredField(StringUtil.toCamelCase(column));
                 f.setAccessible(true);
                 COMPARE_FIELDS.add(f);
             }
@@ -150,25 +150,6 @@ public class MainDbSyncService {
 
     // 비교 : 앞뒤 공백 제거, 빈 문자열은 null 과 같은 값으로 본다
     private static boolean same(String a, String b) {
-        return Objects.equals(normalize(a), normalize(b));
-    }
-
-    private static String normalize(String value) {
-        return StringUtils.hasText(value) ? value.trim() : null;
-    }
-
-    // DB 컬럼명 → 필드명 (cse1_no → cse1No)
-    private static String toFieldName(String column) {
-        StringBuilder sb = new StringBuilder();
-        boolean upper = false;
-        for (char c : column.toCharArray()) {
-            if (c == '_') {
-                upper = true;
-            } else {
-                sb.append(upper ? Character.toUpperCase(c) : c);
-                upper = false;
-            }
-        }
-        return sb.toString();
+        return Objects.equals(StringUtil.blankToNull(a), StringUtil.blankToNull(b));
     }
 }

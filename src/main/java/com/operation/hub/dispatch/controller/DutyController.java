@@ -1,6 +1,5 @@
 package com.operation.hub.dispatch.controller;
 
-import java.time.LocalDate;
 import java.util.List;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -26,6 +25,7 @@ import com.operation.hub.dispatch.model.excel.DutyExcelUpload;
 import com.operation.hub.dispatch.service.DutyService;
 import com.operation.hub.model.JsonResponse;
 import com.operation.hub.model.LoginVO;
+import com.operation.hub.util.DateUtil;
 import com.operation.hub.util.ExcelHelper;
 import com.operation.hub.util.FileHelper;
 import lombok.RequiredArgsConstructor;
@@ -52,7 +52,7 @@ public class DutyController {
 
         model.addAttribute("modality", modalityType.getCode());
         model.addAttribute("region", regionType.getCode());
-        model.addAttribute("today", LocalDate.now().toString());
+        model.addAttribute("today", DateUtil.toInputDate(DateUtil.today()));
         return "dispatch/duty";
     }
 

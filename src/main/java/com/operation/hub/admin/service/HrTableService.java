@@ -3,7 +3,7 @@ package com.operation.hub.admin.service;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
+import com.operation.hub.util.StringUtil;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
 import com.operation.hub.admin.model.HrTableCondition;
@@ -96,13 +96,13 @@ public class HrTableService {
     // HrData 의 검증 애너테이션이 먼저 확인했다 (컨트롤러의 @Validated(OnCreate.class) / @Validated(OnUpdate.class)).
     private void prepare(HrData p, HrType.TEAM team, boolean modify) {
         p.setPernr(p.getPernr().trim());
-        p.setGid(blankToNull(p.getGid()));
-        p.setName(blankToNull(p.getName()));
-        p.setMobile(blankToNull(p.getMobile()));
-        p.setEmail(blankToNull(p.getEmail()));
-        p.setAccessLevel(blankToNull(p.getAccessLevel()));
-        p.setStandbyOffStartDt(blankToNull(p.getStandbyOffStartDt()));
-        p.setStandbyOffEndDt(blankToNull(p.getStandbyOffEndDt()));
+        p.setGid(StringUtil.blankToNull(p.getGid()));
+        p.setName(StringUtil.blankToNull(p.getName()));
+        p.setMobile(StringUtil.blankToNull(p.getMobile()));
+        p.setEmail(StringUtil.blankToNull(p.getEmail()));
+        p.setAccessLevel(StringUtil.blankToNull(p.getAccessLevel()));
+        p.setStandbyOffStartDt(StringUtil.blankToNull(p.getStandbyOffStartDt()));
+        p.setStandbyOffEndDt(StringUtil.blankToNull(p.getStandbyOffEndDt()));
         if (p.getStandbyYn() == null) p.setStandbyYn(1);
         if (p.getStatus() == null) p.setStatus(1);
 
@@ -127,9 +127,5 @@ public class HrTableService {
         String end = p.getStandbyOffEndDt();
         if ((start == null) != (end == null)) throw new BusinessException(ErrorCode.HR_STANDBY_OFF_PERIOD_REQUIRED);
         if (start != null && start.compareTo(end) > 0) throw new BusinessException(ErrorCode.HR_STANDBY_OFF_PERIOD_INVALID);
-    }
-
-    private static String blankToNull(String value) {
-        return StringUtils.hasText(value) ? value.trim() : null;
     }
 }

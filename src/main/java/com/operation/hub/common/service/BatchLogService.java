@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.operation.hub.util.StringUtil;
 import com.operation.hub.common.mapper.BatchLogMapper;
 import com.operation.hub.model.BatchLog;
 
@@ -28,15 +29,11 @@ public class BatchLogService {
     public void insert(BatchLog batchLog) {
         try {
             batchLog.end();
-            batchLog.setResultSummary(cut(batchLog.getResultSummary(), RESULT_SUMMARY_MAX));
-            batchLog.setErrorMessage(cut(batchLog.getErrorMessage(), ERROR_MESSAGE_MAX));
+            batchLog.setResultSummary(StringUtil.cut(batchLog.getResultSummary(), RESULT_SUMMARY_MAX));
+            batchLog.setErrorMessage(StringUtil.cut(batchLog.getErrorMessage(), ERROR_MESSAGE_MAX));
             batchLogMapper.insert(batchLog);
         } catch (Exception e) {
             log.error("batch log save failed. {}", e.getMessage());
         }
-    }
-
-    private static String cut(String text, int max) {
-        return text != null && text.length() > max ? text.substring(0, max) : text;
     }
 }

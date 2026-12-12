@@ -1,7 +1,5 @@
 package com.operation.hub.dispatch.service;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +9,8 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import com.operation.hub.util.StringUtil;
+import com.operation.hub.util.DateUtil;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.dispatch.mapper.DutyMapper;
 import com.operation.hub.dispatch.model.Duty;
@@ -24,7 +24,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DutyService {
 
-    private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final DutyMapper dutyMapper;
 
@@ -32,7 +31,7 @@ public class DutyService {
     @Transactional(readOnly = true)
     public DutyRow findRow(DutyCondition search) {
 
-        String dutyDate = StringUtils.hasText(search.getDutyDate()) ? search.getDutyDate() : LocalDate.now().format(YMD);
+        String dutyDate = StringUtils.hasText(search.getDutyDate()) ? search.getDutyDate() : DateUtil.today();
         String region = HrType.REGION.of(search.getRegion()).getCode();
         String modality = HrType.MODALITY.of(search.getModality()).getCode();
 
@@ -59,9 +58,9 @@ public class DutyService {
         List<List<Duty>> targetDuties = new ArrayList<>();
 
         for (DutyRow row : rows) {
-            String dutyDate = trim(row.getDutyDate());
-            String regionText = trim(row.getRegion());
-            String modalityText = trim(row.getModality());
+            String dutyDate = StringUtil.trim(row.getDutyDate());
+            String regionText = StringUtil.trim(row.getRegion());
+            String modalityText = StringUtil.trim(row.getModality());
 
             // Region, Modality 가 모두 비어 있으면 건너뛴다 (그리드의 빈 행, 엑셀의 빈 줄)
             if (!StringUtils.hasText(regionText) && !StringUtils.hasText(modalityText)) continue;
@@ -70,7 +69,7 @@ public class DutyService {
                 errors.add("필수값 ( 날짜, Region, Modality ) 값이 없습니다.");
                 continue;
             }
-            if (!isDate(dutyDate)) {
+            if (!DateUtil.isDate(dutyDate)) {
                 errors.add("날짜형식이 잘못되었습니다. : " + dutyDate);
                 continue;
             }
@@ -99,7 +98,7 @@ public class DutyService {
 
             int seq = 0;
             for (String engineer : row.getEngineers()) {
-                String name = trim(engineer);
+                String name = StringUtil.trim(engineer);
                 if (!StringUtils.hasText(name)) continue;
 
                 Duty hr = findHr(name, hrCache, errors);
@@ -148,21 +147,5 @@ public class DutyService {
 
         cache.put(name, hr);
         return hr;
-    }
-
-    // yyyyMMdd 이고 실제 있는 날짜인지 (CS Webtool 은 숫자 8자리만 확인했다)
-    private static boolean isDate(String value) {
-        if (!value.matches("^\\d{8}$")) return false;
-
-        try {
-            return LocalDate.parse(value, YMD).format(YMD).equals(value);
-        } catch (RuntimeException e) {
-            return false;
-        }
-    }
-
-    // 앞뒤 공백 (줄바꿈 없는 공백 포함) 제거
-    private static String trim(String value) {
-        return value == null ? "" : value.replaceAll("^[\\s\\u00A0]+|[\\s\\u00A0]+$", "");
     }
 }

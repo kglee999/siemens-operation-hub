@@ -1,6 +1,7 @@
 package com.operation.hub.admin.model;
 
 import com.operation.hub.annotation.ValidEnum;
+import com.operation.hub.util.DateUtil;
 import com.operation.hub.validation.OnCreate;
 import com.operation.hub.validation.OnUpdate;
 
@@ -84,17 +85,11 @@ public class HrData {
 
     // standby off 시작일 / 종료일을 날짜 입력 칸(input type=date)에 넣는 yyyy-MM-dd 로 (화면: hrData.standbyOffStartDate)
     public String getStandbyOffStartDate() {
-        return toDate(standbyOffStartDt);
+        return DateUtil.toInputDate(standbyOffStartDt);
     }
 
     public String getStandbyOffEndDate() {
-        return toDate(standbyOffEndDt);
-    }
-
-    // yyyyMMdd → yyyy-MM-dd. 여덟 자리가 아니면 그대로 돌려준다
-    private static String toDate(String yyyyMMdd) {
-        if (yyyyMMdd == null || yyyyMMdd.length() != 8) return yyyyMMdd;
-        return yyyyMMdd.substring(0, 4) + "-" + yyyyMMdd.substring(4, 6) + "-" + yyyyMMdd.substring(6);
+        return DateUtil.toInputDate(standbyOffEndDt);
     }
 
     // 등록 / 수정 응답 (JsonResponse 의 data): 저장한 사용자의 idx. 등록이면 새로 생긴 idx 다 (showcle 의 TodoRequest.TodoResponse 와 같은 방식)

@@ -78,7 +78,7 @@
              , a.mobile
              , a.email
              , a.manager
-             , coalesce(nullif(m.kor_name, ''), m.name) as manager_nm
+             , m.kor_name as manager_nm
              , a.access_level
              , ac.name as access_level_nm
              , a.standby_yn
@@ -111,7 +111,7 @@
              , rc.name as role_nm
              , a.mobile
              , a.email
-             , coalesce(nullif(m.kor_name, ''), m.name) as manager_nm
+             , m.kor_name as manager_nm
              , ac.name as access_level_nm
              , case when a.standby_yn = 1 then 'ON' else 'OFF' end as standby_yn_nm
              , case when a.standby_off_start_dt is null or a.standby_off_start_dt = '' then ''

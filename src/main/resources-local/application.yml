@@ -80,6 +80,9 @@ siemens:
       password: ENC(W0ZWczU3+N/g3IFYoFjaSoEXD56t9KzJT2Lr4SGP2PVyVDjygLSVwWzyiED4PDPH1p5z5n12O9n18GVFJw1Fhw==)
   # 장비 반영 배치 (scheduler/MainDbScheduler, 5분마다 SOURCE → CFRM). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
   operation:
+    # 724 CSE List 배정표 생성 배치 (scheduler/DispatchScheduler, 5분마다 오늘 배정표가 없으면 앞의 마지막 배정표를 복사). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
+    dispatch:
+      yn: N
     maindb:
       yn: Y
 
