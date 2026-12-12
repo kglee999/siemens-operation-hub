@@ -59,10 +59,10 @@ class SiemensAuthenticationProviderTest {
     }
 
     @Test
-    void access_level_이_없으면_권한_없이_로그인된다() {
+    void access_level_이_없으면_Basic_으로_로그인된다() {
         givenUser("2025003", null);
 
-        assertThat(authorities(provider.authenticate(request("2025003")))).isEmpty();
+        assertThat(authorities(provider.authenticate(request("2025003")))).containsExactly("ROLE_BASIC");
     }
 
     @Test

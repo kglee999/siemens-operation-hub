@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%-- 좌측 메뉴(menu_side). 1 Depth = collapse 토글, 2 Depth = child_menu. 하위 메뉴가 없으면 1 Depth 가 바로 링크.
      active 처리는 common.js 가 location.pathname 과 링크 href 를 비교해서 한다. --%>
 <aside class="left_col">
@@ -121,7 +122,7 @@
                     </a>
                     <div class="collapse" id="menu-adm">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/admin/hr-table'/>">HR Table</a></li>
+                            <sec:authorize access="isAuthenticated() and principal.isAdvanced()"><li><a href="<c:url value='/admin/hr-table'/>">HR Table</a></li></sec:authorize>
                             <li><a href="<c:url value='/admin/pmts'/>">PM/TS 그룹 관리</a></li>
                             <li><a href="<c:url value='/sample/adm/skill-dashboard'/>">Skill Dashboard</a></li>
                         </ul>

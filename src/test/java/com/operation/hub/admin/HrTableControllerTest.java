@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -51,7 +52,7 @@ import com.operation.hub.model.LoginVO;
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다
 @SpringBootTest
 @AutoConfigureMockMvc
-// /admin/** 는 관리자만 열 수 있으므로 관리자로 로그인한 상태에서 요청한다.
+// 조회는 Advanced 이상, 추가 / 수정 / 삭제는 Admin 이므로 관리자로 로그인한 상태에서 요청한다 (권한별 경우는 아래 권한 테스트).
 // 실제 LoginService 가 사번 2025000 을 읽어 LoginVO 로 로그인한다 (로그인 매퍼만 가짜, 값은 setUp 에서)
 @WithUserDetails(value = "2025000", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
 @DisplayName("HR Table (사용자 관리)")
@@ -77,6 +78,15 @@ class HrTableControllerTest {
         codeService.clearCache();
         given(codeMapper.findCodeList(anyString())).willReturn(new ArrayList<>());
         given(loginMapper.findByPernr("2025000")).willReturn(admin());
+        given(loginMapper.findByPernr("2025001")).willReturn(user("2025001", "BAS"));
+        given(loginMapper.findByPernr("2025002")).willReturn(user("2025002", "ADV"));
+    }
+
+    private static LoginVO user(String pernr, String accessLevel) {
+        LoginVO u = new LoginVO();
+        u.setPernr(pernr);
+        u.setAccessLevel(accessLevel);
+        return u;
     }
 
     // 로그인한 관리자 (사번 2025000, access_level ADM)
@@ -100,6 +110,38 @@ class HrTableControllerTest {
     private static final String INSERT_BODY = """
             {"pernr":"2025001 ","korName":"홍길동","company":"SHS","team":"CSE","region":"RE","subRegion":"대구",
              "mainModality":"CT","subModality":"MR","role":"S","gid":" ","email":"a@b.com"}""";
+
+    // ---------------------------------------------------------------- 권한
+
+    @Test
+    @WithUserDetails(value = "2025001", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    @DisplayName("권한: Basic 은 화면과 목록 모두 403")
+    void basicCannotOpen() throws Exception {
+        mockMvc.perform(get("/admin/hr-table/list").header("x-ajax-call", "true"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithUserDetails(value = "2025002", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    @DisplayName("권한: Advanced 는 목록 / 팝업 조회만, 등록 / 수정 / 삭제는 403")
+    void advancedIsReadOnly() throws Exception {
+        given(hrTableMapper.findAll(any())).willReturn(List.of());
+        mockMvc.perform(get("/admin/hr-table/list"))
+                .andExpect(status().isOk());
+
+        // @PreAuthorize 는 입력 검사(@Validated) 뒤에 검사하므로 형식이 맞는 본문으로 보낸다
+        Map<String, String> requests = Map.of(
+                "/admin/hr-table/insert", INSERT_BODY,
+                "/admin/hr-table/update", INSERT_BODY.replace("{", "{\"idx\":1,"),
+                "/admin/hr-table/delete", "{\"idx\":1}");
+        for (Map.Entry<String, String> request : requests.entrySet()) {
+            mockMvc.perform(post(request.getKey()).with(csrf()).header("x-ajax-call", "true")
+                            .contentType(MediaType.APPLICATION_JSON).content(request.getValue()))
+                    .andExpect(status().isForbidden());
+        }
+        verify(hrTableMapper, never()).insert(any());
+        verify(hrTableMapper, never()).update(any());
+    }
 
     // ---------------------------------------------------------------- 목록 / 엑셀 / 화면
 

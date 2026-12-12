@@ -4,7 +4,6 @@ import com.operation.hub.common.service.LoginService;
 import com.operation.hub.config.security.SecurityLoginFailHandler;
 import com.operation.hub.config.security.SessionExpiredHandler;
 import com.operation.hub.config.security.SiemensAuthenticationProvider;
-import com.operation.hub.enums.Role;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,8 +51,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
                     .requestMatchers(LOGIN_URL, LOGOUT_SUCCESS_URL, "/api/**", "/sample/**").permitAll()
-                    .requestMatchers("/admin/**").hasRole(Role.ROLE_ADMIN.getRoleName())
-                    .anyRequest().hasRole(Role.ROLE_BASIC.getRoleName()))
+                    // 로그인하면 기본이 Basic 이므로 로그인만 검사한다. 그보다 높은 권한이 필요한 메서드는 @PreAuthorize("principal.isAdvanced()" / "principal.isAdmin()") 로 검사한다
+                    .anyRequest().authenticated())
             // FORM LOGIN
             .formLogin(form -> form
                     .loginPage(LOGIN_URL)

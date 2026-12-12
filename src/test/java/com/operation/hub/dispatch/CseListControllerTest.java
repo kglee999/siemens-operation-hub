@@ -67,13 +67,19 @@ class CseListControllerTest {
 
     @BeforeEach
     void setUp() {
-        LoginVO user = new LoginVO();
-        user.setPernr("2025000");
-        user.setAccessLevel("BAS");
-        given(loginMapper.findByPernr("2025000")).willReturn(user);
+        // 2025000 은 저장할 수 있는 Admin, 2025001 은 조회만 하는 Basic
+        given(loginMapper.findByPernr("2025000")).willReturn(user("2025000", "ADM"));
+        given(loginMapper.findByPernr("2025001")).willReturn(user("2025001", "BAS"));
 
         given(cseListMapper.findHrListByName("홍길동")).willReturn(List.of(hr(11L, "1001", "Gildong Hong", "홍길동")));
         given(cseListMapper.findHrListByName("Chulsoo Kim")).willReturn(List.of(hr(12L, "1002", "Chulsoo Kim", "김철수")));
+    }
+
+    private static LoginVO user(String pernr, String accessLevel) {
+        LoginVO user = new LoginVO();
+        user.setPernr(pernr);
+        user.setAccessLevel(accessLevel);
+        return user;
     }
 
     private static CseDispatch hr(Long hrIdx, String pernr, String name, String korName) {
@@ -87,6 +93,24 @@ class CseListControllerTest {
 
     private static CseDispatch dispatch(String date, String region, String subRegion, String modality, String pernr, String korName) {
         return new CseDispatch(date, region, subRegion, modality, pernr, null, korName, null, null);
+    }
+
+    // ---------------------------------------------------------------- 권한
+
+    @Test
+    @WithUserDetails(value = "2025001", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    @DisplayName("권한: Basic 은 당일도 조회만 (editable false), 저장은 403")
+    void basicIsReadOnly() throws Exception {
+        mockMvc.perform(get("/dispatch724/cse-list/list").param("date", today))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.editable").value(false));
+
+        mockMvc.perform(post("/dispatch724/cse-list/save").with(csrf()).header("x-ajax-call", "true")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"date\":\"" + today + "\",\"list\":[]}"))
+                .andExpect(status().isForbidden());
+
+        verify(cseListMapper, never()).insertType(any(), any());
     }
 
     // ---------------------------------------------------------------- 화면 / 조회

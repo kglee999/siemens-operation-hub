@@ -1,13 +1,17 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
 <%-- HR Table 사용자 정보 추가 / 수정 팝업 (CS Webtool operation/hrData/form.jsp).
      HrTableController 의 /admin/hr-table/form 이 돌려주는 조각이고, 화면(hr-table.jsp)에서 siemens.modal.open 으로 연다.
      hrData 가 있으면 수정: Company, Team 은 바꿀 수 없고 삭제 버튼이 나온다.
+     Admin 이 아니면 조회만 한다 (입력칸 disabled, 저장 / 삭제 버튼 없음).
      저장 / 삭제 뒤에는 siemens.modal.close(팝업, true) 로 닫고, 화면(hr-table.jsp)이 open 의 onClose 콜백에서 목록을 다시 조회한다. --%>
 <c:set var="isModify" value="${not empty hrData}"/>
+<%-- 저장 / 삭제는 Admin 만. Advanced 는 입력칸을 막고 닫기 버튼만 둔다 --%>
+<sec:authorize access="principal.isAdmin()" var="editable"/>
 <div class="modal fade" id="hr-form-modal" tabindex="-1" aria-labelledby="hr-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form class="modal-content" id="hr-form" novalidate>
+        <form class="modal-content" id="hr-form" data-editable="${editable}" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${hrData.idx}'/>">
             <div class="modal-header">
                 <h5 class="modal-title" id="hr-form-title">사용자 정보 ${isModify ? '수정' : '추가'} <small class="text-navy">사용자 정보를 ${isModify ? '수정' : '추가'}하실 수 있습니다.</small></h5>
@@ -182,8 +186,10 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal">닫기</button>
-                <c:if test="${isModify}"><button type="button" class="btn btn-danger" id="hr-form-delete">삭제하기</button></c:if>
-                <button type="submit" class="btn btn-success">저장하기</button>
+                <c:if test="${editable}">
+                    <c:if test="${isModify}"><button type="button" class="btn btn-danger" id="hr-form-delete">삭제하기</button></c:if>
+                    <button type="submit" class="btn btn-success">저장하기</button>
+                </c:if>
             </div>
         </form>
     </div>
@@ -200,6 +206,14 @@
         el.team.addEventListener('change', sync);
         el.region.addEventListener('change', sync);
         sync();
+
+        // 등록/수정창 입력창 disabled
+        // 조회만 하는 사용자(Advanced)는 입력칸을 모두 막는다
+        if (form.dataset.editable !== 'true') {
+            Array.from(el).forEach(function (field) {
+                if (field.tagName !== 'BUTTON') field.disabled = true;
+            });
+        }
 
         form.addEventListener('submit', async function (e) {
             e.preventDefault();

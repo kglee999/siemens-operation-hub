@@ -1,5 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -56,9 +58,12 @@
         </div>
     </form>
 
+    <%-- 추가는 Admin 만 (Advanced 는 조회만) --%>
+    <sec:authorize access="principal.isAdmin()">
     <div class="btn-row end mb-1">
         <button class="btn btn-success" type="button" id="btn-hr-add">추가하기</button>
     </div>
+    </sec:authorize>
     <div class="x_panel">
         <div class="x_content">
             <div class="table-responsive">
@@ -124,9 +129,12 @@
         });
 
         // 추가 팝업
-        document.getElementById('btn-hr-add').addEventListener('click', async function () {
-            await siemens.modal.open('/admin/hr-table/form', null, { onClose: reloadIfSaved });
-        });
+        const btnAdd = document.getElementById('btn-hr-add');
+        if (btnAdd) {
+            btnAdd.addEventListener('click', async function () {
+                await siemens.modal.open('/admin/hr-table/form', null, { onClose: reloadIfSaved });
+            });
+        }
 
         // 수정 팝업: 목록은 조회할 때마다 다시 그려지므로 표에 한 번만 걸어 두고, 눌린 것이 사번 링크인지 확인한다
         document.getElementById('hr-table-list').addEventListener('click', async function (e) {
