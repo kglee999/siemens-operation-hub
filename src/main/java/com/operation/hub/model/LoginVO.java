@@ -1,6 +1,7 @@
 package com.operation.hub.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.operation.hub.admin.model.HrType;
 import com.operation.hub.enums.Role;
 import lombok.Getter;
 import lombok.Setter;
@@ -66,6 +67,17 @@ public class LoginVO implements UserDetails {
 
     public boolean isAdmin() {
         return getRoles().contains(Role.ROLE_ADMIN.name());
+    }
+
+    // 724 당직관리 (Modality / Region) 를 쓸 수 있는지. Advanced 이상은 모두, Basic 은 자기 Main Modality / Region 의 당직관리만 (CT-SG 는 SG-CT 소속만)
+    public boolean canManageDuty(String modality, String region) {
+        if (isAdvanced()) return true;
+
+        HrType.MODALITY dutyModality = HrType.MODALITY.of(modality);
+        HrType.REGION dutyRegion = HrType.REGION.of(region);
+        return dutyModality != null && dutyRegion != null
+                && dutyModality == HrType.MODALITY.of(mainModality)
+                && dutyRegion == HrType.REGION.of(this.region);
     }
 
     @Override

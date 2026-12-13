@@ -72,12 +72,23 @@ class DutyControllerTest {
 
     private final ExcelHelper excelHelper = new ExcelHelper();
 
+    // 기본 로그인 사용자 2025000 은 Basic / SG / CT, 이 사번은 Advanced
+    private static final String ADVANCED = "2025009";
+
     @BeforeEach
     void setUp() {
         LoginVO user = new LoginVO();
         user.setPernr("2025000");
         user.setAccessLevel("BAS");
+        user.setRegion("SG");
+        user.setMainModality("CT");
         given(loginMapper.findByPernr("2025000")).willReturn(user);
+
+        // Advanced 이상은 Region / Modality 와 관계없이 모든 당직관리를 쓴다
+        LoginVO advanced = new LoginVO();
+        advanced.setPernr(ADVANCED);
+        advanced.setAccessLevel("ADV");
+        given(loginMapper.findByPernr(ADVANCED)).willReturn(advanced);
 
         given(dutyMapper.findHrListByName("홍길동")).willReturn(List.of(hr(11L, "1001", "Gildong Hong", "홍길동")));
         given(dutyMapper.findHrListByName("Chulsoo Kim")).willReturn(List.of(hr(12L, "1002", "Chulsoo Kim", "김철수")));
@@ -110,13 +121,31 @@ class DutyControllerTest {
     // ---------------------------------------------------------------- 화면 / 조회
 
     @Test
-    @DisplayName("화면: /dispatch724/duty/ct/sg 는 대문자 코드로 화면을 연다. 없는 Region 은 404")
+    @DisplayName("화면: Basic(SG-CT) 은 /dispatch724/duty/ct/sg 만 열고, 다른 Region 은 403")
     void page() throws Exception {
         mockMvc.perform(get("/dispatch724/duty/ct/sg"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("dispatch/duty"));
-        mockMvc.perform(get("/dispatch724/duty/ct/xx"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/dispatch724/duty/ct/rw"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithUserDetails(value = ADVANCED, userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
+    @DisplayName("화면: Advanced 는 모든 Region 을 열고, 없는 Region 은 404")
+    void pageAdvanced() throws Exception {
+        mockMvc.perform(get("/dispatch724/duty/ct/sg")).andExpect(status().isOk());
+        mockMvc.perform(get("/dispatch724/duty/ct/rw")).andExpect(status().isOk());
+        mockMvc.perform(get("/dispatch724/duty/ct/xx")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("조회: Basic 은 다른 Region 의 순번표를 조회할 수 없다 (403)")
+    void listRejectsOtherRegion() throws Exception {
+        mockMvc.perform(get("/dispatch724/duty/list").param("dutyDate", "20261211").param("region", "RW").param("modality", "CT"))
+                .andExpect(status().isForbidden());
+
+        verify(dutyMapper, never()).findAll(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -166,11 +195,26 @@ class DutyControllerTest {
     @DisplayName("그리드 저장: 이름이 모두 비면 순번표를 비운다 (지우기만 한다)")
     void saveEmptyRowClearsDuty() throws Exception {
         mockMvc.perform(post("/dispatch724/duty/save").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"list\":[{\"dutyDate\":\"20261211\",\"region\":\"RW\",\"modality\":\"CT\",\"engineer1\":\"\"}]}"))
+                        .content("{\"list\":[{\"dutyDate\":\"20261211\",\"region\":\"SG\",\"modality\":\"CT\",\"engineer1\":\"\"}]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.idxList", hasSize(0)));
 
-        verify(dutyMapper).deleteByDutyKey("20261211", "RW", "CT");
+        verify(dutyMapper).deleteByDutyKey("20261211", "SG", "CT");
+        verify(dutyMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("그리드 저장: Basic 이 다른 Region 의 행을 보내면 오류이고 아무것도 저장하지 않는다")
+    void saveRejectsOtherRegion() throws Exception {
+        mockMvc.perform(post("/dispatch724/duty/save").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"list":[{"dutyDate":"20261211","region":"SG","modality":"CT","engineer1":"홍길동"},
+                                         {"dutyDate":"20261211","region":"RW","modality":"CT","engineer1":"Chulsoo Kim"}]}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("DUTY_INVALID"))
+                .andExpect(jsonPath("$.data", contains("권한이 없는 당직관리입니다. : CT-RW")));
+
+        verify(dutyMapper, never()).deleteByDutyKey(anyString(), anyString(), anyString());
         verify(dutyMapper, never()).insert(any());
     }
 
@@ -212,6 +256,7 @@ class DutyControllerTest {
     // ---------------------------------------------------------------- 엑셀
 
     @Test
+    @WithUserDetails(value = ADVANCED, userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
     @DisplayName("엑셀 업로드: 행마다 순번표를 바꾸고, 같은 날짜 / Region / Modality 가 두 번이면 아무것도 저장하지 않는다")
     void excelUpload() throws Exception {
         mockMvc.perform(multipart("/dispatch724/duty/excel-upload").file(excel(
@@ -228,6 +273,19 @@ class DutyControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.data[0]").value("중복된 행이 있습니다. : 20261212 CT-SG"));
         verify(dutyMapper, never()).deleteByDutyKey("20261212", "SG", "CT");
+    }
+
+    @Test
+    @DisplayName("엑셀 업로드: Basic 의 파일에 다른 Region 행이 있으면 아무것도 저장하지 않는다")
+    void excelUploadRejectsOtherRegion() throws Exception {
+        mockMvc.perform(multipart("/dispatch724/duty/excel-upload").file(excel(
+                        new String[]{"20261211", "SG", "CT", "홍길동"},
+                        new String[]{"20261211", "RW", "CT", "Chulsoo Kim"})).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.data", contains("권한이 없는 당직관리입니다. : CT-RW")));
+
+        verify(dutyMapper, never()).deleteByDutyKey(anyString(), anyString(), anyString());
+        verify(dutyMapper, never()).insert(any());
     }
 
     @Test

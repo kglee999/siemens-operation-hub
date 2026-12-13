@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -39,8 +40,9 @@ public class DutyController {
     private final ExcelHelper excelHelper;
     private final FileHelper fileHelper;
 
-    // 당직 관리 목록 조회
+    // 당직 관리 화면. Basic 은 자기 Main Modality / Region 의 화면만 (LoginVO.canManageDuty)
     @GetMapping("/{modality}/{region}")
+    @PreAuthorize("principal.canManageDuty(#modality, #region)")
     public String page(
             @PathVariable String modality,
             @PathVariable String region, Model model) {
@@ -58,6 +60,7 @@ public class DutyController {
 
     // 저장된 그리드 데이터 조회
     @GetMapping("/list")
+    @PreAuthorize("principal.canManageDuty(#search.modality, #search.region)")
     public ResponseEntity<JsonResponse<DutyRow>> list(@Validated DutyCondition search) {
 
         DutyRow dutyRow = dutyService.findRow(search);
@@ -70,7 +73,7 @@ public class DutyController {
             @Validated @RequestBody DutySaveRequest param,
             @AuthenticationPrincipal LoginVO loginVO) {
 
-        List<Long> idxList = dutyService.save(param.getList(), loginVO.getPernr());
+        List<Long> idxList = dutyService.save(param.getList(), loginVO);
         return ResponseEntity.ok(new JsonResponse<>(new DutySaveRequest.Response(idxList)));
     }
 
@@ -91,7 +94,7 @@ public class DutyController {
     public ResponseEntity<JsonResponse<DutySaveRequest.Response>> excelUpload(@RequestParam(required = false) MultipartFile excelFile, @AuthenticationPrincipal LoginVO loginVO) {
 
         List<DutyExcelUpload> list = excelHelper.read(excelFile, 1, DutyExcelUpload.class);
-        List<Long> idxList = dutyService.save(list.stream().map(DutyExcelUpload::toRow).toList(), loginVO.getPernr());
+        List<Long> idxList = dutyService.save(list.stream().map(DutyExcelUpload::toRow).toList(), loginVO);
         return ResponseEntity.ok(new JsonResponse<>(new DutySaveRequest.Response(idxList)));
     }
 }

@@ -18,6 +18,7 @@ import com.operation.hub.dispatch.model.DutyCondition;
 import com.operation.hub.dispatch.model.DutyRow;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;
+import com.operation.hub.model.LoginVO;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -46,10 +47,12 @@ public class DutyService {
         return row;
     }
 
-    // 순번표 저장 (그리드 / 엑셀 공통). createdBy: 등록자 사번
+    // 순번표 저장 (그리드 / 엑셀 공통). 등록자는 로그인 사번, Basic 은 자기 Main Modality / Region 의 행만 저장할 수 있다 (LoginVO.canManageDuty)
     // 순번표에 넣은 사람들의 idx (siemens_hr_data.idx, 중복 없이 넣은 순서) 를 돌려준다. 이름을 모두 비운 순번표만 저장하면 빈 목록
     @Transactional
-    public List<Long> save(List<DutyRow> rows, String createdBy) {
+    public List<Long> save(List<DutyRow> rows, LoginVO loginVO) {
+
+        String createdBy = loginVO.getPernr();
 
         List<String> errors = new ArrayList<>();
         Map<String, Duty> hrCache = new HashMap<>();
@@ -83,6 +86,11 @@ public class DutyService {
             }
             if (modality == null) {
                 errors.add("Modality 가 잘못되었습니다. : " + modalityText);
+                continue;
+            }
+            // 엑셀은 한 파일에 여러 Region 이 올 수 있어 행마다 확인한다
+            if (!loginVO.canManageDuty(modality.getCode(), region.getCode())) {
+                errors.add("권한이 없는 당직관리입니다. : " + modality.getCode() + "-" + region.getCode());
                 continue;
             }
 
