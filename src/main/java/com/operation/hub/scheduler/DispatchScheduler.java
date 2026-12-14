@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import com.operation.hub.dispatch.service.CseListService;
+import com.operation.hub.dispatch724.service.CseListService;
 import com.operation.hub.util.DateUtil;
 
 import lombok.RequiredArgsConstructor;
