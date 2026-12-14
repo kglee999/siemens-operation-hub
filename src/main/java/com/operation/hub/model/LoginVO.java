@@ -52,13 +52,19 @@ public class LoginVO implements UserDetails {
     private String standbyOffEndDt;
     // 0: Hold, 1: on
     private Integer status;
+    // 운행기록부 관리자 여부 (0: N, 1: Y)
+    private Integer carAdminYn;
     // 최종 로그인 일시 (이번 로그인 직전 값)
     private String lastLoginDt;
 
-    // 권한 이름 목록. access_level 이 없거나 모르는 코드면 빈 목록 (로그인은 되지만 어떤 화면도 열 수 없다)
+    // 권한 이름 목록. access_level 이 없거나 모르는 코드면 Basic 으로 본다 (로그인한 사용자는 기본이 Basic).
+    // 운행기록부 관리자(car_admin_yn = 1)는 등급과 따로 ROLE_SERVICE_CAR_ADMIN 을 더한다
     public List<String> getRoles() {
-        List<String> roles = Role.getRoleList(accessLevel);
-        return roles == null ? List.of() : roles;
+        List<String> gradeRoles = Role.getRoleList(accessLevel);
+        List<String> roles = gradeRoles == null ? new ArrayList<>(List.of(Role.ROLE_BASIC.name())) : new ArrayList<>(gradeRoles);
+
+        if (Integer.valueOf(1).equals(carAdminYn)) roles.add(Role.ROLE_SERVICE_CAR_ADMIN.name());
+        return roles;
     }
 
     public boolean isAdvanced() {
@@ -67,6 +73,11 @@ public class LoginVO implements UserDetails {
 
     public boolean isAdmin() {
         return getRoles().contains(Role.ROLE_ADMIN.name());
+    }
+
+    // 운행기록부 관리자 (차량관리, 운행기록통계). Admin 등급과는 따로다 (CS Webtool 과 같음)
+    public boolean isCarAdmin() {
+        return getRoles().contains(Role.ROLE_SERVICE_CAR_ADMIN.name());
     }
 
     // 724 당직관리 (Modality / Region) 를 쓸 수 있는지. Advanced 이상은 모두, Basic 은 자기 Main Modality / Region 의 당직관리만 (CT-SG 는 SG-CT 소속만)

@@ -5,12 +5,16 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
+// 권한. 등급(access_level)은 intValue 이하의 권한을 모두 갖는다 (CS Webtool Role 과 같은 값).
+// ROLE_SERVICE_CAR_ADMIN(99)은 어떤 등급보다 커서 등급으로는 들어가지 않고, car_admin_yn = 1 일 때만 LoginVO.getRoles() 가 더한다
 @Getter
 public enum Role {
     ROLE_BASIC(HrType.AUTH.BASIC.getCode(), 1, "BASIC"),
     ROLE_ADVANCED(HrType.AUTH.ADVANCED.getCode(), 2, "ADVANCED"),
     ROLE_ADMIN(HrType.AUTH.ADMIN.getCode(), 9, "ADMIN"),
-    ROLE_SUPER_ADMIN("SUPER_ADMIN", 99, "SUPER_ADMIN");
+    ROLE_SUPER_ADMIN("SUPER_ADMIN", 10, "SUPER_ADMIN"),
+    // 운행기록부 관리자: 차량관리, 운행기록통계
+    ROLE_SERVICE_CAR_ADMIN("SERVICE_CAR_ADMIN", 99, "SERVICE_CAR_ADMIN");
 
     private final String code;
     private final int intValue;

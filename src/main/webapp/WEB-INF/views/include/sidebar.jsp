@@ -6,26 +6,11 @@
 <aside class="left_col">
     <div class="scroll-view">
         <div class="nav_title">
-            <a href="<c:url value='/'/>" class="site_title">
-                <span class="brand-mark"><i class="bi bi-grid-3x3-gap-fill"></i></span>
-                <span class="brand-text">Operation Hub</span>
-            </a>
+            <a href="<c:url value='/'/>" class="site_title"><img src="<c:url value='/assets/image/logo_color.png'/>" alt="Siemens Healthineers"></a>
         </div>
 
         <nav id="sidebar-menu">
             <ul class="side-menu">
-                <li>
-                    <a data-bs-toggle="collapse" href="#menu-home" role="button" aria-expanded="false" aria-controls="menu-home">
-                        <i class="bi bi-house-door"></i><span class="menu-label">Home</span>
-                        <i class="bi bi-chevron-down chevron"></i>
-                    </a>
-                    <div class="collapse" id="menu-home">
-                        <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/user/sso-login'/>">SSO LOGIN</a></li>
-                        </ul>
-                    </div>
-                </li>
-
                 <li>
                     <a data-bs-toggle="collapse" href="#menu-schedule" role="button" aria-expanded="false" aria-controls="menu-schedule">
                         <i class="bi bi-calendar3"></i><span class="menu-label">Schedule</span>

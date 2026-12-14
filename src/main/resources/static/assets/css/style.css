@@ -318,17 +318,8 @@ label { font-weight: 700; margin-bottom: 5px; }
   overflow: hidden;
 }
 .site_title:hover, .site_title:focus { color: #fff; }
-.site_title .brand-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid #eaeaea;
-  border-radius: 50%;
-  font-size: 18px;
-}
+/* 로고 이미지 (CS Webtool menu_side.jsp 의 logo_color.png, 폭 100%) */
+.site_title img { display: block; width: 100%; height: auto; }
 
 /* 사이드 메뉴 (CS Webtool: 16px/500, 아이콘 31px, 첫 메뉴 y=86px) */
 .side-menu { list-style: none; margin: 29px 0 0; padding: 0; }
@@ -506,8 +497,8 @@ label { font-weight: 700; margin-bottom: 5px; }
 .nav-sm .left_col { width: var(--siemens-sidebar-width-sm); }
 .nav-sm .left_col .scroll-view { overflow: visible; }
 .nav-sm .top_nav, .nav-sm .right_col { margin-left: var(--siemens-sidebar-width-sm); }
-.nav-sm .site_title { justify-content: center; padding: 0; }
-.nav-sm .site_title .brand-text, .nav-sm .side-menu > li > a .chevron { display: none; }
+.nav-sm .site_title { justify-content: center; padding: 0 6px; }
+.nav-sm .side-menu > li > a .chevron { display: none; }
 .nav-sm .side-menu { margin-top: 10px; }
 .nav-sm .side-menu > li > a {
   flex-direction: column;
