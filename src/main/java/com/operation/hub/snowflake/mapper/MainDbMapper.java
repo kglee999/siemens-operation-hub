@@ -1,15 +1,15 @@
-package com.operation.hub.equipment.mapper;
+package com.operation.hub.snowflake.mapper;
 
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.operation.hub.equipment.model.MainDb;
-import com.operation.hub.equipment.model.MainDbChangeLog;
+import com.operation.hub.snowflake.model.MainDb;
+import com.operation.hub.snowflake.model.MainDbChangeLog;
 
 /**
- * 장비 정보. SQL 은 mybatis/mapper/equipment/MainDbMapper.xml
+ * 장비 정보. SQL 은 mybatis/mapper/snowflake/MainDbMapper.xml
  * SOURCE (siemens_main_db_source): Snowflake 가 보낸 전체 목록 그대로. CFRM (siemens_main_db_cfrm): SOURCE 를 배치가 반영한 확정 장비 정보.
  * CS Webtool 의 OpMainDbDao (수신 부분) + OpMainDbSyncDao.
  */

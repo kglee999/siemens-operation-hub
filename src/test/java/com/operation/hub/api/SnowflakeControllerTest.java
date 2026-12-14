@@ -28,8 +28,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import com.operation.hub.common.mapper.BatchJobMapper;
 import com.operation.hub.common.mapper.BatchLogMapper;
-import com.operation.hub.equipment.mapper.MainDbMapper;
-import com.operation.hub.equipment.model.MainDb;
+import com.operation.hub.snowflake.mapper.MainDbMapper;
+import com.operation.hub.snowflake.model.MainDb;
 import com.operation.hub.model.BatchLog;
 
 // Snowflake 장비 정보 수신 API (SnowflakeController): Snowflake 가 보내는 것과 같은 요청(Basic 인증, CSRF 토큰 없음)으로 확인한다.

@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.constants.Constant;
-import com.operation.hub.dispatch.model.DutyCondition;
+import com.operation.hub.dispatch.model.search.DutyCondition;
 import com.operation.hub.dispatch.model.DutyRow;
 import com.operation.hub.dispatch.model.DutySaveRequest;
 import com.operation.hub.dispatch.model.excel.DutyExcelUpload;

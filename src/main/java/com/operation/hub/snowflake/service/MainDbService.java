@@ -1,4 +1,4 @@
-package com.operation.hub.equipment.service;
+package com.operation.hub.snowflake.service;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,8 +12,8 @@ import org.springframework.util.StringUtils;
 import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.equipment.mapper.MainDbMapper;
-import com.operation.hub.equipment.model.MainDb;
+import com.operation.hub.snowflake.mapper.MainDbMapper;
+import com.operation.hub.snowflake.model.MainDb;
 import com.operation.hub.exception.BusinessException;
 
 import lombok.RequiredArgsConstructor;

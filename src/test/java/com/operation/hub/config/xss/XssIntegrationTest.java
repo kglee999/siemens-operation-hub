@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.search.HrTableCondition;
 
 /** 실제 애플리케이션 설정(Spring Security, Boot 의 JSON 설정 포함)에서 XSS 입력 필터가 동작하는지 확인 */
 @SpringBootTest

@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
-import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.search.HrTableCondition;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.enums.ErrorCode;

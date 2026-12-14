@@ -1,7 +1,11 @@
-package com.operation.hub.admin.model;
+package com.operation.hub.admin.model.search;
 
 import java.time.Year;
+import com.operation.hub.admin.model.HrType;
+import com.operation.hub.admin.model.PmtsType;
 import com.operation.hub.annotation.ValidEnum;
+import com.operation.hub.model.ListSearchRequest;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
@@ -10,12 +14,12 @@ import lombok.ToString;
 
 /**
  * PM/TS 그룹 관리 목록의 검색 조건. 필드 이름은 검색 폼의 input name 과 같다. 비어 있는 조건은 쿼리에서 쓰지 않는다.
- * 그리드(Handsontable)에 대상 전체를 한 번에 보여 주므로 페이징이 없어 ListSearchRequest 를 물려받지 않는다.
+ * 검색 조건이라 ListSearchRequest 를 물려받지만, 그리드(Handsontable)에 대상 전체를 한 번에 보여 주므로 쿼리는 offset / limit 을 쓰지 않는다.
  */
 @Getter
 @Setter
-@ToString
-public class PmtsCondition {
+@ToString(callSuper = true)
+public class PmtsCondition extends ListSearchRequest {
 
     // 연도. 없으면 올해
     @NotBlank(message = "연도를 선택하세요.")

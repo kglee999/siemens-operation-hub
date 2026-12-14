@@ -1,4 +1,4 @@
-package com.operation.hub.admin.model;
+package com.operation.hub.admin.model.search;
 
 import com.operation.hub.model.ListSearchRequest;
 

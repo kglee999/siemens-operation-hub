@@ -109,6 +109,13 @@
                     </div>
                 </li>
 
+                <%-- Main DB: Snowflake 에서 받은 장비 정보 (siemens_main_db_cfrm) 조회, MainDbController --%>
+                <li>
+                    <a href="<c:url value='/snowflake/mainDb'/>">
+                        <i class="bi bi-database"></i><span class="menu-label">Main DB</span>
+                    </a>
+                </li>
+
                 <li>
                     <a href="#" id="btn-my-account">
                         <i class="bi bi-person-circle"></i><span class="menu-label">My Account</span>

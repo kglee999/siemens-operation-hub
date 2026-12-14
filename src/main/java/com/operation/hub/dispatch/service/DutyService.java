@@ -14,7 +14,7 @@ import com.operation.hub.util.DateUtil;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.dispatch.mapper.DutyMapper;
 import com.operation.hub.dispatch.model.Duty;
-import com.operation.hub.dispatch.model.DutyCondition;
+import com.operation.hub.dispatch.model.search.DutyCondition;
 import com.operation.hub.dispatch.model.DutyRow;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;

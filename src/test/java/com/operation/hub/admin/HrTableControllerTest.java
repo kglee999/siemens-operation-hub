@@ -41,7 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.mapper.HrTableMapper;
 import com.operation.hub.admin.model.HrData;
-import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.search.HrTableCondition;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.common.mapper.CodeMapper;
 import com.operation.hub.common.mapper.LoginMapper;

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.operation.hub.admin.model.HrData;
-import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.search.HrTableCondition;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 
 // HR Table: 사용자 관리 (siemens_hr_data). SQL 은 mybatis/mapper/admin/HrTableMapper.xml

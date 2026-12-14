@@ -1,4 +1,4 @@
-package com.operation.hub.equipment.model;
+package com.operation.hub.snowflake.model;
 
 import java.time.LocalDateTime;
 

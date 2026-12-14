@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.operation.hub.admin.model.Pmts;
-import com.operation.hub.admin.model.PmtsCondition;
+import com.operation.hub.admin.model.search.PmtsCondition;
 import com.operation.hub.admin.model.PmtsData;
 
 // PM/TS 그룹 관리 (siemens_pmts). 대상은 siemens_hr_data 의 CSE 팀. SQL 은 mybatis/mapper/admin/PmtsMapper.xml

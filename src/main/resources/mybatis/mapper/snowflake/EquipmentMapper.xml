@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- Main DB 화면: Snowflake 에서 받아 배치가 반영한 확정 장비 정보(siemens_main_db_cfrm) 조회 -->
+<mapper namespace="com.operation.hub.snowflake.mapper.EquipmentMapper">
+
+    <!-- 목록 검색 조건 (EquipmentCondition) -->
+    <sql id="findAllCondition">
+        <where>
+            <if test="equipmentNo != null and equipmentNo != ''">
+               and a.equipment_no like concat('%', #{equipmentNo}, '%')
+            </if>
+            <if test="equipmentName != null and equipmentName != ''">
+               and a.equipment_name like concat('%', #{equipmentName}, '%')
+            </if>
+            <if test="serialNo != null and serialNo != ''">
+               and a.serial_no like concat('%', #{serialNo}, '%')
+            </if>
+            <if test="funcLoc != null and funcLoc != ''">
+               and a.func_loc like concat('%', #{funcLoc}, '%')
+            </if>
+            <if test="endUser != null and endUser != ''">
+               and (a.end_user_floc like concat('%', #{endUser}, '%') or a.end_user_floc_kr like concat('%', #{endUser}, '%'))
+            </if>
+            <if test="cse != null and cse != ''">
+               and (a.cse1 like concat('%', #{cse}, '%') or a.cse2 like concat('%', #{cse}, '%'))
+            </if>
+            <if test="bl != null and bl != ''">
+               and a.bl = #{bl}
+            </if>
+            <if test="csRegion != null and csRegion != ''">
+               and a.cs_region = #{csRegion}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 검색 조건에 맞는 전체 건수 (페이징) -->
+    <select id="countAll" parameterType="EquipmentCondition" resultType="int">
+        select count(*)
+          from siemens_main_db_cfrm a
+        <include refid="findAllCondition"/>
+    </select>
+
+    <!-- 목록 (한 페이지) -->
+    <select id="findAll" parameterType="EquipmentCondition" resultType="Equipment">
+        select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country
+             , a.warr_start_date, a.warr_end_date, a.warr_pm_qm_freq
+             , a.cse1, a.cse1_no, a.cse2, a.cse2_no, a.end_user_no, a.active, a.service_by
+             , a.application_by, a.application_type, a.area, a.func_loc, a.bl, a.bl_sub, a.cs_region
+             , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
+             , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
+             , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
+             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
+             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
+          from siemens_main_db_cfrm a
+        <include refid="findAllCondition"/>
+         order by a.equipment_no
+         limit #{limit} offset #{offset}
+    </select>
+
+    <!-- 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음) -->
+    <select id="findExcelList" parameterType="EquipmentCondition" resultType="EquipmentExcelDownload">
+        select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country
+             , a.warr_start_date, a.warr_end_date, a.warr_pm_qm_freq
+             , a.cse1, a.cse1_no, a.cse2, a.cse2_no, a.end_user_no, a.active, a.service_by
+             , a.application_by, a.application_type, a.area, a.func_loc, a.bl, a.bl_sub, a.cs_region
+             , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
+             , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
+             , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
+             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
+             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
+          from siemens_main_db_cfrm a
+        <include refid="findAllCondition"/>
+         order by a.equipment_no
+    </select>
+
+    <!-- 장비 한 건 (상세 팝업) -->
+    <select id="findByEquipmentNo" parameterType="string" resultType="Equipment">
+        select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country
+             , a.warr_start_date, a.warr_end_date, a.warr_pm_qm_freq
+             , a.cse1, a.cse1_no, a.cse2, a.cse2_no, a.end_user_no, a.active, a.service_by
+             , a.application_by, a.application_type, a.area, a.func_loc, a.bl, a.bl_sub, a.cs_region
+             , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
+             , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
+             , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
+             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
+             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
+          from siemens_main_db_cfrm a
+         where a.equipment_no = #{equipmentNo}
+    </select>
+
+    <!-- 검색 폼의 BL 선택값 -->
+    <select id="findBlList" resultType="string">
+        select distinct bl
+          from siemens_main_db_cfrm
+         where bl is not null and bl != ''
+         order by bl
+    </select>
+
+    <!-- 검색 폼의 CS Region 선택값 -->
+    <select id="findCsRegionList" resultType="string">
+        select distinct cs_region
+          from siemens_main_db_cfrm
+         where cs_region is not null and cs_region != ''
+         order by cs_region
+    </select>
+</mapper>

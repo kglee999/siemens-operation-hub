@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import com.operation.hub.admin.mapper.PmtsMapper;
 import com.operation.hub.admin.model.Pmts;
-import com.operation.hub.admin.model.PmtsCondition;
+import com.operation.hub.admin.model.search.PmtsCondition;
 import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.admin.model.PmtsType;
 import com.operation.hub.admin.model.excel.PmtsExcelUpload;

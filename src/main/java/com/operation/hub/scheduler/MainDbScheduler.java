@@ -10,7 +10,7 @@ import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.equipment.service.MainDbSyncService;
+import com.operation.hub.snowflake.service.MainDbSyncService;
 import com.operation.hub.model.BatchLog;
 
 import lombok.RequiredArgsConstructor;

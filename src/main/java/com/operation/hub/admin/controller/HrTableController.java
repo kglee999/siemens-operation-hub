@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.operation.hub.admin.model.HrData;
-import com.operation.hub.admin.model.HrTableCondition;
+import com.operation.hub.admin.model.search.HrTableCondition;
 import com.operation.hub.admin.model.excel.HrTableExcelDownload;
 import com.operation.hub.admin.model.HrType;
 import com.operation.hub.admin.service.HrTableService;

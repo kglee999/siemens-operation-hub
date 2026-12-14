@@ -25,7 +25,7 @@ import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.equipment.service.MainDbSyncService;
+import com.operation.hub.snowflake.service.MainDbSyncService;
 import com.operation.hub.model.BatchLog;
 
 // 장비 반영 스케줄러 (MainDbScheduler): 작업 확인 → 시작 기록 → 반영 → 완료 기록 / 배치 로그 순서와 실패 처리를 확인한다 (DB 없이)

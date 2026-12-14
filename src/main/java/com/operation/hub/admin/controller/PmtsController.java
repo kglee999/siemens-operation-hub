@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import com.operation.hub.admin.model.HrType;
-import com.operation.hub.admin.model.PmtsCondition;
+import com.operation.hub.admin.model.search.PmtsCondition;
 import com.operation.hub.admin.model.PmtsData;
 import com.operation.hub.admin.model.PmtsSaveRequest;
 import com.operation.hub.admin.model.PmtsType;
