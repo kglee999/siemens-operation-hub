@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -203,6 +202,33 @@
                     </execution>
                 </executions>
             </plugin>
+            <plugin>
+                <groupId>com.microsoft.azure</groupId>
+                <artifactId>azure-webapp-maven-plugin</artifactId>
+                <version>2.13.0</version>
+                <configuration>
+                    <!-- 배포 대상은 프로필(dev/prod)의 azure.* 값을 쓴다. local 프로필에는 값이 없어서 배포되지 않는다 -->
+                    <resourceGroup>${azure.resourceGroup}</resourceGroup>
+                    <appName>${azure.appName}</appName>
+                    <region>japaneast</region>
+                    <pricingTier>${azure.pricingTier}</pricingTier>
+                    <runtime>
+                        <os>Linux</os>
+                        <javaVersion>Java 17</javaVersion>
+                        <webContainer>Tomcat 11.0</webContainer>
+                    </runtime>
+                    <deployment>
+                        <resources>
+                            <resource>
+                                <directory>${project.basedir}/target</directory>
+                                <includes>
+                                    <include>*.war</include>
+                                </includes>
+                            </resource>
+                        </resources>
+                    </deployment>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
@@ -221,12 +247,18 @@
             <id>dev</id>
             <properties>
                 <env>dev</env>
+                <azure.resourceGroup>a1083-OperationHub-Test</azure.resourceGroup>
+                <azure.appName>a1083-awa-operation-hub-dev-jpe</azure.appName>
+                <azure.pricingTier>B2</azure.pricingTier>
             </properties>
         </profile>
         <profile>
             <id>prod</id>
             <properties>
                 <env>prod</env>
+                <azure.resourceGroup>a1083-OperationHub-Prod</azure.resourceGroup>
+                <azure.appName>a1083-awa-operation-hub-prod-jpe</azure.appName>
+                <azure.pricingTier>P1v3</azure.pricingTier>
             </properties>
         </profile>
     </profiles>
