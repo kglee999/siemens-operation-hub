@@ -51,4 +51,10 @@ public final class DateUtil {
             return false;
         }
     }
+
+    // HHmm 이고 실제 있는 시각인지 (0000 ~ 2359. 2400, 1260 은 false)
+    public static boolean isTime(String value) {
+        if (value == null || !value.matches("^\\d{4}$")) return false;
+        return Integer.parseInt(value.substring(0, 2)) < 24 && Integer.parseInt(value.substring(2)) < 60;
+    }
 }

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 스케쥴 관리 (siemens_schedule). 삭제는 discarded = 1 로 표시하므로 모든 조회에 discarded = 0 조건이 붙는다 -->
+<mapper namespace="com.operation.hub.schedule.mapper.ScheduleMapper">
+
+    <!-- 스케쥴 월별 조회 -->
+    <select id="findAllByMonth" parameterType="map" resultType="ScheduleListVO">
+    <![CDATA[
+        select s.idx
+             , s.hr_idx
+             , s.admin_hr_idx
+             , s.team
+             , s.date_type
+             , s.start_date
+             , s.end_date
+             , s.start_time
+             , s.end_time
+             , s.travel_to
+             , s.arrival_to
+             , s.work_type
+             , s.service
+             , s.stand_by
+             , s.call_available
+             , s.search_type
+             , s.search_key
+             , s.equipment_no
+             , s.equipment_name
+             , s.hospital_name
+             , s.location
+             , s.contract_status
+             , s.cs_sales_approval_yn
+             , s.cs_sales
+             , s.cs_sales_name
+             , s.ssm
+             , s.email_sent_yn
+             , s.noti_release
+             , s.noti_check_type
+             , s.noti_no
+             , s.description
+             , s.noti_creation_date
+             , s.noti_title
+             , s.noti_priority
+             , s.noti_type
+             , s.code
+             , s.project_no
+             , s.ui_number
+             , s.customer_name
+             , s.customer_email
+             , s.status
+             , s.admin_check_yn
+             , s.admin_check_idx
+             , s.create_type
+             , s.created_by
+             , s.updated_by
+          from siemens_schedule s
+         where s.hr_idx = #{hrIdx}
+           and s.discarded = 0
+           and s.end_date >= concat(#{year}, #{month}, '01')
+           and s.start_date <= concat(#{year}, #{month}, '31')
+         order by s.start_date, s.start_time, s.idx
+    ]]>
+    </select>
+</mapper>

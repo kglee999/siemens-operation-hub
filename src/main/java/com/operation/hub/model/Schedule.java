@@ -1,5 +1,7 @@
 package com.operation.hub.model;
 
+import com.operation.hub.annotation.ValidEnum;
+import com.operation.hub.enums.ScheduleType;
 import com.operation.hub.util.DateUtil;
 import com.operation.hub.validation.OnUpdate;
 
@@ -52,7 +54,7 @@ public class Schedule {
     private String arrivalTo;
     // WORK TYPE (ScheduleType.WorkType 의 code)
     @NotBlank(message = "Work Type 을 선택하세요.")
-    @Size(max = 2, message = "Work Type 값이 올바르지 않습니다.")
+    @ValidEnum(enumClass = ScheduleType.WorkType.class, message = "Work Type 값이 올바르지 않습니다.")
     private String workType;
     // SERVICE (ScheduleType.CseService / AppService 의 code)
     @NotBlank(message = "Service 를 선택하세요.")
@@ -128,14 +130,14 @@ public class Schedule {
 
     // 등록, 숨김, 취소
     @NotBlank(message = "상태를 선택하세요.")
-    @Size(max = 10, message = "상태 값이 올바르지 않습니다.")
+    @Pattern(regexp = "^(등록|숨김|취소)?$", message = "상태 값이 올바르지 않습니다.")
     private String status;
     // 잠금 여부 0: 활성화 1: 잠금처리. 잠금은 화면 입력으로 바꾸지 않는다
     private Integer adminCheckYn;
     // 잠금 처리자 (siemens_hr_data.idx)
     private Long adminCheckIdx;
-    // 등록 타입 (my schedule, team schedule). 서버가 채운다
-    private String createType;
+    // 등록 타입 1: my schedule, 2: team schedule (ScheduleType.CreateType). 서버가 채운다
+    private Integer createType;
     private String createdBy;
     private String updatedBy;
 

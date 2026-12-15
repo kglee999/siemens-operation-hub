@@ -310,6 +310,20 @@
     // 확인: 확인 버튼 / Enter,  취소: 취소 버튼 / Esc / X
     let dialogQueue = Promise.resolve();
 
+    // 다른 모달 위에 띄우는 모달(메시지 모달, siemens.modal.stack)의 backdrop 을 아래 모달보다 위로 올린다.
+    // show.bs.modal 에서 부른다 (backdrop 은 그 뒤에 생기므로 다음 프레임에 찾는다)
+    function raiseBackdrop(className) {
+        requestAnimationFrame(() => {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            if (backdrops.length) backdrops[backdrops.length - 1].classList.add(className);
+        });
+    }
+
+    // 위에 뜬 모달이 닫힐 때 Bootstrap 이 지운 스크롤 잠금을, 아래에 열린 모달이 남아 있으면 되살린다
+    function restoreModalOpen() {
+        if (document.querySelector('.modal.show')) document.body.classList.add('modal-open');
+    }
+
     function dialog(message, withCancel) {
         const run = dialogQueue.then(() => showDialog(message, withCancel));
         dialogQueue = run.catch(() => {});
@@ -342,18 +356,11 @@
                 modal.hide();
             });
             box.addEventListener('shown.bs.modal', () => box.querySelector('[data-result="true"]').focus());
-            box.addEventListener('show.bs.modal', () => {
-                // 방금 생긴 backdrop 을 다른 모달보다 위로 올린다
-                requestAnimationFrame(() => {
-                    const backdrops = document.querySelectorAll('.modal-backdrop');
-                    if (backdrops.length) backdrops[backdrops.length - 1].classList.add('siemens-dialog-backdrop');
-                });
-            });
+            box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-dialog-backdrop'));
             box.addEventListener('hidden.bs.modal', () => {
                 modal.dispose();
                 box.remove();
-                // 아래에 열린 모달이 남아 있으면 Bootstrap 이 지운 스크롤 잠금을 되살린다
-                if (document.querySelector('.modal.show')) document.body.classList.add('modal-open');
+                restoreModalOpen();
                 resolve(result);
             });
             modal.show();
@@ -459,6 +466,25 @@
             box.addEventListener('shown.bs.modal', () => instance.hide(), { once: true });
             instance.hide();
             await hidden;
+        },
+
+        // 열린 팝업 위에 모달을 하나 더 띄운다 (팝업 안의 입력 창 등). open 은 열린 모달을 닫으므로 겹쳐 띄울 때는 이것을 쓴다.
+        // target: 화면에 이미 있는 .modal 요소 (팝업 조각 안에 같이 넣어 둔다). 닫혀도 DOM 에 남아 다시 띄울 수 있고,
+        // 팝업 조각이 닫히면 함께 지워진다. 메시지 모달(siemens.alert / confirm)은 이것보다 위에 뜬다.
+        // Promise<void>: 닫히면 resolve
+        // 예) await siemens.modal.stack('#my-schedule-form-noti-no-modal');
+        stack: function (target) {
+            const box = siemens.converter.toElement(target);
+            box.classList.add('siemens-modal-stacked');
+            const modal = bootstrap.Modal.getOrCreateInstance(box, { backdrop: 'static' });
+            return new Promise(resolve => {
+                box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-modal-stacked-backdrop'), { once: true });
+                box.addEventListener('hidden.bs.modal', () => {
+                    restoreModalOpen();
+                    resolve();
+                }, { once: true });
+                modal.show();
+            });
         }
     };
 

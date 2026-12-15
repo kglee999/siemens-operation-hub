@@ -18,7 +18,7 @@
                     </a>
                     <div class="collapse" id="menu-schedule">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/egn/schedule'/>">My Schedule</a></li>
+                            <li><a href="<c:url value='/schedule/my'/>">My Schedule</a></li>
                             <li><a href="<c:url value='/sample/egn/schedule-all'/>">Team Schedule</a></li>
                             <li><a href="<c:url value='/sample/egn/real'/>">Real-time Monitor</a></li>
                         </ul>

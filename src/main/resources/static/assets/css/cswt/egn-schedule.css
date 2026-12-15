@@ -11,6 +11,31 @@
 .sched-form .sched-label label { margin: 0; font-weight: 700; }
 .sched-form .sched-field { flex: 1 1 auto; min-width: 0; }
 .sched-form .sched-w-md { max-width: 240px; }
+/* 장비 검색어 칸: 위 라디오의 Dummy 앞에서 끝나는 길이 */
+.sched-form .sched-inline > .sched-search-key { flex: 0 0 250px; width: 250px; flex-wrap: nowrap; }
+.sched-form .sched-search-key > .input-group-text[hidden] { display: none; }
+/* 장비 검색 결과: 제목 줄 + 3~4줄(한 줄 약 38px)까지 보이고 나머지는 스크롤. 스크롤해도 제목 줄은 위에 남는다 */
+.sched-form .sched-equip-result { max-height: 170px; }
+/* 등록 팝업 위에 뜨는 저장 확인 팝업 (siemens.modal.stack) */
+/* style.css 가 modal-sm / lg / xl 이 아닌 팝업을 600px 로 정하므로(:not 셋이라 우선순위가 높다) modal-sm 을 붙이고 그 위에서 폭을 정한다 */
+.modal-dialog.modal-sm.sched-confirm-dialog { --bs-modal-width: 400px; }
+/* 저장 확인 팝업: 제목 | 값 두 칸 표, 아래에 "저장하시겠습니까?" */
+.sched-confirm-table { margin-bottom: 0; }
+.sched-confirm-table th, .sched-confirm-table td { padding: 5px 8px; border-color: #eef1f4; }
+.sched-confirm-table th { width: 42%; font-weight: 700; color: #44566a; background: #f7f9fa; }
+.sched-confirm-question { margin: 15px 0 0; font-size: 14px; font-weight: 700; text-align: center; }
+/* UI Number: Modality / Project Number / Update Year / Update Type 네 칸을 한 줄에, 각 칸 위에 작은 제목 */
+.sched-form .sched-ui-number { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.sched-form .sched-ui-part { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 12px; color: #6b7a89; }
+.sched-form .sched-ui-part .form-select { width: 100px; }
+.sched-form .sched-ui-part .form-control { width: 110px; }
+/* CS Sales 승인 (On Call 장비, 장비 검색 결과 아래): 이름 칸 200px, 미승인과 조금 띄운다 */
+.sched-form .sched-cs-sales .sched-inline { gap: 6px 24px; }
+.sched-form .sched-cs-sales .sched-inline > .form-control { flex: 0 0 200px; }
+/* 줄 아무 곳이나 눌러 장비를 고른다 */
+.sched-form .sched-equip-result tbody tr { cursor: pointer; }
+/* jambo_table 제목 배경은 반투명이라 고정하면 아래 줄이 비친다 -> 흰 바탕 위의 같은 색(#e1e4e7)으로 채운다 */
+.sched-form .sched-equip-result thead th { position: sticky; top: 0; z-index: 1; background: #e1e4e7; }
 /* 기간: Date (Long-term 이면 Start Date / End Date) */
 .sched-form .sched-period { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .sched-form .sched-period-item { display: flex; align-items: center; gap: 8px; }
@@ -35,9 +60,13 @@
 .sched-form .sched-dummy .form-control { flex: 1 1 200px; }
 .sched-form .sched-inline > .form-control { flex: 1 1 240px; }
 .sched-form .sched-inline .form-check { margin: 0; }
-.sched-form .sched-priority { width: 110px; }
+.sched-form .sched-priority { width: 110px; flex: 0 0 110px; }
+/* 신규노티 제목: Priority 옆에서 남는 폭 (최대 400px) */
+.sched-form .sched-inline > .sched-noti-title { flex: 1 1 240px; max-width: 400px; }
 /* Real-time Monitor: Display / Hidden (수정: 취소, 관리자: 잠금) 버튼 */
 .sched-form .sched-monitor .btn { min-width: 90px; }
+/* 등록 / 숨김은 색 없는 흰 버튼(btn-default). 고른 쪽은 옅은 회색 바탕 + 굵은 글자로만 표시 */
+.sched-form .sched-monitor .btn-check:checked + .btn-default { font-weight: 700; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .08); }
 /* 최종 확인: "제목 | 값" 표. 줄을 누르면 그 항목으로 돌아간다 */
 .sched-form .sched-confirm-guide { margin-bottom: 10px; color: #73879c; }
 .sched-form .sched-summary { margin-bottom: 14px; }
@@ -49,6 +78,26 @@
   .sched-form .sched-row { flex-direction: column; gap: 4px; }
   .sched-form .sched-label { flex-basis: auto; }
 }
+/* 인라인 라디오: 4열 그리드(한 칸 최대 140px). 선택지가 여러 줄로 넘어가도 칸이 세로로 맞는다 (긴 이름은 칸 안에서 줄바꿈) */
+.sched-form .siemens-radio { display: grid; grid-template-columns: repeat(4, minmax(0, 140px)); gap: 2px 10px; }
+.sched-form .siemens-radio .form-check-inline { min-width: 0; margin: 0; }
+.sched-form .siemens-radio .form-check-label { line-height: 1.3; padding: 3px 0; }
+/* 선택지가 적은 라디오 (System Information): 4열 칸을 쓰지 않고 글자 길이만큼 붙여 놓는다 */
+.sched-form .siemens-radio.sched-radio-compact { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+/* 기간(Date / Start Date, End Date): 두 열로 한 칸씩, 제목은 입력칸 위에 */
+.sched-form .sched-period { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 15px; }
+.sched-form .sched-period-item { flex-direction: column; align-items: stretch; gap: 2px; }
+.sched-form .sched-period-item label { min-width: 0; }
+.sched-form .sched-period-item .form-control { width: 100%; }
+@media (max-width: 575.98px) {
+  .sched-form .siemens-radio,
+  .sched-form .sched-period { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 단독 체크박스 / 라디오 (Dummy, 확인불가): 인라인 라디오(.siemens-radio)와 같이 28px 줄에 아이콘과 글자를 세로 가운데로 */
+.sched-form .form-check:not(.form-check-inline) { display: flex; align-items: center; flex-wrap: wrap; min-height: 28px; padding-left: 0; }
+.sched-form .form-check:not(.form-check-inline) .form-check-input { float: none; margin: 0 5px 0 0; flex: 0 0 21px; }
+.sched-form .form-check:not(.form-check-inline) .form-check-label { line-height: 28px; }
+/* 퍼블 확인용 표시 조건 배지 (schedule/my-schedule-form.jsp): 줄바꿈되게 해서 제목칸(150px) 밖으로 넘치지 않게 */
 
 /* ===== Operation Hub: My Schedule (sample/egn/schedule.jsp) ===== */
 /* Work Type 색 (디자인 가이드 RGB). 달력 일정색은 화면 스크립트의 TYPES 와 같은 값 */

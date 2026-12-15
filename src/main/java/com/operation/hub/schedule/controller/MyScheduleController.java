@@ -1,17 +1,87 @@
 package com.operation.hub.schedule.controller;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-
+import com.operation.hub.enums.ScheduleType;
+import com.operation.hub.model.DataTablesResponse;
+import com.operation.hub.model.LoginVO;
+import com.operation.hub.schedule.model.ScheduleListVO;
+import com.operation.hub.schedule.model.search.MyScheduleCondition;
+import com.operation.hub.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.List;
 
 /**
- * My Schedule: 로그인 사용자 본인의 스케쥴 (siemens_schedule).
- * 화면 / 목록 등은 이후 구현한다.
+ * My Schedule: 로그인 사용자 본인의 스케쥴 (siemens_schedule). 로그인한 사용자(Basic)는 모두 쓸 수 있다.
+ * 목록은 이후 구현한다 (화면은 아직 퍼블의 샘플 데이터를 쓴다).
  */
 @Controller
 @RequestMapping("/schedule/my")
 @RequiredArgsConstructor
 public class MyScheduleController {
 
+    private final ScheduleService scheduleService;
+
+    // 목록 화면
+    @GetMapping
+    public String page() {
+        return "schedule/my-schedule";
+    }
+
+    // 목록 데이터 조회 (DataTables 형식 { draw, recordsTotal, recordsFiltered, data }, 그 달 전체라 페이징 없음)
+    @GetMapping("/list")
+    @ResponseBody
+    public ResponseEntity<DataTablesResponse<ScheduleListVO>> list(
+            @Validated MyScheduleCondition search,
+            @AuthenticationPrincipal LoginVO loginVO) {
+
+        List<ScheduleListVO> list = scheduleService.findAllByMonth(search.getYear(), search.getMonth(), loginVO);
+        return ResponseEntity.ok(DataTablesResponse.of(list));
+    }
+
+    // 등록/수정 화면
+    @GetMapping("/form")
+    public String form(Model model) {
+
+        model.addAttribute("workTypeList", ScheduleType.WorkType.values());
+        model.addAttribute("cseServiceList", ScheduleType.CseService.values());
+        model.addAttribute("appServiceList", ScheduleType.AppService.values());
+        return "schedule/my-schedule-form";
+    }
+
+    /*// 등록 / 수정 팝업 조각. idx 가 있으면 수정 (본인의 스케쥴만)
+    @GetMapping("/form")
+    public String form(@RequestParam(required = false) Long idx, @AuthenticationPrincipal LoginVO loginVO, Model model) {
+
+        if (idx != null) {
+            Schedule schedule = scheduleService.findMyByIdx(idx, loginVO);
+            model.addAttribute("schedule", XssEscaper.unescapeAll(schedule));
+        }
+
+        model.addAttribute("workTypeList", ScheduleType.WorkType.values());
+        model.addAttribute("cseServiceList", ScheduleType.CseService.values());
+        model.addAttribute("appServiceList", ScheduleType.AppService.values());
+        return "schedule/my-schedule-form";
+    }
+
+    // 등록 (JSON 본문). 담당자 / 팀은 로그인 사용자. 응답의 data 는 { idx: 새로 생긴 idx }
+    @PostMapping("/insert")
+    public ResponseEntity<JsonResponse<Object>> insert(@Validated(OnCreate.class) @RequestBody Schedule param, @AuthenticationPrincipal LoginVO loginVO) {
+        scheduleService.insertMy(param, loginVO);
+        return ResponseEntity.ok(new JsonResponse<>(new Schedule.ScheduleResponse(param.getIdx())));
+    }
+
+    // 수정 (JSON 본문, idx 필수). 본인의 것이고 잠금 처리되지 않은 것만. 응답의 data 는 { idx: 수정한 idx }
+    @PostMapping("/update")
+    public ResponseEntity<JsonResponse<Object>> update(@Validated(OnUpdate.class) @RequestBody Schedule param, @AuthenticationPrincipal LoginVO loginVO) {
+        scheduleService.updateMy(param, loginVO);
+        return ResponseEntity.ok(new JsonResponse<>(new Schedule.ScheduleResponse(param.getIdx())));
+    }*/
 }
