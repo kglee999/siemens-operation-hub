@@ -217,6 +217,14 @@
                         <javaVersion>Java 17</javaVersion>
                         <webContainer>Tomcat 11.0</webContainer>
                     </runtime>
+                    <!-- 웹앱에 WEBSITE_RUN_FROM_PACKAGE=1 이 들어 있으면 WAR 배포가 400(empty body)로 실패한다.
+                         1 은 Linux 에서 지원되지 않는 값이라 배포 때 0(사용 안 함)으로 덮어쓴다 -->
+                    <appSettings>
+                        <property>
+                            <name>WEBSITE_RUN_FROM_PACKAGE</name>
+                            <value>0</value>
+                        </property>
+                    </appSettings>
                     <deployment>
                         <resources>
                             <resource>
