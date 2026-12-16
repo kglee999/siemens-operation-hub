@@ -20,11 +20,12 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 계정과 비밀번호는 아직 정해지지 않아 환경 변수(DB_USERNAME, DB_PASSWORD)로 받는다: 없으면 서버가 뜨지 않는다.
     # 값이 정해지면 여기에 적는다 (비밀번호는 ENC(...) 로 암호화: ./mvnw test -Dtest=JasyptTest -Djasypt.plain=평문)
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:siemens_operation_hub}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    # Azure MySQL 은 SSL 접속만 받는다(require_secure_transport=ON): useSSL=false 로 두면 "insecure transport" 오류
+    url: jdbc:mysql://${DB_HOST:a1083-operationhub-db-prod-jpe.mysql.database.azure.com}:${DB_PORT:3306}/${DB_NAME:siemens_operation_hub}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&sslMode=REQUIRED
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     hikari:
-      maximum-pool-size: 10
+      maximum-pool-size: 100     # 최대 커넥션 수 (DB max_connections 683: D2ds_v4)
       connection-timeout: 5000    # 접속 대기(ms). 넘으면 오류
   devtools:
     livereload:
