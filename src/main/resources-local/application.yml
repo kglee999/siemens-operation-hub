@@ -67,9 +67,7 @@ siemens:
   # dev / prod 파일에는 두지 않는다: local 이 아니면 이 값이 있어도 로그인을 거절한다
   login:
     test-passwd: ENC(Z6u8JgLxPJFqHhdVJUtwgh/U0fsIDlbR9BzJslc22rQgs9PXByF9tP9zjC0jn7l3)
-  # 업로드 경로: 파일을 여는 주소는 server.web.directory, 저장하는 폴더는 server.save.directory / siemens.admin.upload
-  admin:
-    upload: D:/data/web/upload
+
   # XSS 입력 필터 (config/xss): 모든 요청 값(파라미터, JSON 본문)의 HTML 특수문자를 바꾼다. 제외할 주소만 적는다 (Ant 패턴, 쉼표로 구분)
   # /api/snowflake/**: 외부 시스템이 보내는 원본 장비 정보라 바꾸지 않는다 (CS Webtool 과 같이 원문 저장, 기존 CFRM 값과 비교)
   xss:

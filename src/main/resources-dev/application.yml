@@ -20,9 +20,9 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 계정과 비밀번호는 아직 정해지지 않아 환경 변수(DB_USERNAME, DB_PASSWORD)로 받는다: 없으면 서버가 뜨지 않는다.
     # 값이 정해지면 여기에 적는다 (비밀번호는 ENC(...) 로 암호화: ./mvnw test -Dtest=JasyptTest -Djasypt.plain=평문)
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:siemens_operation_hub}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:mysql://${DB_HOST:a1083-operationhub-db-dev-jpe.mysql.database.azure.com}:${DB_PORT:3306}/${DB_NAME:siemens_operation_hub}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:appusrdb_dev_adm}
+    password: ${DB_PASSWORD:ENC(t10pMfLgXDnUnzs/Ws/r4koJzVJYVsHmCggAreJkLnWGdlrs1xZi1BCVKxBO/7xwDFDGeJz9W/2fhJdaZIdGWQ==)}
     hikari:
       maximum-pool-size: 10
       connection-timeout: 5000    # 접속 대기(ms). 넘으면 오류
@@ -64,9 +64,6 @@ jasypt:
 #           client-secret: ENC(...)
 
 siemens:
-  # 업로드 경로: 파일을 여는 주소는 server.web.directory, 저장하는 폴더는 server.save.directory / siemens.admin.upload
-  admin:
-    upload: /home/cliadmin/upload
   # XSS 입력 필터 (config/xss): 모든 요청 값(파라미터, JSON 본문)의 HTML 특수문자를 바꾼다. 제외할 주소만 적는다 (Ant 패턴, 쉼표로 구분)
   # /api/snowflake/**: 외부 시스템이 보내는 원본 장비 정보라 바꾸지 않는다 (CS Webtool 과 같이 원문 저장, 기존 CFRM 값과 비교)
   xss:
@@ -90,7 +87,7 @@ server:
   dev:
     mode: dev
   save:
-    directory: /home/cliadmin/upload
+    directory: /home/data/upload
   web:
     directory: /upload
   tomcat:

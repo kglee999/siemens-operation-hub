@@ -24,7 +24,7 @@
             <hr class="button-line">
             <a href="#" class="login-account" id="login-btn-account">계정 등록이 필요하신가요?</a>
 
-            <c:if test="${devMode eq 'local'}">
+            <c:if test="${devMode eq 'local' || devMode eq 'dev'}">
                 <div class="login-local">
                     <input type="text" name="login_id" id="login-id" class="form-control" placeholder="사번 입력" autocomplete="username" required autofocus>
                     <input type="password" name="login_pwd" id="login-pwd" class="form-control" placeholder="비밀번호 입력" autocomplete="current-password" required>
