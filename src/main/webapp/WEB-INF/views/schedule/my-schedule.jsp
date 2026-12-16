@@ -94,17 +94,14 @@
             await siemens.modal.open('/schedule/my/form');
         });
 
-
-
-
         // Work Type 별 색 (디자인 가이드 RGB)
         const COLORS = {
             Service: '#ec6602', Leave: '#808080', Compen: '#3abfed', Office: '#009a38', Training: '#009999', OJT: '#e7001d', 'Mobile Work': '#ffd200'
         };
         const TYPES = ['Service', 'Leave', 'Compen', 'Office', 'Training', 'OJT', 'Mobile Work'];
+
         // Work Type → 색 클래스 (Mobile Work → ws-mobile-work)
         function wsClass(work) { return 'ws-' + work.toLowerCase().replace(/\s+/g, '-'); }
-        const MONITOR = ['등록', '숨김', '취소'];
         const TODAY = '2026-04-17';   // 샘플 기준일 (실제 화면에서는 오늘)
 
         const esc = siemens.util.escapeHtml;
@@ -119,6 +116,7 @@
 
         // 조회한 스케쥴 전체 (목록이 가지고 있다). 달력·목록을 만드는 도중의 콜백이 먼저 참조하므로 cal, table 은 위에서 선언한다
         let cal, table;
+
         function allRows() { return table ? table.rows().data().toArray() : []; }
 
         // ----- 달력 -----
@@ -190,12 +188,10 @@
                 ['notiReleaseNm', 'Noti Release'],
                 ['notiNo', 'Noti No.'],
                 ['description', 'Description', { className: 'ms-ellipsis a-left', ellipsis: true }],
-                ['statusNm', 'Real-time Monitor', { className: 'ms-monitor', select: MONITOR, filter: true }]
+                ['statusNm', 'Real-time Monitor', { filter: true }]
             ],
             createdRow: function (tr, r) { tr.classList.toggle('ms-cancel', r.statusNm === '취소'); },
             onLoad: function () { refresh(); },
-            // Real-time Monitor 값 변경: 취소면 달력에서 빠진다
-            onEdit: function () { refresh(); return false; },
             // 행을 누르면 수정
             onRowClick: function (r) { scheduleModal.open(r); }
         });
@@ -253,6 +249,7 @@
         document.getElementById('btnToday').addEventListener('click', function () { cal.gotoDate(TODAY); });
         document.getElementById('btnYearPrev').addEventListener('click', function () { menuYear--; renderMonths(); });
         document.getElementById('btnYearNext').addEventListener('click', function () { menuYear++; renderMonths(); });
+
         monthsBox.addEventListener('click', function (e) {
             const btn = e.target.closest('[data-month]');
             if (!btn) return;
