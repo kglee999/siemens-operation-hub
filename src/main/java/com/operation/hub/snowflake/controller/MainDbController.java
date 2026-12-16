@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.operation.hub.enums.MainDbType;
 import com.operation.hub.snowflake.model.Equipment;
 import com.operation.hub.snowflake.model.search.EquipmentCondition;
 import com.operation.hub.snowflake.model.excel.EquipmentExcelDownload;
@@ -30,11 +31,12 @@ public class MainDbController {
     private final EquipmentService equipmentService;
     private final ExcelHelper excelHelper;
 
-    // 화면. 검색 폼의 BL / CS Region 선택값은 저장된 값에서 가져온다
+    // 화면. 검색 폼의 BL 은 묶은 값(MainDbType.MAIN_DB_BL), CS Region / Contract Status 선택값은 저장된 값에서 가져온다
     @GetMapping
     public String page(Model model) {
-        model.addAttribute("blList", equipmentService.findBlList());
+        model.addAttribute("blList", MainDbType.MAIN_DB_BL.values());
         model.addAttribute("csRegionList", equipmentService.findCsRegionList());
+        model.addAttribute("contractStatusList", equipmentService.findContractStatusList());
         return "snowflake/main-db";
     }
 
@@ -57,7 +59,7 @@ public class MainDbController {
         excelHelper.export(response, EquipmentExcelDownload.class, excelData);
     }
 
-    // 상세 팝업 조각 (조회만)
+    // 상세 팝업 조각 (조회만). 목록의 Equipment No 링크는 우선 꺼 두어 지금은 화면에서 열지 않는다
     @GetMapping("/form")
     public String form(@RequestParam String equipmentNo, Model model) {
 

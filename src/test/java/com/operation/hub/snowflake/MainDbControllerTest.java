@@ -32,6 +32,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.enums.FileType;
+import com.operation.hub.enums.MainDbType;
 import com.operation.hub.snowflake.mapper.EquipmentMapper;
 import com.operation.hub.snowflake.model.Equipment;
 import com.operation.hub.snowflake.model.search.EquipmentCondition;
@@ -60,16 +61,17 @@ class MainDbControllerTest {
     }
 
     @Test
-    @DisplayName("화면: BL / CS Region 선택값을 함께 넘긴다")
+    @DisplayName("화면: 묶은 BL 과 CS Region / Contract Status 선택값을 함께 넘긴다")
     void page() throws Exception {
-        given(equipmentMapper.findBlList()).willReturn(List.of("CT", "MR"));
         given(equipmentMapper.findCsRegionList()).willReturn(List.of("SG"));
+        given(equipmentMapper.findContractStatusList()).willReturn(List.of("Active"));
 
         mockMvc.perform(get("/snowflake/mainDb"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("snowflake/main-db"))
-                .andExpect(model().attribute("blList", List.of("CT", "MR")))
-                .andExpect(model().attribute("csRegionList", List.of("SG")));
+                .andExpect(model().attribute("blList", MainDbType.MAIN_DB_BL.values()))
+                .andExpect(model().attribute("csRegionList", List.of("SG")))
+                .andExpect(model().attribute("contractStatusList", List.of("Active")));
     }
 
     @Test
@@ -87,7 +89,7 @@ class MainDbControllerTest {
         given(equipmentMapper.findAll(any())).willReturn(List.of(equipment("1001"), equipment("1002")));
         given(equipmentMapper.countAll(any())).willReturn(250);
 
-        mockMvc.perform(get("/snowflake/mainDb/list").param("endUser", "D&A").param("bl", "CT").param("offset", "100").param("limit", "100"))
+        mockMvc.perform(get("/snowflake/mainDb/list").param("endUserFlocKr", "D&A").param("bl", "DA").param("offset", "100").param("limit", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result").value(true))
                 .andExpect(jsonPath("$.data.list", hasSize(2)))
@@ -97,8 +99,10 @@ class MainDbControllerTest {
 
         ArgumentCaptor<EquipmentCondition> search = ArgumentCaptor.forClass(EquipmentCondition.class);
         verify(equipmentMapper).findAll(search.capture());
-        assertThat(search.getValue().getEndUser()).isEqualTo("D&A");
-        assertThat(search.getValue().getBl()).isEqualTo("CT");
+        assertThat(search.getValue().getEndUserFlocKr()).isEqualTo("D&A");
+        // 검색 BL 은 묶은 값의 이름으로 오고, 매퍼는 그 값이 묶는 BL 원문(공백 제거 / 대문자)으로 비교한다
+        assertThat(search.getValue().getBlSearch()).isEqualTo(MainDbType.MAIN_DB_BL.DA);
+        assertThat(search.getValue().getBlSearch().getExactList()).containsExactly("D&A");
     }
 
     @Test

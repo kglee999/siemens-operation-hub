@@ -4,34 +4,46 @@
 <!-- Main DB 화면: Snowflake 에서 받아 배치가 반영한 확정 장비 정보(siemens_main_db_cfrm) 조회 -->
 <mapper namespace="com.operation.hub.snowflake.mapper.EquipmentMapper">
 
-    <!-- 목록 검색 조건 (EquipmentCondition) -->
+    <!-- 목록 검색 조건 (EquipmentCondition). Active 가 ACTV 이고 BL 이 US 가 아닌 장비만 보인다 -->
     <sql id="findAllCondition">
-        <where>
-            <if test="equipmentNo != null and equipmentNo != ''">
-               and a.equipment_no like concat('%', #{equipmentNo}, '%')
-            </if>
-            <if test="equipmentName != null and equipmentName != ''">
-               and a.equipment_name like concat('%', #{equipmentName}, '%')
-            </if>
-            <if test="serialNo != null and serialNo != ''">
-               and a.serial_no like concat('%', #{serialNo}, '%')
-            </if>
-            <if test="funcLoc != null and funcLoc != ''">
-               and a.func_loc like concat('%', #{funcLoc}, '%')
-            </if>
-            <if test="endUser != null and endUser != ''">
-               and (a.end_user_floc like concat('%', #{endUser}, '%') or a.end_user_floc_kr like concat('%', #{endUser}, '%'))
-            </if>
-            <if test="cse != null and cse != ''">
-               and (a.cse1 like concat('%', #{cse}, '%') or a.cse2 like concat('%', #{cse}, '%'))
-            </if>
-            <if test="bl != null and bl != ''">
-               and a.bl = #{bl}
-            </if>
-            <if test="csRegion != null and csRegion != ''">
-               and a.cs_region = #{csRegion}
-            </if>
-        </where>
+         where a.active = 'ACTV'
+           and (a.bl is null or upper(replace(a.bl, ' ', '')) != 'US')
+        <!-- 검색 BL: 장비의 BL 원문을 공백 제거 / 대문자로 바꿔 묶은 값과 비교 (MainDbType.MAIN_DB_BL) -->
+        <if test="blSearch != null">
+           and (1 = 0
+           <if test="blSearch.exactList.size() > 0">
+                or upper(replace(a.bl, ' ', '')) in
+                <foreach collection="blSearch.exactList" item="item" open="(" separator="," close=")">#{item}</foreach>
+           </if>
+           <foreach collection="blSearch.prefixList" item="item">
+                or upper(replace(a.bl, ' ', '')) like concat(#{item}, '%')
+           </foreach>
+           )
+        </if>
+        <if test="csRegion != null and csRegion != ''">
+           and a.cs_region = #{csRegion}
+        </if>
+        <if test="contractStatus != null and contractStatus != ''">
+           and a.contract_status = #{contractStatus}
+        </if>
+        <if test="endUserFlocKr != null and endUserFlocKr != ''">
+           and a.end_user_floc_kr like concat('%', #{endUserFlocKr}, '%')
+        </if>
+        <if test="equipmentName != null and equipmentName != ''">
+           and a.equipment_name like concat('%', #{equipmentName}, '%')
+        </if>
+        <if test="funcLoc != null and funcLoc != ''">
+           and a.func_loc like concat('%', #{funcLoc}, '%')
+        </if>
+        <if test="serialNo != null and serialNo != ''">
+           and a.serial_no like concat('%', #{serialNo}, '%')
+        </if>
+        <if test="equipmentNo != null and equipmentNo != ''">
+           and a.equipment_no like concat('%', #{equipmentNo}, '%')
+        </if>
+        <if test="serviceBy != null and serviceBy != ''">
+           and a.service_by like concat('%', #{serviceBy}, '%')
+        </if>
     </sql>
 
     <!-- 검색 조건에 맞는 전체 건수 (페이징) -->
@@ -89,19 +101,23 @@
          where a.equipment_no = #{equipmentNo}
     </select>
 
-    <!-- 검색 폼의 BL 선택값 -->
-    <select id="findBlList" resultType="string">
-        select distinct bl
-          from siemens_main_db_cfrm
-         where bl is not null and bl != ''
-         order by bl
+    <!-- 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값) -->
+    <select id="findCsRegionList" resultType="string">
+        select distinct a.cs_region
+          from siemens_main_db_cfrm a
+         where a.active = 'ACTV'
+           and (a.bl is null or upper(replace(a.bl, ' ', '')) != 'US')
+           and a.cs_region is not null and a.cs_region != ''
+         order by a.cs_region
     </select>
 
-    <!-- 검색 폼의 CS Region 선택값 -->
-    <select id="findCsRegionList" resultType="string">
-        select distinct cs_region
-          from siemens_main_db_cfrm
-         where cs_region is not null and cs_region != ''
-         order by cs_region
+    <!-- 검색 폼의 Contract Status 선택값 (화면에 보이는 장비의 값) -->
+    <select id="findContractStatusList" resultType="string">
+        select distinct a.contract_status
+          from siemens_main_db_cfrm a
+         where a.active = 'ACTV'
+           and (a.bl is null or upper(replace(a.bl, ' ', '')) != 'US')
+           and a.contract_status is not null and a.contract_status != ''
+         order by a.contract_status
     </select>
 </mapper>

@@ -90,6 +90,51 @@ public class MainDbType {
         }
     }
 
+    // Main DB 화면 검색 BL (장비의 BL 원문 -> 검색 BL). 묶는 방식은 Dispatch History 검색 BL(BL)과 같고 D&A 가 더 있다
+    //  exact : BL 이 (공백 제거, 대소문자 무시) 정확히 일치하는 값 / prefix : BL 이 이 값으로 시작하면 일치
+    //  AT AX -> AT AX / CT, VAR CTH -> CT / D&A / MI, MI Cycl, MI PET, MI SPECT -> MI / MR / RO / XP  (US 는 목록에서 빠진다)
+    //  화면의 선택값은 이름(ATAX, DA ...)이고, 보이는 글자는 title
+    @Getter
+    public enum MAIN_DB_BL {
+        ATAX("AT AX", new String[]{"ATAX"}, new String[]{}),
+        CT("CT", new String[]{"CT", "VARCTH"}, new String[]{}),
+        DA("D&A", new String[]{"D&A"}, new String[]{}),
+        MI("MI", new String[]{}, new String[]{"MI"}),
+        MR("MR", new String[]{"MR"}, new String[]{}),
+        RO("RO", new String[]{"RO"}, new String[]{}),
+        XP("XP", new String[]{"XP"}, new String[]{});
+
+        private final String title;
+        private final String[] exact;
+        private final String[] prefix;
+
+        MAIN_DB_BL(String title, String[] exact, String[] prefix) {
+            this.title = title;
+            this.exact = exact;
+            this.prefix = prefix;
+        }
+
+        // 정확히 일치하는 BL 목록 (공백 제거 / 대문자 기준, 매퍼 검색 조건에서 사용)
+        public List<String> getExactList() {
+            return Arrays.asList(exact);
+        }
+
+        // 시작 값이 일치하는 BL 목록 (공백 제거 / 대문자 기준, 매퍼 검색 조건에서 사용)
+        public List<String> getPrefixList() {
+            return Arrays.asList(prefix);
+        }
+
+        // 이름 -> MAIN_DB_BL (없으면 null)
+        public static MAIN_DB_BL of(String name) {
+            if (!StringUtils.hasText(name)) return null;
+
+            for (MAIN_DB_BL b : values()) {
+                if (b.name().equalsIgnoreCase(name.trim())) return b;
+            }
+            return null;
+        }
+    }
+
     // 지역번호 (op_siemens_main_db_cfrm.area) : 지역번호, 지역명, 소속 region(SG / RE / RW), 소속 sub_region(없으면 "")
     @Getter
     public enum AREA {

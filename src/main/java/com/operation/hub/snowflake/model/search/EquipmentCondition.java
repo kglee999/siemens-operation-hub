@@ -1,5 +1,6 @@
 package com.operation.hub.snowflake.model.search;
 
+import com.operation.hub.enums.MainDbType;
 import com.operation.hub.model.ListSearchRequest;
 
 import lombok.Getter;
@@ -16,17 +17,23 @@ import lombok.ToString;
 public class EquipmentCondition extends ListSearchRequest {
 
     // 포함 검색 (like)
-    private String equipmentNo;
+    private String endUserFlocKr;
     private String equipmentName;
-    private String serialNo;
     // Functional Location
     private String funcLoc;
-    // End User FLOC / End User FLOC KR
-    private String endUser;
-    // 1st CSE / 2nd CSE 이름
-    private String cse;
+    private String serialNo;
+    private String equipmentNo;
+    private String serviceBy;
+
+    // 검색 BL: MainDbType.MAIN_DB_BL 의 이름 (ATAX, CT, DA, MI ...). 장비의 BL 원문을 묶어서 비교한다
+    private String bl;
 
     // 일치 검색
-    private String bl;
     private String csRegion;
+    private String contractStatus;
+
+    // 선택한 검색 BL (선택 안 했거나 잘못된 값이면 null)
+    public MainDbType.MAIN_DB_BL getBlSearch() {
+        return MainDbType.MAIN_DB_BL.of(bl);
+    }
 }

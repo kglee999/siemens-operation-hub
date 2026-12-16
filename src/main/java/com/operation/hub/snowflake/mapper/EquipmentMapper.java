@@ -24,9 +24,9 @@ public interface EquipmentMapper {
     // 장비 한 건 (상세 팝업)
     Equipment findByEquipmentNo(String equipmentNo);
 
-    // 검색 폼의 BL 선택값 (저장된 값 목록)
-    List<String> findBlList();
-
-    // 검색 폼의 CS Region 선택값 (저장된 값 목록)
+    // 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값 목록)
     List<String> findCsRegionList();
+
+    // 검색 폼의 Contract Status 선택값 (화면에 보이는 장비의 값 목록)
+    List<String> findContractStatusList();
 }

@@ -46,12 +46,12 @@ public class EquipmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<String> findBlList() {
-        return equipmentMapper.findBlList();
+    public List<String> findCsRegionList() {
+        return equipmentMapper.findCsRegionList();
     }
 
     @Transactional(readOnly = true)
-    public List<String> findCsRegionList() {
-        return equipmentMapper.findCsRegionList();
+    public List<String> findContractStatusList() {
+        return equipmentMapper.findContractStatusList();
     }
 }
