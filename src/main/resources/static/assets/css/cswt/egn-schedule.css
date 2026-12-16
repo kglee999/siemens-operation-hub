@@ -84,14 +84,13 @@
 .sched-form .siemens-radio .form-check-label { line-height: 1.3; padding: 3px 0; }
 /* 선택지가 적은 라디오 (System Information): 4열 칸을 쓰지 않고 글자 길이만큼 붙여 놓는다 */
 .sched-form .siemens-radio.sched-radio-compact { display: flex; flex-wrap: wrap; gap: 2px 20px; }
-/* 기간(Date / Start Date, End Date): 두 열로 한 칸씩, 제목은 입력칸 위에 */
-.sched-form .sched-period { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 15px; }
-.sched-form .sched-period-item { flex-direction: column; align-items: stretch; gap: 2px; }
-.sched-form .sched-period-item label { min-width: 0; }
-.sched-form .sched-period-item .form-control { width: 100%; }
+/* 기간(Start Date / End Date): 한 줄에 하나씩, 제목은 입력칸 왼쪽 (시간 선택과 같은 90px) */
+.sched-form .sched-period { display: flex; flex-direction: column; gap: 6px; }
+.sched-form .sched-period-item { flex-direction: row; align-items: center; gap: 6px; }
+.sched-form .sched-period-item label { flex: 0 0 90px; min-width: 0; }
+.sched-form .sched-period-item .form-control { width: 170px; }
 @media (max-width: 575.98px) {
-  .sched-form .siemens-radio,
-  .sched-form .sched-period { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sched-form .siemens-radio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* 단독 체크박스 / 라디오 (Dummy, 확인불가): 인라인 라디오(.siemens-radio)와 같이 28px 줄에 아이콘과 글자를 세로 가운데로 */
 .sched-form .form-check:not(.form-check-inline) { display: flex; align-items: center; flex-wrap: wrap; min-height: 28px; padding-left: 0; }

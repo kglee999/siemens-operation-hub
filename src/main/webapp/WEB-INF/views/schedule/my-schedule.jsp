@@ -83,10 +83,19 @@
     (function () {
         'use strict';
 
-      // 스케쥴 등록
-      document.getElementById('btnNew').addEventListener('click', async function () {
-          await siemens.modal.open('/schedule/my/form');
-      });
+        // 하단 테이블 표시
+
+
+        // 달력 표시
+
+
+        // 스케쥴 등록
+        document.getElementById('btnNew').addEventListener('click', async function () {
+            await siemens.modal.open('/schedule/my/form');
+        });
+
+
+
 
         // Work Type 별 색 (디자인 가이드 RGB)
         const COLORS = {

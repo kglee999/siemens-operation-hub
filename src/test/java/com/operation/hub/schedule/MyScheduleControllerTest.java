@@ -108,7 +108,7 @@ class MyScheduleControllerTest {
         mockMvc.perform(get("/schedule/my/form"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("schedule/my-schedule-form"))
-                .andExpect(model().attributeExists("workTypeList", "cseServiceList", "appServiceList"))
+                .andExpect(model().attributeExists("workTypeList", "serviceList", "rulesJson"))
                 .andExpect(model().attributeDoesNotExist("schedule"));
     }
 

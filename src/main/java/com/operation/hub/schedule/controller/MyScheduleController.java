@@ -16,7 +16,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * My Schedule: 로그인 사용자 본인의 스케쥴 (siemens_schedule). 로그인한 사용자(Basic)는 모두 쓸 수 있다.
@@ -28,6 +32,7 @@ import java.util.List;
 public class MyScheduleController {
 
     private final ScheduleService scheduleService;
+    private final JsonMapper jsonMapper;
 
     // 목록 화면
     @GetMapping
@@ -46,14 +51,24 @@ public class MyScheduleController {
         return ResponseEntity.ok(DataTablesResponse.of(list));
     }
 
-    // 등록/수정 화면
+    // 등록/수정 화면. Service 목록과 항목 표시 규칙은 로그인 사용자의 팀 것
     @GetMapping("/form")
-    public String form(Model model) {
+    public String form(@AuthenticationPrincipal LoginVO loginVO, Model model) {
+        addFormAttributes(model, loginVO.getTeam());
+        return "schedule/my-schedule-form";
+    }
+
+    // 등록 / 수정 팝업이 쓰는 목록과 규칙. 규칙은 팝업 스크립트가 폼의 data-rules 속성에서 읽는다 (JSP 가 <c:out> 으로 이스케이프해 넣는다)
+    private void addFormAttributes(Model model, String team) {
+        Map<String, Object> rules = new LinkedHashMap<>();
+        rules.put("team", team);
+        rules.put("workService", ScheduleType.WorkType.SERVICE.getCode());
+        rules.put("workMobileWork", ScheduleType.WorkType.MOBILE_WORK.getCode());
+        rules.put("services", ScheduleType.formRules(team));
 
         model.addAttribute("workTypeList", ScheduleType.WorkType.values());
-        model.addAttribute("cseServiceList", ScheduleType.CseService.values());
-        model.addAttribute("appServiceList", ScheduleType.AppService.values());
-        return "schedule/my-schedule-form";
+        model.addAttribute("serviceList", ScheduleType.serviceList(team));
+        model.addAttribute("rulesJson", jsonMapper.writeValueAsString(rules));
     }
 
     /*// 등록 / 수정 팝업 조각. idx 가 있으면 수정 (본인의 스케쥴만)
@@ -65,9 +80,7 @@ public class MyScheduleController {
             model.addAttribute("schedule", XssEscaper.unescapeAll(schedule));
         }
 
-        model.addAttribute("workTypeList", ScheduleType.WorkType.values());
-        model.addAttribute("cseServiceList", ScheduleType.CseService.values());
-        model.addAttribute("appServiceList", ScheduleType.AppService.values());
+        addFormAttributes(model, loginVO.getTeam());
         return "schedule/my-schedule-form";
     }
 
