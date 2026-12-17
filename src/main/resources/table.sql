@@ -341,9 +341,10 @@ CREATE TABLE IF NOT EXISTS siemens_service_car (
     KEY idx_service_car_contract (discarded, contract_start_date, contract_end_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='운행기록부 차량정보';
 
--- 운행기록부 맴버정보: 배정 이력 (assgn_no 는 전체에서 유일한 배정순번)
+-- 운행기록부 맴버정보: 차량별 사용자 배정 이력 (assgn_no 는 전체에서 유일한 배정순번)
 CREATE TABLE IF NOT EXISTS siemens_service_car_member (
     idx        INT          NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    car_idx    INT          NOT NULL COMMENT '차량아이디',
     assgn_no   INT          NOT NULL COMMENT '배정순번',
     pernr      VARCHAR(8)   NULL COMMENT '사번 (Personnel No)',
     start_date VARCHAR(8)   NULL COMMENT '취득개시일',
@@ -357,6 +358,7 @@ CREATE TABLE IF NOT EXISTS siemens_service_car_member (
     deleted_by VARCHAR(100) NULL COMMENT '삭제자',
     PRIMARY KEY (idx),
     UNIQUE KEY uk_service_car_member_assgn_no (assgn_no),
+    KEY idx_service_car_member_car (car_idx, discarded),
     KEY idx_service_car_member_pernr (pernr, discarded, start_date, end_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='운행기록부 맴버정보';
 

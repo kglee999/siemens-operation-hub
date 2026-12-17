@@ -83,58 +83,21 @@
     (function () {
         'use strict';
 
-        // 하단 테이블 표시
-
-
-        // 달력 표시
-
-
-        // 스케쥴 등록
-        document.getElementById('btnNew').addEventListener('click', async function () {
-            await siemens.modal.open('/schedule/my/form');
-        });
-
-        // Work Type 별 색 (디자인 가이드 RGB)
-        const COLORS = {
-            Service: '#ec6602', Leave: '#808080', Compen: '#3abfed', Office: '#009a38', Training: '#009999', OJT: '#e7001d', 'Mobile Work': '#ffd200'
-        };
+        // 샘플 기준일 (실제 화면에서는 오늘)
+        const TODAY = '2026-04-17';
+        // Work Type
         const TYPES = ['Service', 'Leave', 'Compen', 'Office', 'Training', 'OJT', 'Mobile Work'];
-
-        // Work Type → 색 클래스 (Mobile Work → ws-mobile-work)
-        function wsClass(work) { return 'ws-' + work.toLowerCase().replace(/\s+/g, '-'); }
-        const TODAY = '2026-04-17';   // 샘플 기준일 (실제 화면에서는 오늘)
-
-        const esc = siemens.util.escapeHtml;
-        // HHmm → HH:mm (없으면 빈 문자열)
-        function hm(t) { return t ? t.substring(0, 2) + ':' + t.substring(2) : ''; }
-        // 달력 일정 시각: yyyy-MM-dd + 시간 (시간이 없으면 시작은 0시, 종료는 그날 끝)
-        function at(date, time, isEnd) { return date + 'T' + (time ? hm(time) : (isEnd ? '23:59' : '00:00')); }
-        const titleText = document.getElementById('msTitleText');
-        const yearText = document.getElementById('msYear');
-        const monthsBox = document.getElementById('msMonths');
-        let menuYear = 2026;
+        // Work Type 별 색상 (디자인 가이드 RGB)
+        const COLORS = { Service: '#ec6602', Leave: '#808080', Compen: '#3abfed', Office: '#009a38', Training: '#009999', OJT: '#e7001d', 'Mobile Work': '#ffd200' };
 
         // 조회한 스케쥴 전체 (목록이 가지고 있다). 달력·목록을 만드는 도중의 콜백이 먼저 참조하므로 cal, table 은 위에서 선언한다
         let cal, table;
 
-        function allRows() { return table ? table.rows().data().toArray() : []; }
+        // 하단 테이블 표시
 
-        // ----- 달력 -----
-        function toEvents() {
-            return allRows().filter(function (r) { return r.statusNm !== '취소'; }).map(function (r) {
-                return {
-                    title: r.workTypeNm === 'Service' ? r.serviceNm : r.workTypeNm,
-                    start: at(r.startDateInput, r.startTime, false), end: at(r.endDateInput, r.endTime, true),
-                    color: COLORS[r.workTypeNm], contrastColor: '#111',
-                    extendedProps: { row: r }
-                };
-            });
-        }
 
-        function weekendClass(dow) {
-            return dow === 0 ? ' ms-sun' : dow === 6 ? ' ms-sat' : '';
-        }
 
+        // 달력 표시
         cal = siemens.calendar('#calendar', {
             headerToolbar: false,
             initialDate: TODAY,
@@ -154,6 +117,48 @@
             datesSet: function () { if (cal) onMonthChange(); }   // 첫 렌더 때는 cal 이 아직 없음 (아래에서 직접 호출)
         });
 
+
+
+
+        // 스케쥴 등록
+        document.getElementById('btnNew').addEventListener('click', async function () {
+            await siemens.modal.open('/schedule/my/form');
+        });
+        // Work Type → 색 클래스 (Mobile Work → ws-mobile-work)
+        function wsClass(work) { return 'ws-' + work.toLowerCase().replace(/\s+/g, '-'); }
+
+
+        const esc = siemens.util.escapeHtml;
+        // HHmm → HH:mm (없으면 빈 문자열)
+        function hm(t) { return t ? t.substring(0, 2) + ':' + t.substring(2) : ''; }
+        // 달력 일정 시각: yyyy-MM-dd + 시간 (시간이 없으면 시작은 0시, 종료는 그날 끝)
+        function at(date, time, isEnd) { return date + 'T' + (time ? hm(time) : (isEnd ? '23:59' : '00:00')); }
+        const titleText = document.getElementById('msTitleText');
+        const yearText = document.getElementById('msYear');
+        const monthsBox = document.getElementById('msMonths');
+        let menuYear = 2026;
+
+
+
+        function allRows() { return table ? table.rows().data().toArray() : []; }
+
+        // ----- 달력 -----
+        function toEvents() {
+            return allRows().filter(function (r) { return r.statusNm !== '취소'; }).map(function (r) {
+                return {
+                    title: r.workTypeNm === 'Service' ? r.serviceNm : r.workTypeNm,
+                    start: at(r.startDateInput, r.startTime, false), end: at(r.endDateInput, r.endTime, true),
+                    color: COLORS[r.workTypeNm], contrastColor: '#111',
+                    extendedProps: { row: r }
+                };
+            });
+        }
+
+        function weekendClass(dow) {
+            return dow === 0 ? ' ms-sun' : dow === 6 ? ' ms-sat' : '';
+        }
+
+        // 달력에 보이는 연월 (yyyy-MM)
         function currentYm() {
             const d = cal.getDate();
             return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');

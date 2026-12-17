@@ -36,6 +36,15 @@ public enum ErrorCode {
     // 724 CSE List: 운영일(08시 ~ 익일 08시) 기준 당일이 아닌 날짜는 저장할 수 없다
     CSE_LIST_NOT_EDITABLE_DATE("당일(08시 기준) 날짜만 수정할 수 있습니다."),
 
+    // 운행기록부 차량관리
+    SERVICE_CAR_NUM_ALREADY_EXISTS("이미 등록된 차량번호입니다."),
+    SERVICE_CAR_DATE_INVALID("날짜가 올바르지 않습니다."),
+    SERVICE_CAR_CONTRACT_PERIOD_INVALID("계약 종료일이 계약 시작일보다 빠릅니다."),
+    SERVICE_CAR_NOT_CONTRACT_DATE("취득개시일과 처분종료일은 [계약시작일과 계약종료일 사이]에 존재하는 날짜이어야 합니다."),
+    SERVICE_CAR_USER_PERIOD_INVALID("처분/종료일은 취득/개시일 이후여야 합니다."),
+    SERVICE_CAR_USER_NOT_FOUND("사용자가 확인되지 않습니다."),
+    SERVICE_CAR_USER_DUPLICATED("같은 이름의 사용자가 여러 명입니다. 사번으로 검색하세요."),
+
     // 장비 API (Snowflake 수신): 받은 장비 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다 ("[2] Serial No is required")
     MAIN_DB_INVALID("Parameter Error");
 

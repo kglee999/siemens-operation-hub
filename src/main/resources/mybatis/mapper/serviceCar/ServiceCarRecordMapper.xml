@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 운행기록부 (siemens_service_car_record). 삭제는 discarded = 1 로 표시한다 -->
+<mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarRecordMapper">
+
+    <!-- 배정 기간이 바뀌면 그 기간 밖의 기록을 삭제한다 -->
+    <update id="deleteByOutOfPeriod" parameterType="map">
+    <![CDATA[
+        update siemens_service_car_record
+           set discarded = 1
+             , deleted_at = now()
+             , deleted_by = #{deletedBy}
+         where car_idx = #{member.carIdx}
+           and assgn_no = #{member.assgnNo}
+           and discarded = 0
+           and (use_date < #{startDate} or use_date > #{endDate})
+    ]]>
+    </update>
+
+    <!-- 배정을 삭제하면 그 배정의 기록을 모두 삭제한다 -->
+    <update id="deleteByMember" parameterType="map">
+        update siemens_service_car_record
+           set discarded = 1
+             , deleted_at = now()
+             , deleted_by = #{deletedBy}
+         where car_idx = #{member.carIdx}
+           and assgn_no = #{member.assgnNo}
+           and discarded = 0
+    </update>
+</mapper>

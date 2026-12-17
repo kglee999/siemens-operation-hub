@@ -528,6 +528,11 @@
         validate: function (form) {
             const element = siemens.converter.toElement(form);
             element.classList.add('was-validated');
+
+            // checkValidity() 브라우저 내장함수
+            // 1. validate가 폼에 was-validated 클래스를 붙입니다. 그러면 Bootstrap이 틀린 칸을 빨갛게 표시하고 invalid-feedback 문구("차량번호를 입력하세요.")를 보여 줍니다.
+            // 2. checkValidity()가 통과 여부를 돌려줍니다.
+            // disabled 는 검사하지 않습니다.
             return element.checkValidity();
         },
 

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 차량관리: 차량 (siemens_service_car) 과 사용자 배정 (siemens_service_car_member). 삭제는 discarded = 1 로 표시한다 -->
+<mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarManageMapper">
+
+    <!-- 목록의 검색 조건 (ServiceCarCondition). c: 차량, m: 배정 -->
+    <sql id="condition">
+        <if test="carNum != null and carNum != ''">
+           and c.car_num like concat('%', #{carNum}, '%')
+        </if>
+        <if test="userNm != null and userNm != ''">
+           and (m.pernr like concat('%', #{userNm}, '%')
+                or exists (select 1 from siemens_hr_data u where u.pernr = m.pernr and u.kor_name like concat('%', #{userNm}, '%')))
+        </if>
+        <if test="owner != null and owner != ''">
+           and c.owner = #{owner}
+        </if>
+        <if test="limitYn != null">
+           and c.limit_yn = #{limitYn}
+        </if>
+    </sql>
+
+    <!-- 목록의 전체 줄 수: 차량과 그 차량의 배정 (배정이 없어도 차량은 나온다) -->
+    <select id="countAll" parameterType="ServiceCarCondition" resultType="int">
+        select count(*)
+          from siemens_service_car c
+          left join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+         where c.discarded = 0
+        <include refid="condition"/>
+    </select>
+
+    <!-- 목록 한 페이지. 최근에 고친 차량, 최근 배정 먼저 (CS Webtool 과 같은 정렬). 둘 다 같으면 나중에 등록한 차량 먼저.
+         삭제된 사용자(siemens_hr_data.discarded = 1)도 배정 이력에는 이름을 보여 준다 -->
+    <select id="findAll" parameterType="ServiceCarCondition" resultType="ServiceCarRow">
+        select c.idx
+             , m.idx as member_idx
+             , m.pernr
+             , c.car_num
+             , c.car_type
+             , case when c.owner = 'P' then '개인' else '회사' end as owner_nm
+             , date_format(c.contract_start_date, '%Y-%m-%d') as contract_start_date
+             , date_format(c.contract_end_date, '%Y-%m-%d') as contract_end_date
+             , case when c.limit_yn = 1 then '제한' else '미제한' end as limit_yn_nm
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , date_format(m.start_date, '%Y-%m-%d') as start_date
+             , date_format(m.end_date, '%Y-%m-%d') as end_date
+             , date_format(c.created_at, '%Y-%m-%d %H:%i:%s') as created_at
+             , date_format(c.updated_at, '%Y-%m-%d %H:%i:%s') as updated_at
+          from siemens_service_car c
+          left join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+         where c.discarded = 0
+        <include refid="condition"/>
+         order by c.updated_at desc, m.assgn_no desc, c.idx desc
+         limit #{limit} offset #{offset}
+    </select>
+
+    <select id="findExcelList" parameterType="ServiceCarCondition" resultType="ServiceCarExcelDownload">
+        select c.car_num
+             , c.car_type
+             , case when c.owner = 'P' then '개인' else '회사' end as owner_nm
+             , date_format(c.contract_start_date, '%Y-%m-%d') as contract_start_date
+             , date_format(c.contract_end_date, '%Y-%m-%d') as contract_end_date
+             , case when c.limit_yn = 1 then '제한' else '미제한' end as limit_yn_nm
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , date_format(m.start_date, '%Y-%m-%d') as start_date
+             , date_format(m.end_date, '%Y-%m-%d') as end_date
+             , date_format(c.created_at, '%Y-%m-%d %H:%i:%s') as created_at
+             , date_format(c.updated_at, '%Y-%m-%d %H:%i:%s') as updated_at
+          from siemens_service_car c
+          left join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+         where c.discarded = 0
+        <include refid="condition"/>
+         order by c.updated_at desc, m.assgn_no desc, c.idx desc
+    </select>
+
+    <!-- 차량 한 건 (수정 팝업) -->
+    <select id="findByIdx" parameterType="long" resultType="ServiceCar">
+        select idx
+             , car_num
+             , car_type
+             , owner
+             , contract_start_date
+             , contract_end_date
+             , limit_yn
+          from siemens_service_car
+         where idx = #{idx}
+           and discarded = 0
+    </select>
+
+    <!-- 차량번호 중복 확인 -->
+    <select id="countByCarNum" parameterType="map" resultType="int">
+        select count(*)
+          from siemens_service_car
+         where car_num = #{carNum}
+           and discarded = 0
+        <if test="idx != null">
+            <![CDATA[   and idx <> #{idx} ]]>
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="ServiceCar" useGeneratedKeys="true" keyProperty="idx">
+        insert into siemens_service_car
+            (
+                car_num
+              , car_type
+              , owner
+              , contract_start_date
+              , contract_end_date
+              , limit_yn
+              , discarded
+              , created_at
+              , created_by
+              , updated_at
+              , updated_by
+            )
+        values
+            (
+                #{carNum}
+              , #{carType}
+              , #{owner}
+              , #{contractStartDate}
+              , #{contractEndDate}
+              , #{limitYn}
+              , 0
+              , now()
+              , #{createdBy}
+              , now()
+              , #{createdBy}
+            )
+    </insert>
+
+    <update id="update" parameterType="ServiceCar">
+        update siemens_service_car
+           set car_num = #{carNum}
+             , car_type = #{carType}
+             , owner = #{owner}
+             , contract_start_date = #{contractStartDate}
+             , contract_end_date = #{contractEndDate}
+             , limit_yn = #{limitYn}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+
+    <update id="delete" parameterType="map">
+        update siemens_service_car
+           set discarded = 1
+             , deleted_at = now()
+             , deleted_by = #{deletedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+
+    <!-- 배정할 사용자 검색 (한글 이름 또는 사번) -->
+    <select id="findUserList" parameterType="string" resultType="ServiceCarUser">
+    <![CDATA[
+        select pernr
+             , kor_name
+          from siemens_hr_data
+         where discarded = 0
+           and pernr <> ''
+           and (kor_name = #{keyword} or pernr = #{keyword})
+         order by pernr
+    ]]>
+    </select>
+
+    <select id="countUserByPernr" parameterType="string" resultType="int">
+        select count(*)
+          from siemens_hr_data
+         where discarded = 0
+           and pernr = #{pernr}
+    </select>
+
+    <!-- 배정 한 건 (처분/종료 팝업, 기간 확인) -->
+    <select id="findMemberByIdx" parameterType="long" resultType="ServiceCarMember">
+        select m.idx
+             , m.car_idx
+             , m.assgn_no
+             , m.pernr
+             , m.start_date
+             , m.end_date
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , c.car_num
+             , c.contract_start_date
+             , c.contract_end_date
+          from siemens_service_car_member m
+          join siemens_service_car c on c.idx = m.car_idx and c.discarded = 0
+         where m.idx = #{idx}
+           and m.discarded = 0
+    </select>
+
+    <!-- 배정. assgn_no 는 전체에서 유일하므로 삭제된 배정까지 포함한 마지막 순번 + 1 -->
+    <insert id="insertMember" parameterType="ServiceCarMember">
+        insert into siemens_service_car_member
+            (
+                car_idx
+              , assgn_no
+              , pernr
+              , start_date
+              , discarded
+              , created_at
+              , created_by
+              , updated_at
+              , updated_by
+            )
+        select #{carIdx}
+             , ifnull(max(a.assgn_no), 0) + 1
+             , #{pernr}
+             , #{startDate}
+             , 0
+             , now()
+             , #{createdBy}
+             , now()
+             , #{createdBy}
+          from siemens_service_car_member a
+    </insert>
+
+    <update id="updateMember" parameterType="ServiceCarMember">
+        update siemens_service_car_member
+           set start_date = #{startDate}
+             , end_date = #{endDate}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+
+    <update id="deleteMember" parameterType="map">
+        update siemens_service_car_member
+           set discarded = 1
+             , deleted_at = now()
+             , deleted_by = #{deletedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+</mapper>

@@ -1,28 +1,27 @@
-/*
 package com.operation.hub.schedule;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.TestExecutionEvent;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithUserDetails;
@@ -31,11 +30,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.model.LoginVO;
-import com.operation.hub.model.Schedule;
 import com.operation.hub.schedule.mapper.ScheduleMapper;
+import com.operation.hub.schedule.model.ScheduleListVO;
 
-// My Schedule (MyScheduleController, /schedule/my): 화면, 등록 / 수정 팝업, 등록, 수정.
-// DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다.
+// My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 팝업.
+// DB 없이 돌도록 매퍼를 가짜로 바꾼다. 수정 팝업 / 등록 / 수정 테스트는 컨트롤러의 해당 기능과 같이 아래에 주석으로 남겨 둔다.
 // 로그인 사용자는 Basic 의 CSE 사용자 (사번 2025001, siemens_hr_data.idx 10)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -64,27 +63,6 @@ class MyScheduleControllerTest {
         given(loginMapper.findByPernr("2025001")).willReturn(u);
     }
 
-    // 저장된 스케쥴 한 건
-    private static Schedule saved(long idx, long hrIdx, int adminCheckYn) {
-        Schedule s = new Schedule();
-        s.setIdx(idx);
-        s.setHrIdx(hrIdx);
-        s.setTeam("CSE");
-        s.setDateType(0);
-        s.setStartDate("20261215");
-        s.setEndDate("20261215");
-        s.setWorkType("01");
-        s.setService("C01");
-        s.setStatus("등록");
-        s.setAdminCheckYn(adminCheckYn);
-        return s;
-    }
-
-    private static String body(String extra) {
-        return "{\"dateType\":0,\"startDate\":\"20261215\",\"startTime\":\"0900\",\"endTime\":\"1800\","
-                + "\"workType\":\"01\",\"service\":\"C01\",\"status\":\"등록\"" + extra + "}";
-    }
-
     @Test
     @DisplayName("화면")
     void page() throws Exception {
@@ -110,6 +88,117 @@ class MyScheduleControllerTest {
                 .andExpect(view().name("schedule/my-schedule-form"))
                 .andExpect(model().attributeExists("workTypeList", "serviceList", "rulesJson"))
                 .andExpect(model().attributeDoesNotExist("schedule"));
+    }
+
+    // 목록 한 줄 (2026-04-30 ~ 2026-05-02, 달을 넘기는 스케쥴)
+    private static ScheduleListVO row() {
+        ScheduleListVO r = new ScheduleListVO();
+        r.setIdx(5L);
+        r.setHrIdx(MY_IDX);
+        r.setStartDate("20260430");
+        r.setEndDate("20260502");
+        r.setStartTime("0900");
+        r.setEndTime("1800");
+        r.setWorkType("01");
+        r.setService("C01");
+        r.setNotiRelease(1);
+        r.setStatus(2);
+        r.setAdminCheckYn(1);
+        return r;
+    }
+
+    @Test
+    @DisplayName("목록: 로그인 사용자 본인의 그 달 스케쥴을 화면이 쓰는 값으로 돌려준다")
+    void list() throws Exception {
+        given(scheduleMapper.findAllByMonth(MY_IDX, "2026", "04")).willReturn(List.of(row()));
+
+        mockMvc.perform(get("/schedule/my/list").param("year", "2026").param("month", "04"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordsTotal").value(1))
+                .andExpect(jsonPath("$.recordsFiltered").value(1))
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].idx").value(5))
+                .andExpect(jsonPath("$.data[0].startDate").value("20260430"))
+                .andExpect(jsonPath("$.data[0].startDateInput").value("2026-04-30"))
+                .andExpect(jsonPath("$.data[0].endDateInput").value("2026-05-02"))
+                .andExpect(jsonPath("$.data[0].startTime").value("0900"))
+                .andExpect(jsonPath("$.data[0].workTypeNm").value("Service"))
+                .andExpect(jsonPath("$.data[0].serviceNm").value("Repair"))
+                .andExpect(jsonPath("$.data[0].notiReleaseNm").value("네 ( 노티있음 )"))
+                .andExpect(jsonPath("$.data[0].statusNm").value("취소"))
+                .andExpect(jsonPath("$.data[0].locked").value(true));
+    }
+
+    @Test
+    @DisplayName("목록: 스케쥴이 없으면 빈 목록")
+    void listEmpty() throws Exception {
+        given(scheduleMapper.findAllByMonth(MY_IDX, "2026", "05")).willReturn(List.of());
+
+        mockMvc.perform(get("/schedule/my/list").param("year", "2026").param("month", "05"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recordsTotal").value(0))
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @DisplayName("목록: 다른 사람의 hrIdx 를 보내도 본인의 것만 조회한다")
+    void listOnlyMine() throws Exception {
+        mockMvc.perform(get("/schedule/my/list").param("year", "2026").param("month", "04").param("hrIdx", "99"))
+                .andExpect(status().isOk());
+
+        verify(scheduleMapper).findAllByMonth(MY_IDX, "2026", "04");
+        verifyNoMoreInteractions(scheduleMapper);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"'',04,year", "26,04,year", "2026,'',month", "2026,4,month", "2026,00,month", "2026,13,month"})
+    @DisplayName("목록: 연월이 없거나 형식이 다르면 INVALID_PARAM")
+    void listInvalid(String year, String month, String field) throws Exception {
+        mockMvc.perform(get("/schedule/my/list").param("year", year).param("month", month))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("INVALID_PARAM"))
+                .andExpect(jsonPath("$.data." + field).exists());
+        verify(scheduleMapper, never()).findAllByMonth(any(), any(), any());
+    }
+
+    @Test
+    @WithAnonymousUser
+    @DisplayName("목록: 로그인하지 않은 ajax 요청은 401")
+    void listNeedsLogin() throws Exception {
+        mockMvc.perform(get("/schedule/my/list").param("year", "2026").param("month", "04").header("x-ajax-call", "true"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("UNAUTHORIZED"));
+        verify(scheduleMapper, never()).findAllByMonth(any(), any(), any());
+    }
+
+    /* 수정 팝업 / 등록 / 수정: MyScheduleController 의 주석 처리된 기능을 살릴 때 같이 살린다. 필요한 import:
+    import static org.assertj.core.api.Assertions.assertThat;
+    import org.mockito.ArgumentCaptor;
+    import org.springframework.http.MediaType;
+    import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+    import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+    import com.operation.hub.model.Schedule;
+
+    // 저장된 스케쥴 한 건
+    private static Schedule saved(long idx, long hrIdx, int adminCheckYn) {
+        Schedule s = new Schedule();
+        s.setIdx(idx);
+        s.setHrIdx(hrIdx);
+        s.setTeam("CSE");
+        s.setDateType(0);
+        s.setStartDate("20261215");
+        s.setEndDate("20261215");
+        s.setWorkType("01");
+        s.setService("C01");
+        s.setStatus("등록");
+        s.setAdminCheckYn(adminCheckYn);
+        return s;
+    }
+
+    private static String body(String extra) {
+        return "{\"dateType\":0,\"startDate\":\"20261215\",\"startTime\":\"0900\",\"endTime\":\"1800\","
+                + "\"workType\":\"01\",\"service\":\"C01\",\"status\":\"등록\"" + extra + "}";
     }
 
     @Test
@@ -248,5 +337,5 @@ class MyScheduleControllerTest {
                 .andExpect(jsonPath("$.message").value("SCHEDULE_LOCKED"));
         verify(scheduleMapper, never()).update(any());
     }
+    */
 }
-*/
