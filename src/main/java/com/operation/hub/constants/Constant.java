@@ -13,4 +13,8 @@ public final class Constant {
     public static final String PMTS_EXCEL_SAMPLE = "excel/guide/siemens_pmts_sample.xlsx";
 
     // 724 당직 관리 엑셀 업로드 양식 파일. 열 순서는 DutyExcelUpload 의 @ExcelRead order 와 맞춘다
-    public static final String DUTY_EXCEL_SAMPLE = "excel/guide/siemens_duty_sample.xlsx";}
+    public static final String DUTY_EXCEL_SAMPLE = "excel/guide/siemens_duty_sample.xlsx";
+
+    // 운행기록부 엑셀 업로드 양식 파일. 열 순서는 ServiceCarRecordExcelUpload 의 @ExcelRead order 와 맞춘다
+    public static final String SERVICE_CAR_RECORD_EXCEL_SAMPLE = "excel/guide/siemens_service_car_record_sample.xlsx";
+}

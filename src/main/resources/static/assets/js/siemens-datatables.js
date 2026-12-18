@@ -48,10 +48,11 @@
     // ===========================================================================
     // 화면 크기 변경: 표를 감싼 영역의 너비가 바뀌면 열 너비를 다시 맞춘다.
     // autoWidth: false 라 DataTables 가 스스로 맞추지 않고, 스크롤 목록(scroll)은 제목 줄이 별도 표라 본문과 어긋난다.
-    // 창 크기뿐 아니라 사이드바 접기 등으로 영역 너비만 바뀌어도 맞춘다 (ResizeObserver, 한 프레임에 한 번)
+    // 창 크기뿐 아니라 사이드바 접기 등으로 영역 너비만 바뀌어도 맞춘다 (ResizeObserver, 한 프레임에 한 번).
+    // 스크롤 목록은 본문 영역을 본다: 행이 늘어 세로 스크롤바가 생기면 바깥 너비는 그대로이고 안쪽만 좁아진다
     // ===========================================================================
     function watchResize(table) {
-        const container = table.table().container();
+        const container = table.table().container().querySelector('.dt-scroll-body') || table.table().container();
         let width = container.clientWidth;
         let frame = 0;
         const observer = new ResizeObserver(() => {
@@ -59,7 +60,14 @@
             frame = requestAnimationFrame(() => {
                 frame = 0;
                 width = container.clientWidth;
-                if (width > 0) table.columns.adjust();   // 숨겨진 표(탭, 모달 안)는 보일 때 맞춘다
+                if (width === 0) return;   // 숨겨진 표(탭, 모달 안)는 보일 때 맞춘다
+                // DataTables 는 스크롤 목록의 열마다 잰 너비를 min-width 로 남겨 두어, 지우지 않으면 좁아질 때 줄어들지 않는다
+                // (열 옵션 width 로 정한 너비는 adjust 가 다시 넣는다)
+                table.table().node().querySelectorAll(':scope > colgroup > col').forEach(col => {
+                    col.style.width = '';
+                    col.style.minWidth = '';
+                });
+                table.columns.adjust();
             });
         });
         observer.observe(container);
@@ -241,7 +249,8 @@
             } else {
                 callback({ data: rows });
             }
-            if (options.onLoad) options.onLoad(rows);
+            // data: 응답의 data 전체 (목록 외에 합계 등을 함께 줄 때). 조회에 실패하면 null
+            if (options.onLoad) options.onLoad(rows, data);
         };
 
         // 셀 값은 기본으로 HTML 이스케이프 (render 가 있는 열은 render 가 이스케이프한다)

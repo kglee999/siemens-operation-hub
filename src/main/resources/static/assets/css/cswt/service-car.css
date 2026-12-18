@@ -11,3 +11,7 @@ table.jambo_table.svc-record-table tbody td.a-left { white-space: normal; }
 table.svc-record-table > tfoot > tr.svc-sum > td { background-color: #eee; box-shadow: none; }
 table.svc-record-table > tfoot > tr.svc-sum-value > td { background-color: #fff; font-weight: 700; color: var(--siemens-teal-700); }
 
+
+/* 모바일 / 태블릿 목록 (열을 줄이고 비고는 둘째 줄): 사용일자 칸은 날짜와 요일 두 줄이라 좁게 */
+.svc-record-mobile > thead > tr > th:first-child,
+.svc-record-mobile > tbody > tr > td:first-child { min-width: 90px; }

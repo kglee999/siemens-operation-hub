@@ -3,7 +3,9 @@ package com.operation.hub.serviceCar;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,12 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.operation.hub.exception.BusinessException;
 import com.operation.hub.serviceCar.model.ServiceCar;
 import com.operation.hub.serviceCar.model.ServiceCarMember;
+import com.operation.hub.serviceCar.model.ServiceCarRecord;
+import com.operation.hub.serviceCar.model.ServiceCarRecordRow;
 import com.operation.hub.serviceCar.model.ServiceCarRow;
 import com.operation.hub.serviceCar.model.search.ServiceCarCondition;
+import com.operation.hub.serviceCar.model.search.ServiceCarRecordCondition;
 import com.operation.hub.serviceCar.service.ServiceCarManageService;
+import com.operation.hub.serviceCar.service.ServiceCarRecordService;
+import com.operation.hub.util.DateUtil;
 
 /**
- * 차량관리의 SQL 을 실제 로컬 DB 로 확인한다. DB 가 필요하므로 -Dservice-car.db-test=true 일 때만 돈다.
+ * 차량관리와 운행기록부의 SQL 을 실제 로컬 DB 로 확인한다. DB 가 필요하므로 -Dservice-car.db-test=true 일 때만 돈다.
  * table.sql 의 DDL 로 같은 이름의 임시 테이블(이 연결에서만 보인다)을 만들어 쓰므로 실제 테이블과 데이터는 바뀌지 않는다.
  */
 @SpringBootTest
@@ -39,6 +46,7 @@ class ServiceCarManageDbTest {
     private static final List<String> TABLES = List.of("siemens_hr_data", "siemens_service_car", "siemens_service_car_member", "siemens_service_car_record");
 
     @Autowired private ServiceCarManageService service;
+    @Autowired private ServiceCarRecordService recordService;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
@@ -151,5 +159,91 @@ class ServiceCarManageDbTest {
         assertThat(find(null, null, null, null)).extracting(ServiceCarRow::getCarNum).containsExactly("34나 7890");
         assertThatThrownBy(() -> service.findMemberByIdx(member.getIdx())).isInstanceOf(BusinessException.class);
         service.insert(car("12가 3456", "C", 1, null, null), "ADMIN");
+    }
+
+    private long record(long memberIdx, String useDate, Integer before, int work, int company, int personal, String pernr) {
+        ServiceCarRecord r = new ServiceCarRecord();
+        r.setMemberIdx(memberIdx);
+        r.setUseDate(useDate);
+        if (before != null) r.setBeforePanelKm(BigDecimal.valueOf(before));
+        r.setWorkKm(BigDecimal.valueOf(work));
+        r.setCompanyWorkKm(BigDecimal.valueOf(company));
+        r.setPersonalWorkKm(BigDecimal.valueOf(personal));
+        recordService.save(r, pernr);
+        return r.getIdx();
+    }
+
+    private ServiceCarRecordRow.ListResponse records(long memberIdx, String firstDate, String lastDate, String pernr) {
+        ServiceCarRecordCondition search = new ServiceCarRecordCondition();
+        search.setMemberIdx(memberIdx);
+        search.setFirstDate(firstDate);
+        search.setLastDate(lastDate);
+        return recordService.findAll(search, pernr);
+    }
+
+    @Test
+    @DisplayName("운행기록: 등록 → 수정 → 다음 사용자가 누적 거리를 이어받음 → 지워진 날 다시 입력 → 배정 삭제")
+    void recordScenario() {
+        LocalDate today = LocalDate.now();
+        String d1 = DateUtil.toYmd(today.minusDays(3));
+        String d2 = DateUtil.toYmd(today.minusDays(2));
+        String d3 = DateUtil.toYmd(today.minusDays(1));
+        jdbcTemplate.update("update siemens_hr_data set team = 'CSE', region = 'SG' where pernr = 'T001'");
+
+        ServiceCar car = car("12가 3456", "C", 1, "T001", d1);
+        car.setContractStartDate(DateUtil.toYmd(today.minusYears(1)));
+        car.setContractEndDate(DateUtil.toYmd(today.plusYears(1)));
+        service.insert(car, "ADMIN");
+        car.setPernr("T002");
+        car.setStartDate(d3);
+        service.update(car, "ADMIN");
+
+        ServiceCarMember first = recordService.findMemberList("T001").get(0);
+        ServiceCarMember second = recordService.findMemberList("T002").get(0);
+        assertThat(first.getDeptName()).isEqualTo("CSE SG");
+        assertThat(first.getKorName()).isEqualTo("홍길동");
+        assertThat(first.getLimitYn()).isEqualTo(1);
+        assertThat(first.getFirstAssgn()).isTrue();
+        assertThat(second.getFirstAssgn()).isFalse();
+        assertThat(second.getDeptName()).isEmpty();
+
+        // 등록하고 같은 날을 고치면 한 행이 바뀐다
+        long idx = record(first.getIdx(), d1, 1000, 10, 10, 0, "T001");
+        record(first.getIdx(), d2, null, 5, 0, 5, "T001");
+        assertThat(record(first.getIdx(), d1, 2000, 10, 20, 0, "T001")).isEqualTo(idx);
+        assertThat(liveRecords()).isEqualTo(2);
+
+        ServiceCarRecordRow.ListResponse list = records(first.getIdx(), d1, d2, "T001");
+        assertThat(list.list()).extracting(r -> r.getBeforePanelKm().intValue()).containsExactly(2000, 2030);
+        assertThat(list.list()).extracting(r -> r.getAfterPanelKm().intValue()).containsExactly(2030, 2040);
+        assertThat(list.drivingSum()).isEqualByComparingTo("40");
+        assertThat(list.workRate()).isEqualByComparingTo("87.5");
+        // 둘째 날만 조회해도 누적 거리는 같다
+        assertThat(records(first.getIdx(), d2, d2, "T001").list().get(0).getBeforePanelKm()).isEqualByComparingTo("2030");
+
+        // 다음 사용자는 앞 사용자의 누적 거리에서 시작한다. 남의 배정에는 저장할 수 없다
+        record(second.getIdx(), d3, null, 3, 0, 0, "T002");
+        assertThat(records(second.getIdx(), d1, d3, "T002").list()).singleElement().satisfies(r -> {
+            assertThat(r.getBeforePanelKm()).isEqualByComparingTo("2040");
+            assertThat(r.getAfterPanelKm()).isEqualByComparingTo("2043");
+        });
+        assertThatThrownBy(() -> record(first.getIdx(), d2, null, 1, 0, 0, "T002")).isInstanceOf(BusinessException.class);
+
+        // 배정 기간을 줄여 지워진 날의 기록은, 기간을 되돌리고 다시 입력하면 되살아난다
+        ServiceCarMember period = new ServiceCarMember();
+        period.setIdx(first.getIdx());
+        period.setStartDate(d1);
+        period.setEndDate(d1);
+        service.updateMember(period, "ADMIN");
+        assertThat(liveRecords()).isEqualTo(2);
+        period.setEndDate(d2);
+        service.updateMember(period, "ADMIN");
+        record(first.getIdx(), d2, null, 1, 0, 0, "T001");
+        assertThat(liveRecords()).isEqualTo(3);
+        assertThat(jdbcTemplate.queryForObject("select count(*) from siemens_service_car_record where deleted_by is not null", Integer.class)).isZero();
+
+        service.deleteMember(first.getIdx(), "ADMIN");
+        assertThat(recordService.findMemberList("T001")).isEmpty();
+        assertThat(recordService.findMemberList("T002").get(0).getFirstAssgn()).isTrue();
     }
 }

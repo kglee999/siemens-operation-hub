@@ -4,6 +4,112 @@
 <!-- 운행기록부 (siemens_service_car_record). 삭제는 discarded = 1 로 표시한다 -->
 <mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarRecordMapper">
 
+    <!-- 로그인한 사람에게 배정된 차량. first_assgn: 그 차량의 첫 배정인지 (첫날에 주행 전 계기판 거리를 입력한다) -->
+    <select id="findMemberList" parameterType="string" resultType="ServiceCarMember">
+        select m.idx
+             , m.car_idx
+             , m.assgn_no
+             , m.pernr
+             , m.start_date
+             , m.end_date
+             , c.car_num
+             , c.contract_start_date
+             , c.contract_end_date
+             , c.limit_yn
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , (select concat_ws(' ', nullif(h.team, ''), nullif(h.region, '')) from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as dept_name
+             , m.assgn_no = (select min(f.assgn_no) from siemens_service_car_member f where f.car_idx = m.car_idx and f.discarded = 0) as first_assgn
+          from siemens_service_car_member m
+          join siemens_service_car c on c.idx = m.car_idx and c.discarded = 0
+         where m.pernr = #{pernr}
+           and m.discarded = 0
+         order by c.car_num, m.assgn_no
+    </select>
+
+    <!-- 배정 하나의 기간 안 기록 -->
+    <select id="findAll" parameterType="map" resultType="ServiceCarRecord">
+        select idx
+             , use_date
+             , car_idx
+             , assgn_no
+             , pernr
+             , b_panel_km as before_panel_km
+             , driving_km
+             , work_km
+             , c_work_km as company_work_km
+             , p_work_km as personal_work_km
+             , remark
+          from siemens_service_car_record
+         where car_idx = #{member.carIdx}
+           and assgn_no = #{member.assgnNo}
+           and discarded = 0
+           and use_date between #{firstDate} and #{lastDate}
+         order by use_date
+    </select>
+
+    <!-- 그 날까지 차량의 누적 거리. 주행 전 계기판 거리(b_panel_km)는 차량의 첫날에만 들어 있다 -->
+    <select id="findPanelKm" parameterType="map" resultType="decimal">
+        select ifnull(sum(ifnull(b_panel_km, 0) + ifnull(driving_km, 0)), 0)
+          from siemens_service_car_record
+         where car_idx = #{carIdx}
+           and discarded = 0
+           and use_date &lt;= #{useDate}
+    </select>
+
+    <!-- 하루치 기록 저장 (use_date, car_idx, assgn_no 가 유일). last_insert_id(idx): 고칠 때도 그 행의 idx 를 돌려받는다 -->
+    <insert id="insert" parameterType="ServiceCarRecord" useGeneratedKeys="true" keyProperty="idx">
+        insert into siemens_service_car_record
+            (
+                use_date
+              , car_idx
+              , assgn_no
+              , pernr
+              , b_panel_km
+              , driving_km
+              , work_km
+              , c_work_km
+              , p_work_km
+              , remark
+              , discarded
+              , created_at
+              , created_by
+              , updated_at
+              , updated_by
+            )
+        values
+            (
+                #{useDate}
+              , #{carIdx}
+              , #{assgnNo}
+              , #{pernr}
+              , #{beforePanelKm}
+              , #{drivingKm}
+              , #{workKm}
+              , #{companyWorkKm}
+              , #{personalWorkKm}
+              , #{remark}
+              , 0
+              , now()
+              , #{createdBy}
+              , now()
+              , #{createdBy}
+            )
+        on duplicate key update
+               idx        = last_insert_id(idx)
+             , pernr      = values(pernr)
+             , b_panel_km = values(b_panel_km)
+             , driving_km = values(driving_km)
+             , work_km    = values(work_km)
+             , c_work_km  = values(c_work_km)
+             , p_work_km  = values(p_work_km)
+             , remark     = values(remark)
+             , discarded  = 0
+             , updated_at = now()
+             , updated_by = values(updated_by)
+             , deleted_at = null
+             , deleted_by = null
+    </insert>
+
     <!-- 배정 기간이 바뀌면 그 기간 밖의 기록을 삭제한다 -->
     <update id="deleteByOutOfPeriod" parameterType="map">
     <![CDATA[

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 /**
  * 날짜 공통 함수 (CS Webtool 의 DateUtil). 저장하는 날짜는 yyyyMMdd 문자열이고,
@@ -39,6 +40,21 @@ public final class DateUtil {
     public static String toInputDate(String yyyyMMdd) {
         if (yyyyMMdd == null || yyyyMMdd.length() != 8) return yyyyMMdd;
         return yyyyMMdd.substring(0, 4) + "-" + yyyyMMdd.substring(4, 6) + "-" + yyyyMMdd.substring(6);
+    }
+
+    // yyyyMMdd → LocalDate. 날짜인지는 isDate 로 먼저 확인한다
+    public static LocalDate toDate(String yyyyMMdd) {
+        return LocalDate.parse(yyyyMMdd, YMD);
+    }
+
+    // LocalDate → yyyyMMdd
+    public static String toYmd(LocalDate date) {
+        return date.format(YMD);
+    }
+
+    // yyyyMMdd 를 pattern 으로, 요일은 한글. 예) format("20261218", "yyyy.MM.dd (E)") → 2026.12.18 (금)
+    public static String format(String yyyyMMdd, String pattern) {
+        return toDate(yyyyMMdd).format(DateTimeFormatter.ofPattern(pattern, Locale.KOREAN));
     }
 
     // yyyyMMdd 이고 실제 있는 날짜인지 (20261131 은 false)

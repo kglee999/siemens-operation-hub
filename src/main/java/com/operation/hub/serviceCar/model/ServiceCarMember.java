@@ -35,6 +35,10 @@ public class ServiceCarMember {
     private String carNum;
     private String contractStartDate;
     private String contractEndDate;
+    // 차량의 입력제한(1개월) 여부 (1: 제한, 0: 미제한), 사용자의 부서(Team Region), 차량의 첫 배정인지 (운행기록부)
+    private Integer limitYn;
+    private String deptName;
+    private Boolean firstAssgn;
 
     // 날짜 입력 칸(input type=date)에 넣는 yyyy-MM-dd
     public String getStartDateInput() {
