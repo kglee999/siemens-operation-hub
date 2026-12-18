@@ -73,7 +73,7 @@
                         <ul class="child_menu">
                             <li><a href="<c:url value='/service-car/record'/>">운행기록부</a></li>
                             <sec:authorize access="isAuthenticated() and principal.isCarAdmin()"><li><a href="<c:url value='/service-car/manage'/>">차량관리</a></li></sec:authorize>
-                            <li><a href="<c:url value='/sample/service-car/stats'/>">운행기록통계</a></li>
+                            <sec:authorize access="isAuthenticated() and principal.isCarAdmin()"><li><a href="<c:url value='/service-car/stats'/>">운행기록통계</a></li></sec:authorize>
                         </ul>
                     </div>
                 </li>

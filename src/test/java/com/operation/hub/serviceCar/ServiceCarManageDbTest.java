@@ -28,13 +28,16 @@ import com.operation.hub.serviceCar.model.ServiceCarRecord;
 import com.operation.hub.serviceCar.model.ServiceCarRecordRow;
 import com.operation.hub.serviceCar.model.ServiceCarRow;
 import com.operation.hub.serviceCar.model.search.ServiceCarCondition;
+import com.operation.hub.serviceCar.model.ServiceCarStatsRow;
 import com.operation.hub.serviceCar.model.search.ServiceCarRecordCondition;
+import com.operation.hub.serviceCar.model.search.ServiceCarStatsCondition;
 import com.operation.hub.serviceCar.service.ServiceCarManageService;
 import com.operation.hub.serviceCar.service.ServiceCarRecordService;
+import com.operation.hub.serviceCar.service.ServiceCarStatsService;
 import com.operation.hub.util.DateUtil;
 
 /**
- * 차량관리와 운행기록부의 SQL 을 실제 로컬 DB 로 확인한다. DB 가 필요하므로 -Dservice-car.db-test=true 일 때만 돈다.
+ * 차량관리, 운행기록부, 운행기록통계의 SQL 을 실제 로컬 DB 로 확인한다. DB 가 필요하므로 -Dservice-car.db-test=true 일 때만 돈다.
  * table.sql 의 DDL 로 같은 이름의 임시 테이블(이 연결에서만 보인다)을 만들어 쓰므로 실제 테이블과 데이터는 바뀌지 않는다.
  */
 @SpringBootTest
@@ -47,6 +50,7 @@ class ServiceCarManageDbTest {
 
     @Autowired private ServiceCarManageService service;
     @Autowired private ServiceCarRecordService recordService;
+    @Autowired private ServiceCarStatsService statsService;
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
@@ -181,6 +185,19 @@ class ServiceCarManageDbTest {
         return recordService.findAll(search, pernr);
     }
 
+    private List<ServiceCarStatsRow> stats(String firstDate, String lastDate, String owner, String carNum, String userNm) {
+        ServiceCarStatsCondition search = new ServiceCarStatsCondition();
+        search.setFirstDate(firstDate);
+        search.setLastDate(lastDate);
+        search.setOwner(owner);
+        search.setCarNum(carNum);
+        search.setUserNm(userNm);
+        List<ServiceCarStatsRow> list = statsService.findAll(search);
+        assertThat(statsService.countAll(search)).isEqualTo(list.size());
+        assertThat(statsService.findExcelList(search)).hasSize(list.size());
+        return list;
+    }
+
     @Test
     @DisplayName("운행기록: 등록 → 수정 → 다음 사용자가 누적 거리를 이어받음 → 지워진 날 다시 입력 → 배정 삭제")
     void recordScenario() {
@@ -228,6 +245,27 @@ class ServiceCarManageDbTest {
             assertThat(r.getAfterPanelKm()).isEqualByComparingTo("2043");
         });
         assertThatThrownBy(() -> record(first.getIdx(), d2, null, 1, 0, 0, "T002")).isInstanceOf(BusinessException.class);
+
+        // 운행기록통계: 배정마다 기간 안 기록의 합계. 최근 배정 먼저이고, 기간에 기록이 없는 배정은 나오지 않는다
+        assertThat(stats(d1, d3, null, null, null)).satisfiesExactly(
+                r -> {
+                    assertThat(r.getPernr()).isEqualTo("T002");
+                    assertThat(r.getKorName()).isEqualTo("김민준");
+                    assertThat(r.getDrivingSum()).isEqualByComparingTo("3");
+                    assertThat(r.getWorkRate()).isEqualByComparingTo("100");
+                },
+                r -> {
+                    assertThat(r.getCarNum()).isEqualTo("12가 3456");
+                    assertThat(r.getOwnerNm()).isEqualTo("회사");
+                    assertThat(r.getDrivingSum()).isEqualByComparingTo("40");
+                    assertThat(r.getWorkSum()).isEqualByComparingTo("35");
+                    assertThat(r.getWorkRate()).isEqualByComparingTo("87.5");
+                    assertThat(r.getStartDate()).isEqualTo(DateUtil.toInputDate(d1));
+                });
+        assertThat(stats(d2, d2, null, null, null)).singleElement().satisfies(r -> assertThat(r.getDrivingSum()).isEqualByComparingTo("10"));
+        assertThat(stats(d1, d3, "C", "3456", "홍길동")).extracting(ServiceCarStatsRow::getPernr).containsExactly("T001");
+        assertThat(stats(d1, d3, null, null, "T002")).hasSize(1);
+        assertThat(stats(d1, d3, "P", null, null)).isEmpty();
 
         // 배정 기간을 줄여 지워진 날의 기록은, 기간을 되돌리고 다시 입력하면 되살아난다
         ServiceCarMember period = new ServiceCarMember();

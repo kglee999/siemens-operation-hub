@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 운행기록통계: 배정(차량 + 사용자)마다 기간 안 운행기록 (siemens_service_car_record) 의 합계. 삭제된 차량 / 배정 / 기록은 뺀다 -->
+<mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarStatsMapper">
+
+    <!-- 목록의 검색 조건 (ServiceCarStatsCondition). c: 차량, m: 배정 -->
+    <sql id="condition">
+        <if test="carNum != null and carNum != ''">
+           and c.car_num like concat('%', #{carNum}, '%')
+        </if>
+        <if test="userNm != null and userNm != ''">
+           and (m.pernr like concat('%', #{userNm}, '%')
+                or exists (select 1 from siemens_hr_data u where u.pernr = m.pernr and u.kor_name like concat('%', #{userNm}, '%')))
+        </if>
+        <if test="owner != null and owner != ''">
+           and c.owner = #{owner}
+        </if>
+    </sql>
+
+    <!-- 목록의 전체 줄 수: 기간 안에 운행기록이 있는 배정의 수 -->
+    <select id="countAll" parameterType="ServiceCarStatsCondition" resultType="int">
+        select count(*)
+          from (
+                select m.idx
+                  from siemens_service_car c
+                  join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+                  join siemens_service_car_record r on r.car_idx = m.car_idx and r.assgn_no = m.assgn_no and r.discarded = 0
+                 where c.discarded = 0
+                   and r.use_date between #{firstDate} and #{lastDate}
+                <include refid="condition"/>
+                 group by c.idx, m.idx
+               ) t
+    </select>
+
+    <!-- 목록 한 페이지. 차량순, 한 차량 안에서는 최근 배정 먼저 (CS Webtool 과 같은 정렬).
+         업무용 사용거리 = 출/퇴근용 + 일반업무용, 업무사용비율 = 업무용 사용거리 / 총 주행거리 (총 주행거리가 0 이면 null) -->
+    <select id="findAll" parameterType="ServiceCarStatsCondition" resultType="ServiceCarStatsRow">
+        select c.car_num
+             , c.car_type
+             , case when c.owner = 'P' then '개인' else '회사' end as owner_nm
+             , m.pernr
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , sum(ifnull(r.driving_km, 0)) as driving_sum
+             , sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) as work_sum
+             , round(sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) / sum(ifnull(r.driving_km, 0)) * 100, 2) as work_rate
+             , date_format(m.start_date, '%Y-%m-%d') as start_date
+             , date_format(m.end_date, '%Y-%m-%d') as end_date
+          from siemens_service_car c
+          join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+          join siemens_service_car_record r on r.car_idx = m.car_idx and r.assgn_no = m.assgn_no and r.discarded = 0
+         where c.discarded = 0
+           and r.use_date between #{firstDate} and #{lastDate}
+        <include refid="condition"/>
+         group by c.idx, m.idx
+         order by c.idx, m.assgn_no desc
+         limit #{limit} offset #{offset}
+    </select>
+
+    <select id="findExcelList" parameterType="ServiceCarStatsCondition" resultType="ServiceCarStatsExcelDownload">
+        select c.car_num
+             , c.car_type
+             , case when c.owner = 'P' then '개인' else '회사' end as owner_nm
+             , m.pernr
+             , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
+             , sum(ifnull(r.driving_km, 0)) as driving_sum
+             , sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) as work_sum
+             , round(sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) / sum(ifnull(r.driving_km, 0)) * 100, 2) as work_rate
+             , date_format(m.start_date, '%Y-%m-%d') as start_date
+             , date_format(m.end_date, '%Y-%m-%d') as end_date
+          from siemens_service_car c
+          join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
+          join siemens_service_car_record r on r.car_idx = m.car_idx and r.assgn_no = m.assgn_no and r.discarded = 0
+         where c.discarded = 0
+           and r.use_date between #{firstDate} and #{lastDate}
+        <include refid="condition"/>
+         group by c.idx, m.idx
+         order by c.idx, m.assgn_no desc
+    </select>
+</mapper>

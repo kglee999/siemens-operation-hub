@@ -50,6 +50,9 @@ public enum ErrorCode {
     SERVICE_CAR_RECORD_NOT_PERIOD("취득기간 이전이거나 1개월전, 1개월 후 데이터는 수정하실 수 없습니다."),
     SERVICE_CAR_RECORD_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 2년까지 조회할 수 있습니다."),
 
+    // 운행기록통계
+    SERVICE_CAR_STATS_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 1년까지 조회할 수 있습니다."),
+
     // 장비 API (Snowflake 수신): 받은 장비 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다 ("[2] Serial No is required")
     MAIN_DB_INVALID("Parameter Error");
 

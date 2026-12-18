@@ -57,6 +57,18 @@ public final class DateUtil {
         return toDate(yyyyMMdd).format(DateTimeFormatter.ofPattern(pattern, Locale.KOREAN));
     }
 
+    // 운행기록부 과세기간의 첫날 (yyyyMMdd): 오늘이 속한 10월 1일 ~ 다음 해 9월 30일의 10월 1일
+    // 예) 2026-12-18 → 20261001, 2026-09-30 → 20251001
+    public static String serviceCarFirstDay() {
+        LocalDate today = LocalDate.now();
+        return toYmd(LocalDate.of(today.getMonthValue() >= 10 ? today.getYear() : today.getYear() - 1, 10, 1));
+    }
+
+    // 운행기록부 과세기간의 마지막 날 (yyyyMMdd): serviceCarFirstDay 의 다음 해 9월 30일
+    public static String serviceCarLastDay() {
+        return toYmd(toDate(serviceCarFirstDay()).plusYears(1).minusDays(1));
+    }
+
     // yyyyMMdd 이고 실제 있는 날짜인지 (20261131 은 false)
     public static boolean isDate(String value) {
         if (value == null || !value.matches("^\\d{8}$")) return false;
