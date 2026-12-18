@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Real-time 모니터링 비교 1: 라이브러리 없이 HTML/CSS 로 그린 타임라인 (라이선스 없음).
+<%-- Real-time 모니터링 샘플: 라이브러리 없이 HTML/CSS 로 그린 타임라인 (라이선스 없음).
      모양은 CS Webtool egn_real.jsp (FullCalendar 리소스 타임라인) 에 맞춤: 이름 열 180px, 30분 칸, 높이 600px. --%>
 <!DOCTYPE html>
 <html lang="ko">
@@ -17,10 +17,7 @@
 
     <main class="right_col" role="main">
     <%-- 제목, 검색, 범례. 범례가 든 패널(x_panel > x_content)이 열린 채로 끝나므로 타임라인 뒤에서 닫는다 --%>
-    <jsp:include page="/WEB-INF/views/sample/egn/_real-head.jsp">
-        <jsp:param name="mode" value="plain"/>
-        <jsp:param name="desc" value="라이브러리 없음"/>
-    </jsp:include>
+    <jsp:include page="/WEB-INF/views/sample/egn/_real-head.jsp"/>
             <div class="rt-plain" id="timeline"></div>
         </div>
     </div>

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
- * Real-time 모니터링 비교용 샘플. 같은 데이터를 세 가지 방식(직접 구현 / vis-timeline / EventCalendar)으로 그린다.
+ * Real-time 모니터링 샘플. 타임라인을 라이브러리 없이 HTML/CSS 로 그린다 (실제 화면은 schedule/RealTimeController).
  * 화면은 /sample/egn/real/data 를 주기적으로 조회(fetch)해서 다시 그린다.
  * 데이터 모양은 CS Webtool 의 egnRealUser(엔지니어) / egnRealData(일정)를 합친 것.
  */
@@ -25,22 +25,10 @@ public class SampleRealController {
 
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
-    /** 방식 1: 라이브러리 없이 HTML/CSS */
+    // 화면: 라이브러리 없이 HTML/CSS 로 그린다
     @GetMapping({"/sample/egn/real", "/sample/egn/real-plain"})
     public String plain() {
         return "sample/egn/real-plain";
-    }
-
-    /** 방식 2: vis-timeline */
-    @GetMapping("/sample/egn/real-vis")
-    public String vis() {
-        return "sample/egn/real-vis";
-    }
-
-    /** 방식 3: EventCalendar */
-    @GetMapping("/sample/egn/real-ec")
-    public String ec() {
-        return "sample/egn/real-ec";
     }
 
     /**

@@ -1,21 +1,14 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Real-time 모니터링 비교 페이지 공용. CS Webtool egn/egn_real.jsp 와 같은 구성:
-     제목 → 검색(기간설정, 조직설정, 검색하기) → 표시항목 범례. 그 아래 타임라인은 각 페이지가 그린다.
-     방식 선택 탭과 갱신 상태 줄은 비교용으로만 있는 것 (방식을 정하면 지운다).
-     param: mode(plain | vis | ec), desc(방식 설명)
+<%-- Real-time 모니터링 샘플(real-plain.jsp)의 윗부분. CS Webtool egn/egn_real.jsp 와 같은 구성:
+     제목 → 검색(기간설정, 조직설정, 검색하기) → 표시항목 범례. 그 아래 타임라인은 real-plain.jsp 가 그린다.
      사용(화면 스크립트에서):  realMonitor.start(function (data, first) { ...그리기... });
        data = { now, date, resources: [{id, name, team, pmts}], events: [{resourceId, eventType, title, start, end, color, lines, html}] } --%>
 <div class="page-title">
     <h3>Real-time 모니터링</h3>
 </div>
 
-<ul class="nav nav-tabs rt-tabs">
-    <li class="nav-item"><a class="nav-link ${param.mode eq 'plain' ? 'active' : ''}" href="<c:url value='/sample/egn/real-plain'/>">1. 직접 구현 (HTML/CSS)</a></li>
-    <li class="nav-item"><a class="nav-link ${param.mode eq 'vis' ? 'active' : ''}" href="<c:url value='/sample/egn/real-vis'/>">2. vis-timeline</a></li>
-    <li class="nav-item"><a class="nav-link ${param.mode eq 'ec' ? 'active' : ''}" href="<c:url value='/sample/egn/real-ec'/>">3. EventCalendar</a></li>
-    <li class="rt-status"><c:out value="${param.desc}"/> · 마지막 갱신 <b id="rtUpdated">-</b> (30초마다)</li>
-</ul>
+<div class="rt-status">마지막 갱신 <b id="rtUpdated">-</b> (30초마다)</div>
 
 <form id="searchForm" onsubmit="return false;">
     <div class="x_panel">
