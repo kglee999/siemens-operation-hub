@@ -6,6 +6,8 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
+import com.operation.hub.constants.Constant;
+
 /**
  * 날짜 공통 함수 (CS Webtool 의 DateUtil). 저장하는 날짜는 yyyyMMdd 문자열이고,
  * 화면의 날짜 입력칸(input type=date)은 yyyy-MM-dd 를 쓴다.
@@ -13,6 +15,7 @@ import java.util.Locale;
 public final class DateUtil {
 
     private static final DateTimeFormatter YMD = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern(Constant.DATE_TIME_FORMAT);
 
     // 운영일이 바뀌는 시각 (CS Webtool DateUtil.OPERATION_DAY_CHANGE_HOUR)
     public static final int OPERATION_DAY_CHANGE_HOUR = 8;
@@ -40,6 +43,11 @@ public final class DateUtil {
     public static String toInputDate(String yyyyMMdd) {
         if (yyyyMMdd == null || yyyyMMdd.length() != 8) return yyyyMMdd;
         return yyyyMMdd.substring(0, 4) + "-" + yyyyMMdd.substring(4, 6) + "-" + yyyyMMdd.substring(6);
+    }
+
+    // 일시 → yyyy-MM-dd HH:mm:ss (JSP, 엑셀처럼 @JsonFormat 이 닿지 않는 곳에서). null 이면 null
+    public static String toDateTime(LocalDateTime dateTime) {
+        return dateTime == null ? null : dateTime.format(DATE_TIME);
     }
 
     // yyyyMMdd → LocalDate. 날짜인지는 isDate 로 먼저 확인한다

@@ -1,5 +1,10 @@
 package com.operation.hub.snowflake.model;
 
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.operation.hub.constants.Constant;
+
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -56,7 +61,9 @@ public class Equipment {
     private String projectNo;
     private String ssm;
     private String vip;
-    // 등록 / 수정 일시 (yyyy-MM-dd HH:mm, 쿼리에서 바꿔 온다)
-    private String createdAt;
-    private String updatedAt;
+    // 등록 / 수정 일시
+    @JsonFormat(pattern = Constant.DATE_TIME_FORMAT)
+    private LocalDateTime createdAt;
+    @JsonFormat(pattern = Constant.DATE_TIME_FORMAT)
+    private LocalDateTime updatedAt;
 }

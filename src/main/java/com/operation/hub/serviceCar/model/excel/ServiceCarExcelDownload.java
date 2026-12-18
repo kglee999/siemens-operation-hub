@@ -1,5 +1,7 @@
 package com.operation.hub.serviceCar.model.excel;
 
+import java.time.LocalDateTime;
+
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 
@@ -29,7 +31,7 @@ public class ServiceCarExcelDownload {
     @ExcelColumn(order = 9, title = "처분/종료일")
     private String endDate;
     @ExcelColumn(order = 10, title = "등록일")
-    private String createdAt;
+    private LocalDateTime createdAt;
     @ExcelColumn(order = 11, title = "수정일")
-    private String updatedAt;
+    private LocalDateTime updatedAt;
 }

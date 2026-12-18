@@ -8,7 +8,6 @@ import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.operation.hub.enums.MainDbType;
 import com.operation.hub.snowflake.model.Equipment;
@@ -22,7 +21,7 @@ import com.operation.hub.util.ExcelHelper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-// Main DB 화면 컨트롤러 (/snowflake/mainDb): 장비 목록 / 엑셀 다운로드 / 상세 팝업 조회
+// Main DB 화면 컨트롤러 (/snowflake/mainDb): 장비 목록 / 엑셀 다운로드
 @Controller
 @RequestMapping("/snowflake/mainDb")
 @RequiredArgsConstructor
@@ -57,13 +56,5 @@ public class MainDbController {
 
         List<EquipmentExcelDownload> excelData = equipmentService.findExcelList(search);
         excelHelper.export(response, EquipmentExcelDownload.class, excelData);
-    }
-
-    // 상세 팝업 조각 (조회만). 목록의 Equipment No 링크는 우선 꺼 두어 지금은 화면에서 열지 않는다
-    @GetMapping("/form")
-    public String form(@RequestParam String equipmentNo, Model model) {
-
-        model.addAttribute("equipment", equipmentService.findByEquipmentNo(equipmentNo));
-        return "snowflake/main-db-form";
     }
 }

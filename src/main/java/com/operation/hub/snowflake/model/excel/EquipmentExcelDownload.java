@@ -1,5 +1,7 @@
 package com.operation.hub.snowflake.model.excel;
 
+import java.time.LocalDateTime;
+
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 
@@ -7,7 +9,7 @@ import lombok.Data;
 
 /**
  * Main DB 엑셀 다운로드의 한 행 (EquipmentMapper.findExcelList). siemens_main_db_cfrm 의 모든 컬럼을 내보낸다.
- * 열 제목은 Snowflake 표시명 (warr_* 컬럼 = "Maint ...", maint_* 컬럼 = "Warr ...", 상세 팝업 main-db-form.jsp 와 같은 순서).
+ * 열 제목은 Snowflake 표시명 (warr_* 컬럼 = "Maint ...", maint_* 컬럼 = "Warr ...").
  * @ExcelColumn 의 order 순서대로 열이 된다. 파일은 util/ExcelHelper 가 만든다.
  */
 @Data
@@ -123,8 +125,8 @@ public class EquipmentExcelDownload {
     private String vip;
 
     @ExcelColumn(order = 37, title = "등록일")
-    private String createdAt;
+    private LocalDateTime createdAt;
 
     @ExcelColumn(order = 38, title = "수정일")
-    private String updatedAt;
+    private LocalDateTime updatedAt;
 }

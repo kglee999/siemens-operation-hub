@@ -1,8 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- Main DB: Snowflake 에서 받아 배치가 반영한 장비 정보(siemens_main_db_cfrm) 조회 (MainDbController, 주소 /snowflake/mainDb).
-     조회만 한다 (값은 Snowflake 수신 배치만 바꾼다). Active 가 ACTV 이고 BL 이 US 가 아닌 장비만 보인다 (EquipmentMapper.xml).
-     Equipment No 를 누르면 여는 상세 팝업(main-db-form.jsp)은 우선 꺼 두었다 --%>
+     조회만 한다 (값은 Snowflake 수신 배치만 바꾼다). Active 가 ACTV 이고 BL 이 US 가 아닌 장비만 보인다 (EquipmentMapper.xml) --%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -93,7 +92,6 @@
                 ['equipmentName', 'Equipment Name', { className: 'a-left' }],
                 ['funcLoc', 'Functional Location'],
                 ['serialNo', 'Serial No'],
-                // 상세 팝업(main-db-form.jsp)은 우선 꺼 두어 링크 없이 보여 준다
                 ['equipmentNo', 'Equipment No'],
                 ['contractStatus', 'Contract Status'],
                 ['serviceBy', 'Service by'],

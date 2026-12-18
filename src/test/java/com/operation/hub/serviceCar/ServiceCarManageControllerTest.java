@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.io.ByteArrayInputStream;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.apache.poi.ss.usermodel.Sheet;
@@ -137,6 +138,7 @@ class ServiceCarManageControllerTest {
         ServiceCarRow row = new ServiceCarRow();
         row.setIdx(3L);
         row.setCarNum("12가 3456");
+        row.setCreatedAt(LocalDateTime.of(2026, 12, 17, 9, 30, 5));
         given(serviceCarManageMapper.findAll(any())).willReturn(List.of(row));
         given(serviceCarManageMapper.countAll(any())).willReturn(101);
 
@@ -145,7 +147,9 @@ class ServiceCarManageControllerTest {
                         .param("offset", "100").param("limit", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalCount").value(101))
-                .andExpect(jsonPath("$.data.list[0].carNum").value("12가 3456"));
+                .andExpect(jsonPath("$.data.list[0].carNum").value("12가 3456"))
+                // 일시는 yyyy-MM-dd HH:mm:ss 글자로 내려간다
+                .andExpect(jsonPath("$.data.list[0].createdAt").value("2026-12-17 09:30:05"));
 
         ArgumentCaptor<ServiceCarCondition> captor = ArgumentCaptor.forClass(ServiceCarCondition.class);
         verify(serviceCarManageMapper).findAll(captor.capture());
@@ -163,6 +167,7 @@ class ServiceCarManageControllerTest {
         ServiceCarExcelDownload row = new ServiceCarExcelDownload();
         row.setCarNum("12가 3456");
         row.setKorName("홍길동");
+        row.setCreatedAt(LocalDateTime.of(2026, 12, 17, 9, 30, 5));
         given(serviceCarManageMapper.findExcelList(any())).willReturn(List.of(row));
 
         byte[] file = mockMvc.perform(get(URL + "/excel")).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
@@ -172,6 +177,7 @@ class ServiceCarManageControllerTest {
             assertThat(sheet.getRow(2).getLastCellNum()).isEqualTo((short) 11);
             assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("12가 3456");
             assertThat(sheet.getRow(3).getCell(6).getStringCellValue()).isEqualTo("홍길동");
+            assertThat(sheet.getRow(3).getCell(9).getStringCellValue()).isEqualTo("2026-12-17 09:30:05");
         }
     }
 

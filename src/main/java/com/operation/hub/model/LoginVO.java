@@ -10,6 +10,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -55,7 +56,7 @@ public class LoginVO implements UserDetails {
     // 운행기록부 관리자 여부 (0: N, 1: Y)
     private Integer carAdminYn;
     // 최종 로그인 일시 (이번 로그인 직전 값)
-    private String lastLoginDt;
+    private LocalDateTime lastLoginDt;
 
     // 권한 이름 목록. access_level 이 없거나 모르는 코드면 Basic 으로 본다 (로그인한 사용자는 기본이 Basic).
     // 운행기록부 관리자(car_admin_yn = 1)는 등급과 따로 ROLE_SERVICE_CAR_ADMIN 을 더한다

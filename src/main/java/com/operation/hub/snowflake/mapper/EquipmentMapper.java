@@ -21,9 +21,6 @@ public interface EquipmentMapper {
     // 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음)
     List<EquipmentExcelDownload> findExcelList(EquipmentCondition search);
 
-    // 장비 한 건 (상세 팝업)
-    Equipment findByEquipmentNo(String equipmentNo);
-
     // 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값 목록)
     List<String> findCsRegionList();
 

@@ -45,8 +45,8 @@
              , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
              , date_format(m.start_date, '%Y-%m-%d') as start_date
              , date_format(m.end_date, '%Y-%m-%d') as end_date
-             , date_format(c.created_at, '%Y-%m-%d %H:%i:%s') as created_at
-             , date_format(c.updated_at, '%Y-%m-%d %H:%i:%s') as updated_at
+             , c.created_at
+             , c.updated_at
           from siemens_service_car c
           left join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
          where c.discarded = 0
@@ -65,8 +65,8 @@
              , (select h.kor_name from siemens_hr_data h where h.pernr = m.pernr order by h.discarded, h.idx desc limit 1) as kor_name
              , date_format(m.start_date, '%Y-%m-%d') as start_date
              , date_format(m.end_date, '%Y-%m-%d') as end_date
-             , date_format(c.created_at, '%Y-%m-%d %H:%i:%s') as created_at
-             , date_format(c.updated_at, '%Y-%m-%d %H:%i:%s') as updated_at
+             , c.created_at
+             , c.updated_at
           from siemens_service_car c
           left join siemens_service_car_member m on m.car_idx = c.idx and m.discarded = 0
          where c.discarded = 0

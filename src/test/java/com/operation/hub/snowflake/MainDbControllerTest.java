@@ -137,24 +137,4 @@ class MainDbControllerTest {
             assertThat(sheet.getRow(3).getCell(23).getStringCellValue()).isEqualTo("20260101");
         }
     }
-
-    @Test
-    @DisplayName("상세 팝업: 장비 한 건과 보여 줄 필드 목록")
-    void form() throws Exception {
-        Equipment row = equipment("1001");
-        given(equipmentMapper.findByEquipmentNo("1001")).willReturn(row);
-
-        mockMvc.perform(get("/snowflake/mainDb/form").param("equipmentNo", "1001"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("snowflake/main-db-form"))
-                .andExpect(model().attribute("equipment", row));
-    }
-
-    @Test
-    @DisplayName("상세 팝업: 없는 장비는 400 DATA_NOT_FOUND")
-    void formNotFound() throws Exception {
-        mockMvc.perform(get("/snowflake/mainDb/form").param("equipmentNo", "9999").header("x-ajax-call", "true"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("DATA_NOT_FOUND"));
-    }
 }

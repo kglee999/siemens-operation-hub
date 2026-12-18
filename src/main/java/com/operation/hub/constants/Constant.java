@@ -6,6 +6,9 @@ package com.operation.hub.constants;
  */
 public final class Constant {
 
+    // 일시(DATETIME)를 글자로 보여 주는 형식. 모델의 @JsonFormat(pattern = Constant.DATE_TIME_FORMAT), DateUtil.toDateTime, 엑셀 다운로드가 같이 쓴다
+    public static final String DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+
     private Constant() {
     }
 

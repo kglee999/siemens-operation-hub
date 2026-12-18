@@ -3,6 +3,7 @@ package com.operation.hub.util;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -113,6 +114,8 @@ public class ExcelHelper {
                             cell.setCellValue(XssEscaper.unescape(str));
                         } else if (value instanceof Number num && model.getCellType() == CellType.NUMERIC) {
                             cell.setCellValue(num.doubleValue());
+                        } else if (value instanceof LocalDateTime dateTime) {
+                            cell.setCellValue(DateUtil.toDateTime(dateTime));
                         } else if (value instanceof Date dt) {
                             cell.setCellValue(dt);
                         } else {

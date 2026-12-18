@@ -118,7 +118,7 @@ class ServiceCarManageDbTest {
         assertThat(cars.get(0).getOwnerNm()).isEqualTo("회사");
         assertThat(cars.get(0).getLimitYnNm()).isEqualTo("제한");
         assertThat(cars.get(0).getContractEndDate()).isEqualTo("2026-12-31");
-        assertThat(cars.get(0).getCreatedAt()).matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}");
+        assertThat(cars.get(0).getCreatedAt()).isNotNull();
 
         // 검색 조건. 사용자가 없는 차량도 나온다
         assertThat(find(null, null, null, null)).hasSize(3);

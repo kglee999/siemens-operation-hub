@@ -26,7 +26,7 @@
              , standby_off_end_dt
              , status
              , car_admin_yn
-             , date_format(last_login_dt, '%Y-%m-%d %H:%i:%s') as last_login_dt
+             , last_login_dt
           from siemens_hr_data
          where pernr = trim(#{pernr})
            and discarded = 0

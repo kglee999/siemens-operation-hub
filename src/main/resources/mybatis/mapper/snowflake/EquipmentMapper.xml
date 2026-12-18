@@ -62,8 +62,8 @@
              , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
              , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
              , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
-             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
-             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
+             , a.created_at
+             , a.updated_at
           from siemens_main_db_cfrm a
         <include refid="findAllCondition"/>
          order by a.equipment_no
@@ -79,26 +79,11 @@
              , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
              , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
              , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
-             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
-             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
+             , a.created_at
+             , a.updated_at
           from siemens_main_db_cfrm a
         <include refid="findAllCondition"/>
          order by a.equipment_no
-    </select>
-
-    <!-- 장비 한 건 (상세 팝업) -->
-    <select id="findByEquipmentNo" parameterType="string" resultType="Equipment">
-        select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country
-             , a.warr_start_date, a.warr_end_date, a.warr_pm_qm_freq
-             , a.cse1, a.cse1_no, a.cse2, a.cse2_no, a.end_user_no, a.active, a.service_by
-             , a.application_by, a.application_type, a.area, a.func_loc, a.bl, a.bl_sub, a.cs_region
-             , a.contract_status, a.contract_type1, a.end_user_floc, a.end_user_floc_kr, a.eos_date
-             , a.iso_in_house_demo, a.inst_noti_ihot, a.inst_noti_sint, a.mc_pm_qm_freq
-             , a.maint_start_date, a.maint_end_date, a.project_no, a.ssm, a.vip
-             , date_format(a.created_at, '%Y-%m-%d %H:%i') as created_at
-             , date_format(a.updated_at, '%Y-%m-%d %H:%i') as updated_at
-          from siemens_main_db_cfrm a
-         where a.equipment_no = #{equipmentNo}
     </select>
 
     <!-- 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값) -->
