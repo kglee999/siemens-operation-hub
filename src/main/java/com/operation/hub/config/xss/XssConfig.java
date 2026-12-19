@@ -40,9 +40,11 @@ public class XssConfig implements WebMvcConfigurer {
     }
 
     /** 요청 본문을 읽는 JSON 변환기: Boot 가 만든 JsonMapper 설정은 그대로 두고 문자열 치환만 더한다 */
+    // 컨트롤러 호출시 @RequestBody 로 데이터가 등록되면 VO 로 변환시에 호출되도록 XssStringDeserializer 등록함.
     @Override
     public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
-        SimpleModule xss = new SimpleModule("xss").addDeserializer(String.class, new XssStringDeserializer());
+        SimpleModule xss = new SimpleModule("xss");
+        xss.addDeserializer(String.class, new XssStringDeserializer());
         builder.withJsonConverter(new JacksonJsonHttpMessageConverter(jsonMapper.rebuild().addModule(xss).build()));
     }
 }
