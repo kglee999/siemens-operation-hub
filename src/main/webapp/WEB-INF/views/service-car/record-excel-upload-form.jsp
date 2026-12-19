@@ -3,7 +3,7 @@
 <%-- 운행기록부 엑셀 업로드 팝업 (CS Webtool serviceCar/serviceCar_record_excel_add.jsp). /service-car/record/excel-upload-form 이 돌려주는 조각.
      CS Webtool 과 같이 업로드가 끝나면 완료 알림, 저장하지 못한 행이 있으면 그 안내 알림을 띄우고 팝업을 닫는다.
      팝업이 닫히면 화면(record.jsp)이 목록을 다시 조회한다. 파일을 읽지 못하면(HTTP 400) 공통 알림이 나오고 팝업은 그대로다. --%>
-<div class="modal fade" id="record-excel-upload-modal" tabindex="-1" aria-labelledby="record-excel-upload-title" aria-hidden="true">
+<div class="modal" id="record-excel-upload-modal" tabindex="-1" aria-labelledby="record-excel-upload-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="record-excel-upload-form">
             <div class="modal-header">

@@ -9,7 +9,7 @@
 <c:set var="isModify" value="${not empty hrData}"/>
 <%-- 저장 / 삭제는 Admin 만. Advanced 는 입력칸을 막고 닫기 버튼만 둔다 --%>
 <sec:authorize access="principal.isAdmin()" var="editable"/>
-<div class="modal fade" id="hr-form-modal" tabindex="-1" aria-labelledby="hr-form-title" aria-hidden="true">
+<div class="modal" id="hr-form-modal" tabindex="-1" aria-labelledby="hr-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="hr-form" data-editable="${editable}" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${hrData.idx}'/>">

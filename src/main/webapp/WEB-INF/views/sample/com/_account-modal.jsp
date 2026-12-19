@@ -4,7 +4,7 @@
      mode=request 이면 제목이 '계정 등록 요청' (로그인 화면), 아니면 'My Account' (사이드 메뉴).
      Team / Region 선택에 따라 아래 항목이 켜지고 선택 값이 바뀐다. 저장은 동작하지 않는 정적 화면. --%>
 <c:set var="title" value="${param.mode eq 'request' ? '계정 등록 요청' : 'My Account'}"/>
-<div class="modal fade" id="accountModal" tabindex="-1" aria-labelledby="accountModalTitle" aria-hidden="true">
+<div class="modal" id="accountModal" tabindex="-1" aria-labelledby="accountModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="accountForm" novalidate>
             <div class="modal-header">

@@ -35,6 +35,7 @@
         const fitToWrapper = option.width === undefined && !!wrapper;
 
         // 감싼 영역의 너비. 소수점은 내림 (올림되면 1px 넘쳐 스크롤이 생긴다)
+        // getBoundingClientRect 요소가 화면에서 차지하는 사각형의 위치와 크기를 돌려주는 브라우저 기본 함수
         const wrapperWidth = () => Math.floor(wrapper.getBoundingClientRect().width);
         if (fitToWrapper) option.width = wrapperWidth();
 
@@ -44,11 +45,14 @@
         // (처음 너비로 고정해 두면 영역이 좁아졌을 때 그리드가 넘쳐 아래에 가로 스크롤이 생긴다)
         if (fitToWrapper) {
             let lastWidth = option.width;
+
+            // 특정 요소의 크기가 바뀔 때마다 콜백을 불러 주는 브라우저 기본 API
             new ResizeObserver(() => {
                 const width = wrapperWidth();
                 if (!width || width === lastWidth || grid.isDestroyed) return;   // 숨겨진 상태(0)는 건너뜀
                 lastWidth = width;
                 grid.updateSettings({ width: width });
+
             }).observe(wrapper);
         }
         // cells 콜백이 인스턴스를 참조하는 경우 처음 그릴 땐 인스턴스가 없으므로 한 번 더 그림

@@ -4,7 +4,7 @@
      car 가 있으면 수정이고 삭제 버튼이 나온다. 사용자를 검색해 확인한 뒤 저장하면 그 사용자를 새로 배정한다.
      저장 / 삭제 뒤에는 siemens.modal.close(팝업, true) 로 닫고, 화면이 목록을 다시 조회한다. --%>
 <c:set var="isModify" value="${not empty car}"/>
-<div class="modal fade" id="car-form-modal" tabindex="-1" aria-labelledby="car-form-title" aria-hidden="true">
+<div class="modal" id="car-form-modal" tabindex="-1" aria-labelledby="car-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="car-form" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${car.idx}'/>">

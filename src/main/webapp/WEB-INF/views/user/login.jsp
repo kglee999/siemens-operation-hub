@@ -50,13 +50,11 @@
 
         // SSO(Entra ID) 로그인은 아직 연결 전이다 (CS Webtool 의 /callback/sso/user 는 옮기지 않았다)
         document.getElementById('login-btn-sso').addEventListener('click', function () {
-
             siemens.alert('SSO 로그인은 아직 연결되지 않았습니다.');
         });
 
         // 계정 등록 요청 팝업
         document.getElementById('login-btn-account').addEventListener('click', function (e) {
-
             e.preventDefault();
             siemens.modal.open('/sample/com/account-form', { mode: 'request' });
         });

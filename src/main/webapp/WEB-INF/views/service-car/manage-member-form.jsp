@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- 차량 사용자 처분/종료 팝업 (CS Webtool serviceCar/serviceCar_manage_user_add.jsp). /service-car/manage/member/form 이 돌려주는 조각.
      기간을 바꾸면 그 기간 밖의 운행기록이, 사용자를 삭제하면 그 사용자의 운행기록이 모두 삭제된다. --%>
-<div class="modal fade" id="car-member-form-modal" tabindex="-1" aria-labelledby="car-member-form-title" aria-hidden="true">
+<div class="modal" id="car-member-form-modal" tabindex="-1" aria-labelledby="car-member-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="car-member-form" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${member.idx}'/>">

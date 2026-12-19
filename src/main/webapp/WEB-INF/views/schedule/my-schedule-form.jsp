@@ -6,7 +6,7 @@
      (ScheduleType 의 formOption, 컨트롤러가 폼의 data-rules 에 JSON 으로 넣는다)과 앞 항목의 선택으로 정해진다.
      숨긴 항목의 입력은 꺼(disabled) 두므로 확인 표와 저장 값에서 빠진다. --%>
 <c:set var="isModify" value="${not empty schedule}"/>
-<div class="modal fade" id="my-schedule-form-modal" tabindex="-1" aria-labelledby="my-schedule-form-title" aria-hidden="true">
+<div class="modal" id="my-schedule-form-modal" tabindex="-1" aria-labelledby="my-schedule-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form class="modal-content sched-form" id="my-schedule-form" data-rules="<c:out value='${rulesJson}'/>" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${schedule.idx}'/>">
@@ -421,7 +421,7 @@
 
 <%-- 저장 확인 팝업: [저장]을 누르면 입력한 내용을 표로 보여 주고 저장할지 묻는다 (등록 팝업 위, siemens.modal.stack).
      표는 스크립트가 폼 값으로 채운다 (값이 없는 항목과 숨긴 항목은 뺀다) --%>
-<div class="modal fade" id="my-schedule-form-confirm-modal" tabindex="-1" aria-labelledby="my-schedule-form-confirm-title" aria-hidden="true">
+<div class="modal" id="my-schedule-form-confirm-modal" tabindex="-1" aria-labelledby="my-schedule-form-confirm-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm sched-confirm-dialog">
         <div class="modal-content">
             <div class="modal-header">

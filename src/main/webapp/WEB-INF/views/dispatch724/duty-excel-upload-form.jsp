@@ -1,7 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
-<div class="modal fade" id="duty-excel-upload-modal" tabindex="-1" aria-labelledby="duty-excel-upload-title" aria-hidden="true">
+<div class="modal" id="duty-excel-upload-modal" tabindex="-1" aria-labelledby="duty-excel-upload-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <form class="modal-content" id="duty-excel-upload-form">
             <div class="modal-header">

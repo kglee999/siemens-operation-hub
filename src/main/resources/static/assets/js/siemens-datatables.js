@@ -4,7 +4,6 @@
     'use strict';
 
     const siemens = window.siemens = window.siemens || {};
-
     const escapeHtml = value => siemens.util.escapeHtml(value);
 
     // ===========================================================================
@@ -103,10 +102,10 @@
     // ===========================================================================
     // 입력 칸의 공통 속성 (data-field, aria-label, disabled)
     function fieldAttributes(fieldOptions, rowData) {
-        const disabled = fieldOptions.disabled && fieldOptions.disabled(rowData);
-        return (fieldOptions.field ? ` data-field="${escapeHtml(fieldOptions.field)}"` : '') +
-            (fieldOptions.label ? ` aria-label="${escapeHtml(fieldOptions.label)}"` : '') +
-            (disabled ? ' disabled' : '');
+        const field = fieldOptions.field ? ` data-field="${escapeHtml(fieldOptions.field)}"` : '';
+        const label = fieldOptions.label ? ` aria-label="${escapeHtml(fieldOptions.label)}"` : '';
+        const disabled = fieldOptions.disabled && fieldOptions.disabled(rowData) ? ' disabled' : '';
+        return `${field}${label}${disabled}`;
     }
 
     // 기본 클래스 + 열 옵션 inputClass
@@ -133,17 +132,18 @@
         select: function (list, fieldOptions = {}) {
             return (value, type, rowData) => (type !== 'display' ? value
                 : `<select class="${fieldClass('form-select form-select-sm', fieldOptions)}" data-state="${escapeHtml(value)}"${fieldAttributes(fieldOptions, rowData)}>
-                       ${siemens.util.options(list, value, { blank: fieldOptions.blank })}
+                       ${siemens.util.options(list, value, fieldOptions.blank)}
                    </select>`);
         },
 
         // 셀 안의 입력 칸. fieldOptions: 위의 공통 옵션 + readonly, title
         input: function (fieldOptions = {}) {
+            const className = fieldClass('form-control form-control-sm', fieldOptions);
+            const readonly = fieldOptions.readonly ? ' readonly' : '';
+            const title = fieldOptions.title ? ` title="${escapeHtml(fieldOptions.title)}"` : '';
+
             return (value, type, rowData) => (type !== 'display' ? value
-                : `<input type="text" class="${fieldClass('form-control form-control-sm', fieldOptions)}" value="${escapeHtml(value)}"` +
-                fieldAttributes(fieldOptions, rowData) +
-                (fieldOptions.readonly ? ' readonly' : '') +
-                (fieldOptions.title ? ` title="${escapeHtml(fieldOptions.title)}"` : '') + '>');
+                : `<input type="text" class="${className}" value="${escapeHtml(value)}"${fieldAttributes(fieldOptions, rowData)}${readonly}${title}>`);
         }
     };
 
@@ -160,6 +160,7 @@
         const column = Array.isArray(declaration)
             ? Object.assign({ data: declaration[0], title: declaration[1] }, declaration[2])
             : Object.assign({}, declaration);
+
         // 열 옵션 filter: 이 열만 열 필터를 켜고(true) 끈다(false). 없으면 표 옵션 filter 를 따른다
         if (column.filter !== undefined) column.columnControl = column.filter ? COLUMN_FILTER : [];
 
@@ -171,6 +172,7 @@
                 disabled: column.disabled,
                 blank: column.blank
             });
+
             if (column.select) column.render = render.select(column.select, fieldOptions);
             else if (column.input) column.render = render.input(fieldOptions);
             else if (column.number) column.render = render.number();
@@ -218,6 +220,7 @@
         // 표 옵션 filter: 모든 열에 열 필터 (열 옵션 filter 가 있는 열은 그 값을 따른다)
         if (options.filter) dataTableOptions.columnControl = COLUMN_FILTER;
         if (dataTableOptions.columns) dataTableOptions.columns = dataTableOptions.columns.map(toColumn);
+
         // 열 제목 줄을 th 로 미리 만든다. 없으면 열 필터(ColumnControl)가 DataTables 보다 먼저 td 로 만들어
         // jambo_table 의 thead th 모양(제목 배경색 등)이 빠진다
         if (dataTableOptions.columns && !tableElement.querySelector(':scope > thead')) {

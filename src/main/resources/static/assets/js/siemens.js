@@ -80,9 +80,11 @@
 
             formData.forEach((value, name) => {
                 if (typeof value !== 'string') return;
+
                 const keys = name.replace(/\]/g, '').split(/[.[]/);     // 'items[0].code' → ['items', '0', 'code']
                 if (keys.some(key => key === '__proto__' || key === 'constructor' || key === 'prototype')) return;
                 let current = root;
+
                 keys.forEach((key, i) => {
                     if (i < keys.length - 1) {
                         if (!hasOwn(current, key) || typeof current[key] !== 'object') current[key] = /^\d*$/.test(keys[i + 1]) ? [] : {};
@@ -141,20 +143,25 @@
         if (error.type === 'network') return siemens.alert(messages.network);
 
         switch (error.status) {
-            case 401:   // 세션 만료(로그인 안 됨): 알림 뒤 로그인 화면으로. 여러 요청이 동시에 실패해도 한 번만 알림
+            // 세션 만료(로그인 안 됨): 알림 뒤 로그인 화면으로. 여러 요청이 동시에 실패해도 한 번만 알림
+            case 401:
                 if (sessionAlerted) return;
                 sessionAlerted = true;
                 await siemens.alert(messages.session);
                 location.href = siemens.url(siemens.config.loginUrl);
                 return;
-            case 403:   // 권한 없음: 서버가 준 안내 문구(없으면 기본 문구). 여러 요청이 함께 막혀도 알림은 하나만 띄운다
+
+            // 권한 없음: 서버가 준 안내 문구(없으면 기본 문구). 여러 요청이 함께 막혀도 알림은 하나만 띄운다
+            case 403:
                 if (sessionAlerted || forbiddenAlerted) return;
                 forbiddenAlerted = true;
                 await siemens.alert(message || messages.forbidden);
+
                 // 브라우저 알림 창이 떠 있는 동안 함께 실패한 요청들은 창이 닫힌 직후에 처리된다.
                 // 바로 풀면 그 요청들이 알림을 또 띄우므로 잠시(1초) 뒤에 푼다
                 setTimeout(() => { forbiddenAlerted = false; }, 1000);
                 return;
+
             case 404: return siemens.alert(messages.notFound);
             case 400: return siemens.alert(message || messages.invalid);
             default: return siemens.alert(message || messages.error);
@@ -205,9 +212,11 @@
         if (method === 'GET') {
             const query = siemens.converter.toParams(option.data).toString();
             if (query) url += (url.includes('?') ? '&' : '?') + query;
+
         } else if (option.contentType === 'multipart') {
             // Content-Type(경계 값 포함)은 브라우저가 붙이도록 비워 둔다
             body = new FormData(siemens.converter.toElement(option.data));
+
         } else {
             headers['Content-Type'] = 'application/json;charset=UTF-8';
             body = JSON.stringify(option.data);
@@ -311,17 +320,17 @@
     let dialogQueue = Promise.resolve();
 
     // 다른 모달 위에 띄우는 모달(메시지 모달, siemens.modal.stack)의 backdrop 을 아래 모달보다 위로 올린다.
-    // show.bs.modal 에서 부른다 (backdrop 은 그 뒤에 생기므로 다음 프레임에 찾는다)
+    // 모달을 띄운(show) 바로 뒤에 부른다: 방금 생긴 backdrop 이 맨 마지막에 있다
     function raiseBackdrop(className) {
-        requestAnimationFrame(() => {
-            const backdrops = document.querySelectorAll('.modal-backdrop');
-            if (backdrops.length) backdrops[backdrops.length - 1].classList.add(className);
-        });
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        if (backdrops.length) backdrops[backdrops.length - 1].classList.add(className);
     }
 
-    // 위에 뜬 모달이 닫힐 때 Bootstrap 이 지운 스크롤 잠금을, 아래에 열린 모달이 남아 있으면 되살린다
+    // 위에 뜬 모달이 닫힐 때 Bootstrap 이 지운 스크롤 잠금(body 의 modal-open, overflow: hidden)을, 아래에 열린 모달이 남아 있으면 되살린다
     function restoreModalOpen() {
-        if (document.querySelector('.modal.show')) document.body.classList.add('modal-open');
+        if (!document.querySelector('.modal.show')) return;
+        document.body.classList.add('modal-open');
+        document.body.style.overflow = 'hidden';
     }
 
     function dialog(message, withCancel) {
@@ -334,31 +343,39 @@
         // 모달 틀은 include/message-modal.jsp 의 <template> (head.jsp 가 모든 화면에 넣는다). 띄울 때마다 복사한다
         const template = document.getElementById('siemens-message-modal');
         const box = template.content.firstElementChild.cloneNode(true);
+
         box.setAttribute('role', withCancel ? 'alertdialog' : 'dialog');
         if (!withCancel) box.querySelector('[data-result="false"]').remove();
+
         // 메시지는 글자로만 넣는다 (서버 문구에 HTML 이 있어도 실행되지 않게). 줄바꿈(\n)은 CSS(pre-line)로 보인다
         box.querySelector('.siemens-dialog-message').textContent = siemens.util.nvl(message, '');
         document.body.append(box);
 
         let result = !withCancel;   // Esc / X 로 닫으면 alert 는 확인, confirm 은 취소
         const modal = new bootstrap.Modal(box, { backdrop: 'static', keyboard: true });
+
         box.addEventListener('click', event => {
             const button = event.target.closest('[data-result]');
             if (!button) return;
             result = button.dataset.result === 'true';
             modal.hide();
         });
+
         box.addEventListener('keydown', event => {
-            if (event.key !== 'Enter' || event.isComposing) return;
+            // 버튼에 포커스가 있으면 그 버튼이 눌린다 (취소에서 Enter 는 취소). 그 밖에서는 Enter 가 확인
+            if (event.key !== 'Enter' || event.isComposing || event.target.closest('button')) return;
             event.preventDefault();
             result = true;
             modal.hide();
         });
+
+        // bootstrap modal event 모달창이 보여질 때
         box.addEventListener('shown.bs.modal', () => box.querySelector('[data-result="true"]').focus());
-        box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-dialog-backdrop'));
-        // 닫기 애니메이션이 끝나는 이벤트(hidden.bs.modal)를 await 할 수 있게 Promise 로 감싼다. show 를 부르기 전에 걸어 둔다
+        // 사용자가 닫을 때(hidden.bs.modal)까지 기다릴 수 있게 그 이벤트를 Promise 로 감싼다. show 를 부르기 전에 걸어 둔다
         const hidden = new Promise(resolve => box.addEventListener('hidden.bs.modal', resolve, { once: true }));
         modal.show();
+        
+        raiseBackdrop('siemens-dialog-backdrop');
         await hidden;
 
         modal.dispose();
@@ -380,37 +397,10 @@
     // ===========================================================================
     // siemens.modal  (gb-siemens modal_show)
     // ===========================================================================
-    // 모달과, 그 모달을 담고 있던 칸(.siemens-modal-holder)을 지우고, open 에서 받은 onClose 콜백을 한 번 부른다 (close 로 넘긴 결과를 인자로).
-    // onClose 와 결과는 모달 요소에 붙여 둔다 (box.siemensOnClose, box.siemensResult). 모달은 한 번에 하나만 열린다
-    function removeModal(box) {
-        const instance = bootstrap.Modal.getInstance(box);
-        if (instance) instance.dispose();
-        (box.closest('.siemens-modal-holder') || box).remove();
-
-        const onClose = box.siemensOnClose;
-        const result = box.siemensResult;
-        delete box.siemensOnClose;      // 두 번 불리지 않도록
-        delete box.siemensResult;
-        if (onClose) onClose(result);
-    }
-
-    // #modal_area 에 떠 있는 모달
-    function openModal() {
-        return document.querySelector('#modal_area .modal');
-    }
-
     siemens.modal = {
-        // 서버에서 모달 HTML(.modal 요소)을 GET 으로 받아 #modal_area 에 넣고 띄운다. 이미 열린 모달은 닫고 연다. 닫히면 DOM 에서 제거.
-        // Promise<모달 요소>.  options: {
-        //   onClose: function (result)  팝업이 닫혀 DOM 에서 지워진 뒤 한 번 불린다 (닫기 버튼, X, Esc, close 모두).
-        //            result 는 팝업 안에서 siemens.modal.close(box, result) 로 넘긴 값이고, 그냥 닫았으면 undefined
-        // }
-        // 배경을 눌러도 닫히지 않는다 (backdrop: 'static').
-        // 예) const box = await siemens.modal.open('/adm/holiday/addForm', { seq: 3 }); box.querySelector('input').focus();
-        //     siemens.modal.open('/admin/hr-table/form', { idx: 3 }, { onClose: saved => { if (saved) table.reload(); } })
         open: async function (url, params, { onClose = null } = {}) {
             const html = await fetch({ url, data: params, dataType: 'html' });
-            await siemens.modal.close();
+            siemens.modal.close();
 
             // 모달을 넣을 칸(#modal_area). 없으면 body 끝에 만든다
             let area = document.getElementById('modal_area');
@@ -438,34 +428,30 @@
                 holder.remove();
                 throw new Error('응답에 .modal 요소가 없습니다: ' + url);
             }
-            if (typeof onClose === 'function') box.siemensOnClose = onClose;
-            box.addEventListener('hidden.bs.modal', event => { if (event.target === box) removeModal(box); });
-            bootstrap.Modal.getOrCreateInstance(box, { backdrop: 'static' }).show();
+            const modal = new bootstrap.Modal(box, { backdrop: 'static' });
+
+            // 닫히면 (닫기 버튼, X, Esc, close) 조각을 지우고 onClose 를 부른다. 팝업 안에 겹쳐 띄운 모달이 닫힌 것은 무시한다
+            box.addEventListener('hidden.bs.modal', event => {
+                if (event.target !== box) return;
+                modal.dispose();
+                holder.remove();
+                if (onClose) onClose(box.siemensResult);
+            });
+
+            modal.show();
             return box;
         },
 
-        // 열린 모달을 닫는다 (모달 안에서 저장 완료 후 호출). 특정 모달을 닫으려면 그 요소를 넘긴다.
-        // result: open 의 onClose 콜백에 넘길 값 (예: 저장했으면 true). Promise<void>: 완전히 닫힌 뒤(onClose 가 불린 뒤) resolve
-        // 예) await siemens.modal.close(box, true);
-        close: async function (target, result) {
-            const box = target ? siemens.converter.toElement(target) : openModal();
+        // 열린 팝업을 닫는다 (팝업 안에서 저장 완료 후 호출). target 을 생략하면 #modal_area 에 떠 있는 팝업.
+        // result: open 의 onClose 콜백에 넘길 값 (예: 저장했으면 true).
+        // 애니메이션이 없어 이 함수가 끝나면 팝업은 이미 지워졌고 onClose 도 불린 뒤다
+        // 예) siemens.modal.close(box, true);
+        close: function (target, result) {
+            const box = siemens.converter.toElement(target || '#modal_area .modal');
             if (!box) return;
-            if (result !== undefined) box.siemensResult = result;
 
-            const instance = bootstrap.Modal.getInstance(box);
-            // Bootstrap 모달이 아니면 바로 지운다. 뜨는 중인 모달은 show 클래스가 아직 없어도 바로 지우면 안 된다
-            // (Bootstrap 이 뜨기 마무리를 하다 오류가 난다) → 아래에서 다 뜬 뒤에 닫는다
-            if (!instance) {
-                removeModal(box);
-                return;
-            }
-            // 닫기 애니메이션이 끝나는 이벤트(hidden.bs.modal)를 await 할 수 있게 Promise 로 감싼다. hide 를 부르기 전에 걸어 둔다
-            const hidden = new Promise(resolve => box.addEventListener('hidden.bs.modal', resolve, { once: true }));
-            // 뜨는 중(애니메이션)에는 Bootstrap 이 hide 를 무시한다. 그 경우에는 다 뜬 뒤에 다시 닫는다
-            // (팝업을 열자마자 저장해서 바로 닫는 경우에 팝업이 남지 않도록)
-            box.addEventListener('shown.bs.modal', () => instance.hide(), { once: true });
-            instance.hide();
-            await hidden;
+            box.siemensResult = result;
+            bootstrap.Modal.getOrCreateInstance(box).hide();
         },
 
         // 열린 팝업 위에 모달을 하나 더 띄운다 (팝업 안의 입력 창 등). open 은 열린 모달을 닫으므로 겹쳐 띄울 때는 이것을 쓴다.
@@ -477,13 +463,15 @@
             const box = siemens.converter.toElement(target);
             box.classList.add('siemens-modal-stacked');
             const modal = bootstrap.Modal.getOrCreateInstance(box, { backdrop: 'static' });
+
+            // 사용자가 닫을 때(hidden.bs.modal)까지 기다릴 수 있게 그 이벤트를 Promise 로 감싼다
             return new Promise(resolve => {
-                box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-modal-stacked-backdrop'), { once: true });
                 box.addEventListener('hidden.bs.modal', () => {
                     restoreModalOpen();
                     resolve();
                 }, { once: true });
                 modal.show();
+                raiseBackdrop('siemens-modal-stacked-backdrop');
             });
         }
     };
@@ -507,7 +495,8 @@
             document.body.appendChild(link);
             link.click();
             link.remove();
-            // 클릭 직후 지우면 일부 브라우저에서 저장이 끊기므로 잠시 뒤에 해제한다
+
+            // URL.revokeObjectURL(url)은 URL.createObjectURL()로 만든 blob: URL을 해제하는 브라우저 API
             setTimeout(() => URL.revokeObjectURL(href), 10000);
         }
     };
@@ -516,10 +505,15 @@
     // siemens.form
     // ===========================================================================
     siemens.form = {
-        // 폼 → 객체. 같은 이름이 여러 개면 배열. 예) siemens.form.toObject('#searchForm')
+        // 폼 데이터를 객체로 변환
         toObject: function (form) {
             const object = {};
-            new FormData(siemens.converter.toElement(form)).forEach((value, key) => { object[key] = key in object ? [].concat(object[key], value) : value; });
+
+            const formData = new FormData(siemens.converter.toElement(form));
+            // 배열이면 배열 처리. 아니면 일반 처리
+            formData.forEach((val, key) => {
+                object[key] = key in object ? [].concat(object[key], val) : val;
+            });
             return object;
         },
 
@@ -541,9 +535,11 @@
         // 예) siemens.form.enable(form.elements.region, team === 'CSE')
         enable: function (fields, on) {
             const list = fields instanceof Element ? [fields] : Array.from(fields || []);
+
             list.forEach(field => {
                 field.disabled = !on;
                 if (on) return;
+
                 if (field.type === 'checkbox' || field.type === 'radio') field.checked = false;
                 else field.value = '';
             });
@@ -576,12 +572,12 @@
         const month = input.getAttribute('type') === 'month';
         const pattern = month ? 'yyyy-MM' : 'yyyy-MM-dd';
 
-        const label = format ||
-            (date => date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월' + (month ? '' : ' ' + date.getDate() + '일'));
+        const label = format || (date => date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월' + (month ? '' : ' ' + date.getDate() + '일'));
 
         function set(value) {
             const date = value instanceof Date ? value : siemens.util.parseDate(value);
             if (!date) return;
+
             input.value = siemens.util.formatDate(date, pattern);
             if (text) text.textContent = label(date, input.value);
             if (onChange) onChange(input.value, date);
@@ -596,8 +592,10 @@
                 if (month) date.setMonth(date.getMonth() + step, 1);
                 else date.setDate(date.getDate() + step);
                 set(date);
+
             } else if (event.target.closest('label') && input.showPicker) {
                 event.preventDefault();
+
                 try {
                     input.showPicker();
                 } catch (error) {
@@ -647,6 +645,7 @@
         parseDate: function (value) {
             const match = /^(\d{4})-?(\d{2})(?:-?(\d{2}))?$/.exec(String(siemens.util.nvl(value, '')).trim());
             if (!match) return null;
+
             const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3] || 1));
             return isNaN(date) ? null : date;
         },
@@ -660,19 +659,36 @@
 
         // HTML 이스케이프. innerHTML 로 서버 데이터를 넣을 때 사용
         escapeHtml: function (value) {
-            return String(siemens.util.nvl(value, ''))
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            const str = String(siemens.util.nvl(value, ''))
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
+
+            return str;
         },
 
-        // option 태그 HTML. 값은 이스케이프한다. selected 와 같은 값이 선택되고, blank: true 면 맨 앞에 빈 항목.
-        // 예) select.innerHTML = siemens.util.options(['PM', 'TS'], row.type, { blank: true })
-        options: function (list, selected, { blank = false } = {}) {
-            const blankOption = blank ? `<option value="">${blank === true ? '' : siemens.util.escapeHtml(blank)}</option>` : '';
-            return blankOption + (list || []).map(value => {
-                const isSelected = String(siemens.util.nvl(value, '')) === String(siemens.util.nvl(selected, ''));
-                return `<option${isSelected ? ' selected' : ''}>${siemens.util.escapeHtml(value)}</option>`;
-            }).join('');
+        // option 태그 HTML. 값은 이스케이프한다. selected 와 같은 값이 선택되고, blank 가 true 면 맨 앞에 빈 항목 (글자를 주면 그 글자의 빈 항목).
+        // 예) select.innerHTML = siemens.util.options(['PM', 'TS'], row.type, true)
+        options: function (list, selected, blank) {
+            const selectedValue = String(siemens.util.nvl(selected, ''));
+            let html = '';
+
+            // 맨 앞의 빈 항목. blank 가 true 면 글자 없이, 글자면 그 글자를 보여 준다
+            if (blank) {
+                const blankLabel = blank === true ? '' : siemens.util.escapeHtml(blank);
+                html += `<option value="">${blankLabel}</option>`;
+            }
+
+            // 목록의 값마다 option 하나. selected 와 같은 값에 selected 를 붙인다 (숫자와 글자도 같게 보도록 글자로 바꿔 비교)
+            (list || []).forEach(value => {
+                const isSelected = String(siemens.util.nvl(value, '')) === selectedValue;
+                const selectedAttribute = isSelected ? ' selected' : '';
+
+                html += `<option${selectedAttribute}>${siemens.util.escapeHtml(value)}</option>`;
+            });
+            return html;
         },
 
         // 연속 호출을 wait(ms) 뒤 한 번만 실행 (검색어 입력, resize 등)

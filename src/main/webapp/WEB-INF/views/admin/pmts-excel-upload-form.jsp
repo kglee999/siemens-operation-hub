@@ -4,7 +4,7 @@
      PmtsController 의 /admin/pmts/excel-upload-form 이 돌려주는 조각이고, 화면(pmts.jsp)에서 siemens.modal.open 으로 연다.
      CS Webtool 과 같이 업로드가 끝나면 완료 알림만 띄우고 팝업은 그대로 두며, 팝업이 닫히면 화면(pmts.jsp)이 open 의 onClose 콜백으로 목록을 다시 조회한다.
      업로드한 엑셀의 내용이 잘못됐으면(HTTP 400) 알림 없이 업로드 결과에 오류 목록(data: ["...", ...], 파일을 읽지 못한 경우는 문구 하나)이 나오고, 아무것도 저장되지 않는다. --%>
-<div class="modal fade" id="pmts-excel-upload-modal" tabindex="-1" aria-labelledby="pmts-excel-upload-title" aria-hidden="true">
+<div class="modal" id="pmts-excel-upload-modal" tabindex="-1" aria-labelledby="pmts-excel-upload-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="pmts-excel-upload-form">
             <div class="modal-header">

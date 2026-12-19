@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- 운행기록부 입력 팝업 (CS Webtool serviceCar/serviceCar_record_add.jsp). /service-car/record/form 이 돌려주는 조각.
      주행 전 계기판 거리는 차량이 처음 배정된 날(firstDay)에만 나온다. 저장 뒤에는 siemens.modal.close(팝업, true) 로 닫는다. --%>
-<div class="modal fade" id="record-form-modal" tabindex="-1" aria-labelledby="record-form-title" aria-hidden="true">
+<div class="modal" id="record-form-modal" tabindex="-1" aria-labelledby="record-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" id="record-form" novalidate>
             <input type="hidden" name="memberIdx" value="<c:out value='${record.memberIdx}'/>">
