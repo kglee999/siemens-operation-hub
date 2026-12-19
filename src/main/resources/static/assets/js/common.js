@@ -15,6 +15,7 @@
 
     function writePref(value) {
         try {
+            // 로컬 스토리지에 데이터 저장
             localStorage.setItem(STORAGE_KEY, value);
         } catch (e) {
             // 저장 불가 시 무시
@@ -107,6 +108,7 @@
         });
     }
 
+    // 공통 스크립트 로드
     document.addEventListener('DOMContentLoaded', function () {
         initSidebarToggle();
         markCurrentMenu();

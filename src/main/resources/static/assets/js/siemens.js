@@ -330,41 +330,41 @@
         return run;
     }
 
-    function showDialog(message, withCancel) {
-        return new Promise(resolve => {
-            // 모달 틀은 include/message-modal.jsp 의 <template> (head.jsp 가 모든 화면에 넣는다). 띄울 때마다 복사한다
-            const template = document.getElementById('siemens-message-modal');
-            const box = template.content.firstElementChild.cloneNode(true);
-            box.setAttribute('role', withCancel ? 'alertdialog' : 'dialog');
-            if (!withCancel) box.querySelector('[data-result="false"]').remove();
-            // 메시지는 글자로만 넣는다 (서버 문구에 HTML 이 있어도 실행되지 않게). 줄바꿈(\n)은 CSS(pre-line)로 보인다
-            box.querySelector('.siemens-dialog-message').textContent = siemens.util.nvl(message, '');
-            document.body.append(box);
+    async function showDialog(message, withCancel) {
+        // 모달 틀은 include/message-modal.jsp 의 <template> (head.jsp 가 모든 화면에 넣는다). 띄울 때마다 복사한다
+        const template = document.getElementById('siemens-message-modal');
+        const box = template.content.firstElementChild.cloneNode(true);
+        box.setAttribute('role', withCancel ? 'alertdialog' : 'dialog');
+        if (!withCancel) box.querySelector('[data-result="false"]').remove();
+        // 메시지는 글자로만 넣는다 (서버 문구에 HTML 이 있어도 실행되지 않게). 줄바꿈(\n)은 CSS(pre-line)로 보인다
+        box.querySelector('.siemens-dialog-message').textContent = siemens.util.nvl(message, '');
+        document.body.append(box);
 
-            let result = !withCancel;   // Esc / X 로 닫으면 alert 는 확인, confirm 은 취소
-            const modal = new bootstrap.Modal(box, { backdrop: 'static', keyboard: true });
-            box.addEventListener('click', event => {
-                const button = event.target.closest('[data-result]');
-                if (!button) return;
-                result = button.dataset.result === 'true';
-                modal.hide();
-            });
-            box.addEventListener('keydown', event => {
-                if (event.key !== 'Enter' || event.isComposing) return;
-                event.preventDefault();
-                result = true;
-                modal.hide();
-            });
-            box.addEventListener('shown.bs.modal', () => box.querySelector('[data-result="true"]').focus());
-            box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-dialog-backdrop'));
-            box.addEventListener('hidden.bs.modal', () => {
-                modal.dispose();
-                box.remove();
-                restoreModalOpen();
-                resolve(result);
-            });
-            modal.show();
+        let result = !withCancel;   // Esc / X 로 닫으면 alert 는 확인, confirm 은 취소
+        const modal = new bootstrap.Modal(box, { backdrop: 'static', keyboard: true });
+        box.addEventListener('click', event => {
+            const button = event.target.closest('[data-result]');
+            if (!button) return;
+            result = button.dataset.result === 'true';
+            modal.hide();
         });
+        box.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.isComposing) return;
+            event.preventDefault();
+            result = true;
+            modal.hide();
+        });
+        box.addEventListener('shown.bs.modal', () => box.querySelector('[data-result="true"]').focus());
+        box.addEventListener('show.bs.modal', () => raiseBackdrop('siemens-dialog-backdrop'));
+        // 닫기 애니메이션이 끝나는 이벤트(hidden.bs.modal)를 await 할 수 있게 Promise 로 감싼다. show 를 부르기 전에 걸어 둔다
+        const hidden = new Promise(resolve => box.addEventListener('hidden.bs.modal', resolve, { once: true }));
+        modal.show();
+        await hidden;
+
+        modal.dispose();
+        box.remove();
+        restoreModalOpen();
+        return result;
     }
 
     // 알림. 예) await siemens.alert('저장되었습니다.');
@@ -668,8 +668,11 @@
         // option 태그 HTML. 값은 이스케이프한다. selected 와 같은 값이 선택되고, blank: true 면 맨 앞에 빈 항목.
         // 예) select.innerHTML = siemens.util.options(['PM', 'TS'], row.type, { blank: true })
         options: function (list, selected, { blank = false } = {}) {
-            return (blank ? '<option value="">' + (blank === true ? '' : siemens.util.escapeHtml(blank)) + '</option>' : '') + (list || []).map(value =>
-                '<option' + (String(siemens.util.nvl(value, '')) === String(siemens.util.nvl(selected, '')) ? ' selected' : '') + '>' + siemens.util.escapeHtml(value) + '</option>').join('');
+            const blankOption = blank ? `<option value="">${blank === true ? '' : siemens.util.escapeHtml(blank)}</option>` : '';
+            return blankOption + (list || []).map(value => {
+                const isSelected = String(siemens.util.nvl(value, '')) === String(siemens.util.nvl(selected, ''));
+                return `<option${isSelected ? ' selected' : ''}>${siemens.util.escapeHtml(value)}</option>`;
+            }).join('');
         },
 
         // 연속 호출을 wait(ms) 뒤 한 번만 실행 (검색어 입력, resize 등)

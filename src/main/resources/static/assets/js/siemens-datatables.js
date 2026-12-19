@@ -104,8 +104,8 @@
     // 입력 칸의 공통 속성 (data-field, aria-label, disabled)
     function fieldAttributes(fieldOptions, rowData) {
         const disabled = fieldOptions.disabled && fieldOptions.disabled(rowData);
-        return (fieldOptions.field ? ' data-field="' + escapeHtml(fieldOptions.field) + '"' : '') +
-            (fieldOptions.label ? ' aria-label="' + escapeHtml(fieldOptions.label) + '"' : '') +
+        return (fieldOptions.field ? ` data-field="${escapeHtml(fieldOptions.field)}"` : '') +
+            (fieldOptions.label ? ` aria-label="${escapeHtml(fieldOptions.label)}"` : '') +
             (disabled ? ' disabled' : '');
     }
 
@@ -119,7 +119,7 @@
     const render = {
         // 긴 글자를 줄이고 마우스를 올리면 전체를 보여 준다 (title)
         ellipsis: function () {
-            return (value, type) => (type !== 'display' ? value : '<span title="' + escapeHtml(value) + '">' + escapeHtml(value) + '</span>');
+            return (value, type) => (type !== 'display' ? value : `<span title="${escapeHtml(value)}">${escapeHtml(value)}</span>`);
         },
 
         // 숫자에 천 단위 쉼표. 값이 없으면 빈칸
@@ -132,18 +132,18 @@
         // fieldOptions: 위의 공통 옵션 + blank(true | '선택')
         select: function (list, fieldOptions = {}) {
             return (value, type, rowData) => (type !== 'display' ? value
-                : '<select class="' + fieldClass('form-select form-select-sm', fieldOptions) + '" data-state="' + escapeHtml(value) + '"' +
-                fieldAttributes(fieldOptions, rowData) + '>' +
-                siemens.util.options(list, value, { blank: fieldOptions.blank }) + '</select>');
+                : `<select class="${fieldClass('form-select form-select-sm', fieldOptions)}" data-state="${escapeHtml(value)}"${fieldAttributes(fieldOptions, rowData)}>
+                       ${siemens.util.options(list, value, { blank: fieldOptions.blank })}
+                   </select>`);
         },
 
         // 셀 안의 입력 칸. fieldOptions: 위의 공통 옵션 + readonly, title
         input: function (fieldOptions = {}) {
             return (value, type, rowData) => (type !== 'display' ? value
-                : '<input type="text" class="' + fieldClass('form-control form-control-sm', fieldOptions) + '" value="' + escapeHtml(value) + '"' +
+                : `<input type="text" class="${fieldClass('form-control form-control-sm', fieldOptions)}" value="${escapeHtml(value)}"` +
                 fieldAttributes(fieldOptions, rowData) +
                 (fieldOptions.readonly ? ' readonly' : '') +
-                (fieldOptions.title ? ' title="' + escapeHtml(fieldOptions.title) + '"' : '') + '>');
+                (fieldOptions.title ? ` title="${escapeHtml(fieldOptions.title)}"` : '') + '>');
         }
     };
 
