@@ -20,7 +20,7 @@
                         <ul class="child_menu">
                             <li><a href="<c:url value='/schedule/my'/>">My Schedule</a></li>
                             <li><a href="<c:url value='/sample/egn/schedule-all'/>">Team Schedule</a></li>
-                            <li><a href="<c:url value='/sample/egn/real'/>">Real-time Monitor</a></li>
+                            <li><a href="<c:url value='/schedule/real-time'/>">Real-time Monitor</a></li>
                         </ul>
                     </div>
                 </li>

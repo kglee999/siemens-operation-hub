@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- Real-time 모니터링: 사람 (siemens_hr_data) 과 그 날의 스케쥴 (siemens_schedule). 삭제된 사람 / 스케쥴은 뺀다 -->
+<mapper namespace="com.operation.hub.schedule.mapper.RealTimeMapper">
+
+    <!-- 조직설정 조건 (RealTimeCondition). h: 사람 -->
+    <sql id="condition">
+        <if test="team != null and team != ''">
+           and h.team = #{team}
+        </if>
+        <if test="region != null and region != ''">
+           and h.region = #{region}
+        </if>
+        <if test="mainModality != null and mainModality != ''">
+           and h.main_modality = #{mainModality}
+        </if>
+    </sql>
+
+    <!-- 화면의 줄이 되는 사람. pmts: 조회한 날짜가 속한 달의 PM / TS (siemens_pmts).
+         정렬은 CS Webtool 과 같이 Team, Region, PM/TS (TS 먼저), 이름 -->
+    <select id="findUserList" parameterType="RealTimeCondition" resultType="RealTimeUser">
+        select h.idx
+             , h.kor_name
+             , h.team
+             , h.region
+             , p.pmts
+          from siemens_hr_data h
+          left join siemens_pmts p on p.hr_idx = h.idx and p.year = left(#{date}, 4) and p.month = substring(#{date}, 5, 2)
+         where h.discarded = 0
+           and h.kor_name is not null
+           and h.kor_name != ''
+        <include refid="condition"/>
+         order by h.team, h.region, p.pmts desc, h.kor_name, h.idx
+    </select>
+
+    <!-- 그 날에 걸치는 스케쥴 (기간 겹침 조건: idx_schedule_date). 숨김(status = 1)도 등록(0)과 같이 보여 주고, 취소(2)한 것만 뺀다.
+         admin_name: admin 이 대신 올린 스케쥴이면 그 admin 의 한글 이름 -->
+    <select id="findScheduleList" parameterType="RealTimeCondition" resultType="RealTimeSchedule">
+    <![CDATA[
+        select s.idx
+             , s.hr_idx
+             , s.team
+             , s.start_date
+             , s.end_date
+             , s.start_time
+             , s.end_time
+             , s.travel_to
+             , s.arrival_to
+             , s.work_type
+             , s.service
+             , s.stand_by
+             , s.equipment_name
+             , s.hospital_name
+             , s.description
+             , (select a.kor_name from siemens_hr_data a where a.idx = s.admin_hr_idx) as admin_name
+             , s.updated_at
+          from siemens_schedule s
+          join siemens_hr_data h on h.idx = s.hr_idx and h.discarded = 0
+         where s.discarded = 0
+           and s.status in (0, 1)
+           and s.end_date >= #{date}
+           and s.start_date <= #{date}
+    ]]>
+        <include refid="condition"/>
+         order by s.hr_idx, s.start_date, s.start_time, s.idx
+    </select>
+</mapper>

@@ -33,6 +33,35 @@ public class ScheduleType {
         }
     }
 
+    // Real-time 모니터링의 일정 종류 (CS Webtool SCHEDULE_TYPE 의 eventType). 화면이 이 이름으로 색을 정한다. title 은 일정 글자의 앞부분
+    @Getter
+    public enum EventType {
+        WORKING("Service"),
+        TRAV_TO("Service, Travel to"),
+        OSR("Service, OSR"),
+        OFFICE_STANDBY("Office(Standby)"),
+        OFFICE_NOT_STANDBY("Office(Standby불가)"),
+        COMPEN("Compen"),
+        LEAVE("Training & Leave");
+
+        private final String title;
+
+        EventType(String title) {
+            this.title = title;
+        }
+
+        // 스케쥴의 Work Type / 팀 / Standby 로 일정 종류를 정한다.
+        // Service 는 CSE / RSC 팀이면 OSR 이고 그 밖은 Working (CS Webtool 과 같다), Office / Mobile Work 는 Non-Standby(2) 일 때만 Standby불가
+        public static EventType of(String workType, String team, Integer standBy) {
+            if (WorkType.SERVICE.getCode().equals(workType)) return "CSE".equals(team) || "RSC".equals(team) ? OSR : WORKING;
+            if (WorkType.COMPEN.getCode().equals(workType)) return COMPEN;
+            if (WorkType.OFFICE.getCode().equals(workType) || WorkType.MOBILE_WORK.getCode().equals(workType)) {
+                return standBy != null && standBy == 2 ? OFFICE_NOT_STANDBY : OFFICE_STANDBY;
+            }
+            return LEAVE;
+        }
+    }
+
     // 등록 타입 (siemens_schedule.create_type): 어느 화면에서 등록했는지
     @Getter
     public enum CreateType {

@@ -1,0 +1,30 @@
+/* Real-time 모니터링 (schedule/real-time.jsp). CS Webtool egn_real.jsp 의 FullCalendar 리소스 타임라인 모양을 HTML/CSS 로 그린다:
+   이름 열 180px, 30분 한 칸 30px, 높이 600px, 테두리 #ddd.
+   일정은 색 막대에 흰 글자(12px, 줄 높이 15px, 높이와 겹칠 때 쌓는 위치는 assets/js/real-time.js), 현재시각은 빨간 선. 범례(.legend)와 색(bg-*)은 style.css */
+
+.real-time-date { width: 200px; }
+
+.real-time { --real-time-slot: 30px; --real-time-name: 180px; height: 600px; overflow: auto; border: 1px solid #ddd; background: #fff; }
+.real-time .real-time-inner { position: relative; width: calc(var(--real-time-name) + var(--real-time-slot) * 48); min-height: 100%; }
+.real-time .real-time-row { display: flex; border-bottom: 1px solid #ddd; }
+.real-time .real-time-name { position: sticky; left: 0; z-index: 2; flex: 0 0 var(--real-time-name); padding: 4px 8px; border-right: 1px solid #ddd; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.real-time .real-time-row:not(.real-time-head) .real-time-name { display: flex; align-items: center; }
+/* TS 엔지니어는 이름을 파란색으로 */
+.real-time .real-time-name.real-time-ts { color: #0067bd; }
+.real-time .real-time-head { position: sticky; top: 0; z-index: 4; background: #fff; }
+.real-time .real-time-head .real-time-name { z-index: 5; }
+.real-time .real-time-hours { display: flex; min-height: 0; }
+.real-time .real-time-hour { flex: 0 0 calc(var(--real-time-slot) * 2); padding: 4px 4px; border-left: 1px solid #ddd; white-space: nowrap; }
+.real-time .real-time-hour:first-child { border-left: 0; }
+/* 본문 트랙: 1시간마다 진한 선, 30분마다 옅은 선 */
+.real-time .real-time-track { position: relative; flex: 0 0 calc(var(--real-time-slot) * 48); min-height: 53px; box-sizing: border-box;
+  background-image: linear-gradient(to right, #ddd 1px, transparent 1px), linear-gradient(to right, #eee 1px, transparent 1px);
+  background-size: calc(var(--real-time-slot) * 2) 100%, var(--real-time-slot) 100%; background-position: -1px 0, -1px 0; }
+.real-time .real-time-head .real-time-track { background: none; min-height: 0; }
+.real-time .real-time-event { position: absolute; top: 2px; padding: 1px 3px; border-radius: 3px; color: #fff; font-size: 12px; line-height: 15px; white-space: pre; overflow: hidden; }
+.real-time .real-time-now { position: absolute; top: 0; bottom: 0; z-index: 1; width: 0; border-left: 1px solid #f00; pointer-events: none; }
+.real-time .real-time-empty { padding: 30px 0; text-align: center; color: #73879c; }
+/* 일정에 마우스를 올리면 나오는 팝오버 (body 에 붙는다). 글자는 일정 막대와 같은 12px */
+.real-time-popover { --bs-popover-font-size: 12px; --bs-popover-body-padding-x: 10px; --bs-popover-body-padding-y: 7px; line-height: 16px; }
+/* 일정 글자는 줄바꿈(\n)으로 나눈 텍스트다: 막대는 줄을 그대로(pre), 팝오버는 줄바꿈을 살리고 길면 접는다(pre-line) */
+.real-time-popover .popover-body { white-space: pre-line; }
