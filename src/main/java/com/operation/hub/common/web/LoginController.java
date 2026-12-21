@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.operation.hub.config.SecurityConfig;
 import com.operation.hub.enums.ErrorCode;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 @Controller
 public class LoginController {

@@ -47,10 +47,10 @@ import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.constants.Constant;
 import com.operation.hub.dispatch724.mapper.DutyMapper;
-import com.operation.hub.dispatch724.model.Duty;
-import com.operation.hub.dispatch724.model.excel.DutyExcelUpload;
+import com.operation.hub.model.Duty;
+import com.operation.hub.model.excel.DutyExcelUpload;
 import com.operation.hub.enums.FileType;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.util.ExcelHelper;
 
 // 724 당직 관리 (DutyController): 화면, 조회, 그리드 저장, 엑셀 업로드를 화면과 같은 요청으로 확인한다.

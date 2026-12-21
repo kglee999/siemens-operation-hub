@@ -47,13 +47,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.mapper.PmtsMapper;
-import com.operation.hub.admin.model.Pmts;
-import com.operation.hub.admin.model.PmtsData;
-import com.operation.hub.admin.model.excel.PmtsExcelUpload;
+import com.operation.hub.model.Pmts;
+import com.operation.hub.model.PmtsData;
+import com.operation.hub.model.excel.PmtsExcelUpload;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.constants.Constant;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.util.ExcelHelper;
 
 // PM/TS 그룹 관리 (PmtsController): 샘플 다운로드, 그리드 저장, 엑셀 업로드를 화면과 같은 요청으로 확인한다.

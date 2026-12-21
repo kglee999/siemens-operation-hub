@@ -34,11 +34,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.common.mapper.LoginMapper;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.serviceCar.mapper.ServiceCarStatsMapper;
-import com.operation.hub.serviceCar.model.ServiceCarStatsRow;
-import com.operation.hub.serviceCar.model.excel.ServiceCarStatsExcelDownload;
-import com.operation.hub.serviceCar.model.search.ServiceCarStatsCondition;
+import com.operation.hub.model.ServiceCarStatsRow;
+import com.operation.hub.model.excel.ServiceCarStatsExcelDownload;
+import com.operation.hub.model.search.ServiceCarStatsCondition;
 import com.operation.hub.util.DateUtil;
 
 // 운행기록통계 (ServiceCarStatsController). DB 없이 돌도록 매퍼를 가짜로 바꾸고, 조회 조건은 매퍼에 넘어간 값으로 확인한다.

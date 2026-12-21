@@ -37,10 +37,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.util.DateUtil;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.dispatch724.mapper.CseListMapper;
-import com.operation.hub.dispatch724.model.CseDispatch;
-import com.operation.hub.dispatch724.model.CseDispatchType;
+import com.operation.hub.model.CseDispatch;
+import com.operation.hub.model.CseDispatchType;
 import com.operation.hub.dispatch724.service.CseListService;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 // 724 CSE List (CseListController): 화면, 조회, 자동 채우기, 저장을 화면과 같은 요청으로 확인하고, 스케줄러가 쓰는 복사(copyLatest)는 서비스로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다

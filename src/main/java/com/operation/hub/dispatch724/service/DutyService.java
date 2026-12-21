@@ -11,14 +11,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.util.DateUtil;
-import com.operation.hub.admin.model.HrType;
+import com.operation.hub.enums.HrType;
 import com.operation.hub.dispatch724.mapper.DutyMapper;
-import com.operation.hub.dispatch724.model.Duty;
-import com.operation.hub.dispatch724.model.search.DutyCondition;
-import com.operation.hub.dispatch724.model.DutyRow;
+import com.operation.hub.model.Duty;
+import com.operation.hub.model.search.DutyCondition;
+import com.operation.hub.model.DutyRow;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import lombok.RequiredArgsConstructor;
 
 @Service

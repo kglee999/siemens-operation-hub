@@ -29,9 +29,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.common.mapper.LoginMapper;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.schedule.mapper.ScheduleMapper;
-import com.operation.hub.schedule.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleListVO;
 
 // My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 팝업.
 // DB 없이 돌도록 매퍼를 가짜로 바꾼다. 수정 팝업 / 등록 / 수정 테스트는 컨트롤러의 해당 기능과 같이 아래에 주석으로 남겨 둔다.

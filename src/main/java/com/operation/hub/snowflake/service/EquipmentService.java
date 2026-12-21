@@ -7,9 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.snowflake.mapper.EquipmentMapper;
-import com.operation.hub.snowflake.model.Equipment;
-import com.operation.hub.snowflake.model.search.EquipmentCondition;
-import com.operation.hub.snowflake.model.excel.EquipmentExcelDownload;
+import com.operation.hub.model.Equipment;
+import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.excel.EquipmentExcelDownload;
 
 import lombok.RequiredArgsConstructor;
 

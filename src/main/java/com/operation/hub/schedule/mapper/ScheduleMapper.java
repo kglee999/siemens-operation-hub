@@ -4,9 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import com.operation.hub.model.Schedule;
-import com.operation.hub.schedule.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleListVO;
 
 // 스케쥴 관리 (siemens_schedule). My Schedule / Team Schedule 이 같이 쓴다. SQL 은 mybatis/mapper/schedule/ScheduleMapper.xml
 @Mapper

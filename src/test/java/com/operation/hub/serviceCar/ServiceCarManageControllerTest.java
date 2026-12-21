@@ -38,15 +38,15 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import com.operation.hub.common.mapper.LoginMapper;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.serviceCar.mapper.ServiceCarManageMapper;
 import com.operation.hub.serviceCar.mapper.ServiceCarRecordMapper;
-import com.operation.hub.serviceCar.model.ServiceCar;
-import com.operation.hub.serviceCar.model.ServiceCarMember;
-import com.operation.hub.serviceCar.model.ServiceCarRow;
-import com.operation.hub.serviceCar.model.ServiceCarUser;
-import com.operation.hub.serviceCar.model.excel.ServiceCarExcelDownload;
-import com.operation.hub.serviceCar.model.search.ServiceCarCondition;
+import com.operation.hub.model.ServiceCar;
+import com.operation.hub.model.ServiceCarMember;
+import com.operation.hub.model.ServiceCarRow;
+import com.operation.hub.model.ServiceCarUser;
+import com.operation.hub.model.excel.ServiceCarExcelDownload;
+import com.operation.hub.model.search.ServiceCarCondition;
 
 // 운행기록부 차량관리 (ServiceCarManageController). DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다.
 // 실제 SQL 은 ServiceCarManageDbTest 가 확인한다

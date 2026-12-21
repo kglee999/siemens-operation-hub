@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.operation.hub.enums.MainDbType;
-import com.operation.hub.snowflake.model.Equipment;
-import com.operation.hub.snowflake.model.search.EquipmentCondition;
-import com.operation.hub.snowflake.model.excel.EquipmentExcelDownload;
+import com.operation.hub.model.Equipment;
+import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.excel.EquipmentExcelDownload;
 import com.operation.hub.snowflake.service.EquipmentService;
-import com.operation.hub.model.JsonResponse;
-import com.operation.hub.model.ListResponse;
+import com.operation.hub.model.response.JsonResponse;
+import com.operation.hub.model.response.ListResponse;
 import com.operation.hub.util.ExcelHelper;
 
 import jakarta.servlet.http.HttpServletResponse;

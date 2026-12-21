@@ -1,8 +1,8 @@
 package com.operation.hub.schedule.service;
 
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.schedule.mapper.ScheduleMapper;
-import com.operation.hub.schedule.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleListVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

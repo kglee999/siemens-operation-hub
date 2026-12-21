@@ -34,9 +34,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.enums.FileType;
 import com.operation.hub.enums.MainDbType;
 import com.operation.hub.snowflake.mapper.EquipmentMapper;
-import com.operation.hub.snowflake.model.Equipment;
-import com.operation.hub.snowflake.model.search.EquipmentCondition;
-import com.operation.hub.snowflake.model.excel.EquipmentExcelDownload;
+import com.operation.hub.model.Equipment;
+import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.excel.EquipmentExcelDownload;
 
 // Main DB (MainDbController, /snowflake/mainDb): siemens_main_db_cfrm 조회 화면. 로그인한 사용자(Basic)는 모두 볼 수 있다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 검색 조건은 매퍼에 넘어간 값으로 확인한다

@@ -48,11 +48,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.constants.Constant;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.serviceCar.mapper.ServiceCarRecordMapper;
-import com.operation.hub.serviceCar.model.ServiceCarMember;
-import com.operation.hub.serviceCar.model.ServiceCarRecord;
-import com.operation.hub.serviceCar.model.excel.ServiceCarRecordExcelUpload;
+import com.operation.hub.model.ServiceCarMember;
+import com.operation.hub.model.ServiceCarRecord;
+import com.operation.hub.model.excel.ServiceCarRecordExcelUpload;
 import com.operation.hub.util.DateUtil;
 
 // 운행기록부 (ServiceCarRecordController). DB 없이 돌도록 매퍼를 가짜로 바꾼다. 실제 SQL 은 ServiceCarManageDbTest 가 확인한다.

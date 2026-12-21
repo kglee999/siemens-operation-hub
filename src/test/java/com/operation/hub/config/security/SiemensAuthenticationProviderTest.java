@@ -15,7 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import com.operation.hub.common.service.LoginService;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 // 로그인 확인 규칙: 사번이 있으면 로그인되고, 권한은 access_level 에서 나온다
 class SiemensAuthenticationProviderTest {

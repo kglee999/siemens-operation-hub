@@ -15,8 +15,8 @@ import org.springframework.util.CollectionUtils;
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.snowflake.mapper.MainDbMapper;
-import com.operation.hub.snowflake.model.MainDb;
-import com.operation.hub.snowflake.model.MainDbChangeLog;
+import com.operation.hub.model.batch.MainDb;
+import com.operation.hub.model.batch.MainDbChangeLog;
 
 import lombok.RequiredArgsConstructor;
 

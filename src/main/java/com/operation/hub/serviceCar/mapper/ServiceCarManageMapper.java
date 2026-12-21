@@ -3,12 +3,12 @@ package com.operation.hub.serviceCar.mapper;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import com.operation.hub.serviceCar.model.ServiceCar;
-import com.operation.hub.serviceCar.model.ServiceCarMember;
-import com.operation.hub.serviceCar.model.ServiceCarRow;
-import com.operation.hub.serviceCar.model.ServiceCarUser;
-import com.operation.hub.serviceCar.model.excel.ServiceCarExcelDownload;
-import com.operation.hub.serviceCar.model.search.ServiceCarCondition;
+import com.operation.hub.model.ServiceCar;
+import com.operation.hub.model.ServiceCarMember;
+import com.operation.hub.model.ServiceCarRow;
+import com.operation.hub.model.ServiceCarUser;
+import com.operation.hub.model.excel.ServiceCarExcelDownload;
+import com.operation.hub.model.search.ServiceCarCondition;
 
 // 차량관리: 차량 (siemens_service_car) 과 사용자 배정 (siemens_service_car_member). SQL 은 mybatis/mapper/serviceCar/ServiceCarManageMapper.xml
 @Mapper

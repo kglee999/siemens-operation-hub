@@ -1,7 +1,7 @@
 package com.operation.hub.config.security;
 
 import com.operation.hub.enums.ServiceResult;
-import com.operation.hub.model.JsonResponse;
+import com.operation.hub.model.response.JsonResponse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

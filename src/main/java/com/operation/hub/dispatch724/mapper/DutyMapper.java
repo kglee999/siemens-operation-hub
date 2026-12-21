@@ -5,7 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.operation.hub.dispatch724.model.Duty;
+import com.operation.hub.model.Duty;
 
 // 724 당직 관리 (siemens_duty). SQL 은 mybatis/mapper/dispatch/DutyMapper.xml
 @Mapper

@@ -1,14 +1,27 @@
 package com.operation.hub.enums;
 
-import com.operation.hub.interfaces.ValidCodeEnum;
-import lombok.Getter;
-import org.springframework.util.StringUtils;
-
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public class HrType {
+import org.springframework.util.StringUtils;
+
+import com.operation.hub.interfaces.ValidCodeEnum;
+import com.operation.hub.config.xss.XssEscaper;
+
+import lombok.Getter;
+
+/**
+ * 사용자 관리에서 고르는 값 (공통 코드 테이블에 없는 것). CS Webtool 의 OperationType 에 선언된 enum 과 같은 값 / 같은 구조다.
+ * Company / Role / Access Level 은 공통 코드(siemens_code) COMPANY / ROLE / AUTH 를 쓴다.
+ * 저장하는 값은 각 enum 의 code 다. 입력 값이 enum 에 있는 값인지는 HrData 의 @ValidEnum 이 확인하고, of(값) 은 그 값을 enum 으로 바꾼다 (없는 값이면 null).
+ */
+public final class HrType {
+
+    private HrType() {
+    }
 
     // 공통 코드 COMPANY
     @Getter
@@ -50,7 +63,8 @@ public class HrType {
         }
     }
 
-    // TEAM (op_siemens_team.team)
+
+    // TEAM : hr_data.team
     @Getter
     public enum TEAM implements ValidCodeEnum {
         CSE("CSE"),
@@ -76,7 +90,7 @@ public class HrType {
         }
     }
 
-    // REGION (MAIN) : hr_data.region, dispatch*.region
+    // REGION (MAIN) : hr_data.region
     @Getter
     public enum REGION implements ValidCodeEnum {
         SG("SG"),
@@ -87,6 +101,11 @@ public class HrType {
 
         REGION(String code) {
             this.code = code;
+        }
+
+        // REGION 코드 목록 (선언 순서: SG, RE, RW). 724 CSE List 그리드의 Region 선택 값
+        public static List<String> codeList() {
+            return Arrays.stream(values()).map(REGION::getCode).toList();
         }
 
         // 텍스트 -> REGION (없으면 null)
@@ -100,20 +119,18 @@ public class HrType {
         }
     }
 
-    // SUB REGION : hr_data.sub_region, dispatch*.sub_region (소속 REGION 포함)
+    // SUB REGION : hr_data.sub_region (소속 REGION 포함). 지금은 RE 에만 있다
     @Getter
     public enum SUB_REGION implements ValidCodeEnum {
-        DAEGU("대구", REGION.RE, false),
-        BUSAN("부산", REGION.RE, false);   // MR 도 대구 / 부산 각각 따로 설정 ('대구/부산' 통합 SUB REGION 은 제거됨)
+        DAEGU("대구", REGION.RE),
+        BUSAN("부산", REGION.RE);
 
         private final String code;
         private final REGION region;
-        private final boolean cseOnly;
 
-        SUB_REGION(String code, REGION region, boolean cseOnly) {
+        SUB_REGION(String code, REGION region) {
             this.code = code;
             this.region = region;
-            this.cseOnly = cseOnly;
         }
 
         // 텍스트 -> SUB_REGION (없으면 null)
@@ -126,30 +143,28 @@ public class HrType {
             return null;
         }
 
-        // 소속 REGION 의 SUB REGION 목록 (cseOnly 포함 여부 선택)
-        public static List<SUB_REGION> list(REGION region, boolean includeCseOnly) {
+        // 소속 REGION 의 SUB REGION 목록
+        public static List<SUB_REGION> list(REGION region) {
             List<SUB_REGION> list = new ArrayList<>();
 
             for (SUB_REGION v : values()) {
-                if (v.region != region) continue;
-                if (v.cseOnly && !includeCseOnly) continue;
-                list.add(v);
+                if (v.region == region) list.add(v);
             }
             return list;
         }
 
-        // HR 등록용 SUB REGION 목록 (cseOnly 제외)
-        public static List<SUB_REGION> hrList() {
-            List<SUB_REGION> list = new ArrayList<>();
+        // REGION 코드마다 고를 수 있는 SUB REGION 코드 (REGION 순서, 없으면 빈 목록). 724 CSE List 그리드의 Sub Region 선택 값
+        public static Map<String, List<String>> codeMap() {
+            Map<String, List<String>> map = new LinkedHashMap<>();
 
-            for (SUB_REGION v : values()) {
-                if (!v.cseOnly) list.add(v);
+            for (REGION region : REGION.values()) {
+                map.put(region.getCode(), list(region).stream().map(SUB_REGION::getCode).toList());
             }
-            return list;
+            return map;
         }
     }
 
-    // MODALITY : hr_data.main_modality / sub_modality, dispatch*.main_modality
+    // MODALITY : hr_data.main_modality / sub_modality
     // MAIN : CSE(ATAX, CT, MR, MI) / APP(ATAX, CT, MR, MI, D&A), SUB : CSE(ATAX, CT, MR, MI)
     @Getter
     public enum MODALITY implements ValidCodeEnum {
@@ -160,6 +175,7 @@ public class HrType {
         DA("D&A", new TEAM[]{TEAM.APP}, new TEAM[]{});
 
         private final String code;
+        // MAIN / SUB MODALITY 로 고를 수 있는 TEAM
         private final TEAM[] mainTeams;
         private final TEAM[] subTeams;
 
@@ -169,12 +185,13 @@ public class HrType {
             this.subTeams = subTeams;
         }
 
-        // 텍스트 -> MODALITY (없으면 null)
+        // 텍스트 -> MODALITY (없으면 null). 입력 값은 XSS 필터를 거쳐 D&amp;A 로 들어오므로 되돌려서 비교한다
         public static MODALITY of(String code) {
             if (!StringUtils.hasText(code)) return null;
 
+            String value = XssEscaper.unescape(code.trim());
             for (MODALITY v : values()) {
-                if (v.code.equalsIgnoreCase(code.trim())) return v;
+                if (v.code.equalsIgnoreCase(value)) return v;
             }
             return null;
         }
@@ -187,7 +204,7 @@ public class HrType {
             return Arrays.asList(subTeams).contains(team);
         }
 
-        // 화면 필터링용 (공백 구분 TEAM 코드)
+        // 화면 필터링용 (공백 구분 TEAM 코드, option 의 data-team 값)
         public String getMainTeamCodes() {
             return teamCodes(mainTeams);
         }
@@ -206,14 +223,9 @@ public class HrType {
             return sb.toString();
         }
 
-        // 팀별 MAIN MODALITY 목록
-        public static List<MODALITY> mainList(TEAM team) {
-            List<MODALITY> list = new ArrayList<>();
-
-            for (MODALITY v : values()) {
-                if (v.isMain(team)) list.add(v);
-            }
-            return list;
+        // 그 TEAM 이 MAIN 으로 쓰는 MODALITY 코드 목록 (CSE: ATAX, CT, MR, MI). 724 CSE List 그리드의 Main Modality 선택 값
+        public static List<String> mainCodeList(TEAM team) {
+            return Arrays.stream(values()).filter(v -> v.isMain(team)).map(MODALITY::getCode).toList();
         }
 
         // 어느 팀이든 MAIN 으로 사용하는 MODALITY 목록

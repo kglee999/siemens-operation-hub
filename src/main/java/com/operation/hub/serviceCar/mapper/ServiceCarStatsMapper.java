@@ -4,9 +4,9 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import com.operation.hub.serviceCar.model.ServiceCarStatsRow;
-import com.operation.hub.serviceCar.model.excel.ServiceCarStatsExcelDownload;
-import com.operation.hub.serviceCar.model.search.ServiceCarStatsCondition;
+import com.operation.hub.model.ServiceCarStatsRow;
+import com.operation.hub.model.excel.ServiceCarStatsExcelDownload;
+import com.operation.hub.model.search.ServiceCarStatsCondition;
 
 // 운행기록통계: 배정별 운행기록 합계. SQL 은 mybatis/mapper/serviceCar/ServiceCarStatsMapper.xml
 @Mapper

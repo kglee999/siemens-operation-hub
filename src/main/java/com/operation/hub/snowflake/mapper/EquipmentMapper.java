@@ -4,9 +4,9 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import com.operation.hub.snowflake.model.Equipment;
-import com.operation.hub.snowflake.model.search.EquipmentCondition;
-import com.operation.hub.snowflake.model.excel.EquipmentExcelDownload;
+import com.operation.hub.model.Equipment;
+import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.excel.EquipmentExcelDownload;
 
 // Main DB 화면 매퍼: siemens_main_db_cfrm 조회 (SQL: mybatis/mapper/snowflake/EquipmentMapper.xml)
 @Mapper

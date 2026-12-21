@@ -8,11 +8,11 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.operation.hub.admin.model.HrType;
-import com.operation.hub.model.JsonResponse;
-import com.operation.hub.model.LoginVO;
-import com.operation.hub.schedule.model.RealTimeEvent;
-import com.operation.hub.schedule.model.search.RealTimeCondition;
+import com.operation.hub.enums.HrType;
+import com.operation.hub.model.response.JsonResponse;
+import com.operation.hub.model.principal.LoginVO;
+import com.operation.hub.model.RealTimeEvent;
+import com.operation.hub.model.search.RealTimeCondition;
 import com.operation.hub.schedule.service.RealTimeService;
 import com.operation.hub.util.DateUtil;
 

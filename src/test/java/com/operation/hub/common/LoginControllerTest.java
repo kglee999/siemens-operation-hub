@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.config.SecurityConfig;
 import com.operation.hub.enums.ErrorCode;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 // 로그인 / 로그아웃 / 주소별 권한 (SecurityConfig, SiemensAuthenticationProvider, LoginController).
 // 사번만 확인한다 (비밀번호는 쓰지 않는다). DB 없이 돌도록 로그인 매퍼를 가짜로 바꾼다

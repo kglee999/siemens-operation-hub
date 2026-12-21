@@ -12,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.util.DateUtil;
-import com.operation.hub.admin.model.HrType;
+import com.operation.hub.enums.HrType;
 import com.operation.hub.dispatch724.mapper.CseListMapper;
-import com.operation.hub.dispatch724.model.CseDispatch;
-import com.operation.hub.dispatch724.model.CseDispatchType;
-import com.operation.hub.dispatch724.model.CseListRow;
+import com.operation.hub.model.CseDispatch;
+import com.operation.hub.model.CseDispatchType;
+import com.operation.hub.model.CseListRow;
 import com.operation.hub.enums.DispatchType;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.exception.BusinessException;
@@ -101,7 +101,7 @@ public class CseListService {
             subRegion = sub.getCode();
         }
 
-        return cseListMapper.findRotationList(region.getCode(), subRegion, modality.getCode(), com.operation.hub.enums.HrType.ROLE.STAFF.getCode())
+        return cseListMapper.findRotationList(region.getCode(), subRegion, modality.getCode(), HrType.ROLE.STAFF.getCode())
                 .stream()
                 .map(CseDispatch::getKorName)
                 .filter(StringUtils::hasText)

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.operation.hub.enums.FileType;
-import com.operation.hub.admin.model.excel.HrTableExcelDownload;
+import com.operation.hub.model.excel.HrTableExcelDownload;
 import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 

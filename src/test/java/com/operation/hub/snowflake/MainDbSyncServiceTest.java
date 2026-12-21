@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.operation.hub.snowflake.mapper.MainDbMapper;
-import com.operation.hub.snowflake.model.MainDb;
-import com.operation.hub.snowflake.model.MainDbChangeLog;
+import com.operation.hub.model.batch.MainDb;
+import com.operation.hub.model.batch.MainDbChangeLog;
 import com.operation.hub.snowflake.service.MainDbSyncService;
 
 // 장비 반영 배치 (MainDbSyncService): SOURCE 와 CFRM 을 비교해 추가 / 수정 / 삭제를 매퍼에 넘기는지 확인한다 (DB 없이)

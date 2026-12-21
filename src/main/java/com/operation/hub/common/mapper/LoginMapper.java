@@ -2,7 +2,7 @@ package com.operation.hub.common.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 @Mapper
 public interface LoginMapper {

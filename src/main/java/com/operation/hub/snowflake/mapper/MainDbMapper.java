@@ -5,8 +5,8 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.operation.hub.snowflake.model.MainDb;
-import com.operation.hub.snowflake.model.MainDbChangeLog;
+import com.operation.hub.model.batch.MainDb;
+import com.operation.hub.model.batch.MainDbChangeLog;
 
 /**
  * 장비 정보. SQL 은 mybatis/mapper/snowflake/MainDbMapper.xml

@@ -12,10 +12,10 @@ import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.enums.ScheduleType;
 import com.operation.hub.enums.ScheduleType.EventType;
 import com.operation.hub.schedule.mapper.RealTimeMapper;
-import com.operation.hub.schedule.model.RealTimeEvent;
-import com.operation.hub.schedule.model.RealTimeSchedule;
-import com.operation.hub.schedule.model.RealTimeUser;
-import com.operation.hub.schedule.model.search.RealTimeCondition;
+import com.operation.hub.model.RealTimeEvent;
+import com.operation.hub.model.RealTimeSchedule;
+import com.operation.hub.model.RealTimeUser;
+import com.operation.hub.model.search.RealTimeCondition;
 import com.operation.hub.util.DateUtil;
 import com.operation.hub.util.StringUtil;
 

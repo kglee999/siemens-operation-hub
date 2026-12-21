@@ -21,7 +21,7 @@ import org.mockito.ArgumentCaptor;
 import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.snowflake.mapper.MainDbMapper;
-import com.operation.hub.snowflake.model.MainDb;
+import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.snowflake.service.MainDbService;
 import com.operation.hub.exception.BusinessException;
 

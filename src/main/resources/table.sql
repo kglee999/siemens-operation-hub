@@ -450,3 +450,47 @@ CREATE TABLE IF NOT EXISTS siemens_schedule (
     KEY idx_schedule_date (end_date, start_date),
     KEY idx_schedule_equipment (equipment_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='스케쥴 관리';
+
+-- 52시간 CATSDB 원천 데이터 (RPA 에서 등록하므로 컬럼명은 CS Webtool SIEMENS_CATSDB 그대로 유지)
+CREATE TABLE IF NOT EXISTS siemens_catsdb (
+    counter    VARCHAR(10) NOT NULL COMMENT '고유번호',
+    pernr      VARCHAR(10) NOT NULL COMMENT '사번',
+    workdate   VARCHAR(8)  NOT NULL COMMENT '작업날짜',
+    raufnr     VARCHAR(50) NULL COMMENT 'Notification 번호',
+    awart      VARCHAR(10) NULL COMMENT '작업자의 타입',
+    laeda      VARCHAR(8)  NULL COMMENT '생성날짜 (YYYYMMDD)',
+    ersda      VARCHAR(8)  NULL COMMENT '수정날짜 (YYYYMMDD)',
+    catshours  VARCHAR(20) NULL COMMENT '총 일한 시간',
+    beguz      VARCHAR(6)  NULL COMMENT '작업 시작시간 HH24MI',
+    enduz      VARCHAR(6)  NULL COMMENT '작업종료시간 HH24MI',
+    created_at DATETIME     NULL COMMENT '등록일',
+    created_by VARCHAR(100) NULL COMMENT '등록자',
+    updated_at DATETIME     NULL COMMENT '수정일',
+    updated_by VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (COUNTER)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='52시간 CATSDB 원천 데이터';
+
+-- 52시간 가공정보: 주 시작일 / 사람(siemens_hr_data.idx) 별 근무 시간 합계
+CREATE TABLE IF NOT EXISTS siemens_catsdb_stats (
+    workdate   VARCHAR(8)   NOT NULL COMMENT '주시작일',
+    hr_idx     BIGINT       NOT NULL COMMENT '테이블 IDX',
+    whour      VARCHAR(20)  NULL DEFAULT '0' COMMENT '총 일한 시간',
+    wohour     VARCHAR(20)  NULL DEFAULT '0',
+    wphour     VARCHAR(20)  NULL DEFAULT '0' COMMENT '총 일한 시간(전날일이 오늘 이어진 경우)',
+    wnhour     VARCHAR(20)  NULL DEFAULT '0' COMMENT '총 일한 시간(오늘일이 내일 이어진 경우)',
+    bhour      VARCHAR(20)  NULL DEFAULT '0' COMMENT '총 근무 시간',
+    ehour      VARCHAR(20)  NULL DEFAULT '0' COMMENT '총 연장근무 시간',
+    work       VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Work',
+    trav       VARCHAR(20)  NULL DEFAULT '0' COMMENT 'TRAV',
+    sbtrav     VARCHAR(20)  NULL DEFAULT '0' COMMENT 'SBTRAV',
+    training   VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Training',
+    meeting    VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Meeting',
+    office     VARCHAR(20)  NULL DEFAULT '0' COMMENT 'office',
+    breaktime  VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Breaktime',
+    comp       VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Comp',
+    nonprod    VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Non Prod',
+    remote     VARCHAR(20)  NULL DEFAULT '0' COMMENT 'Remote',
+    created_at DATETIME     NULL COMMENT '등록일',
+    created_by VARCHAR(100) NULL COMMENT '수정자',
+    PRIMARY KEY (workdate, hr_idx)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='52시간 가공정보';

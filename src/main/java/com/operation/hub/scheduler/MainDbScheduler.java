@@ -11,7 +11,7 @@ import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.snowflake.service.MainDbSyncService;
-import com.operation.hub.model.BatchLog;
+import com.operation.hub.model.batch.BatchLog;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

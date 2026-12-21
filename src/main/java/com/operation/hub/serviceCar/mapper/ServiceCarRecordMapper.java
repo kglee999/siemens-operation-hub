@@ -6,8 +6,8 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.operation.hub.serviceCar.model.ServiceCarMember;
-import com.operation.hub.serviceCar.model.ServiceCarRecord;
+import com.operation.hub.model.ServiceCarMember;
+import com.operation.hub.model.ServiceCarRecord;
 
 // 운행기록부 (siemens_service_car_record). SQL 은 mybatis/mapper/serviceCar/ServiceCarRecordMapper.xml
 @Mapper

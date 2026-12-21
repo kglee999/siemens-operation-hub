@@ -40,13 +40,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.enums.FileType;
 import com.operation.hub.admin.mapper.HrTableMapper;
-import com.operation.hub.admin.model.HrData;
-import com.operation.hub.admin.model.search.HrTableCondition;
-import com.operation.hub.admin.model.excel.HrTableExcelDownload;
+import com.operation.hub.model.HrData;
+import com.operation.hub.model.search.HrTableCondition;
+import com.operation.hub.model.excel.HrTableExcelDownload;
 import com.operation.hub.common.mapper.CodeMapper;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.common.service.CodeService;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 // HR Table (HrTableController): 목록, 엑셀 다운로드, 등록 / 수정 팝업, 등록, 수정, 삭제를 화면과 같은 요청으로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다

@@ -24,12 +24,12 @@ import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.ServiceResult;
-import com.operation.hub.snowflake.model.MainDb;
-import com.operation.hub.snowflake.model.MainDbSaveRequest;
+import com.operation.hub.model.batch.MainDb;
+import com.operation.hub.model.batch.MainDbSaveRequest;
 import com.operation.hub.snowflake.service.MainDbService;
 import com.operation.hub.exception.BusinessException;
-import com.operation.hub.model.BatchLog;
-import com.operation.hub.model.JsonResponse;
+import com.operation.hub.model.batch.BatchLog;
+import com.operation.hub.model.response.JsonResponse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

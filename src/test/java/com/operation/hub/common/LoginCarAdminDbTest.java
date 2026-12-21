@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.common.service.LoginService;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 
 /**
  * 운행기록부 관리자(siemens_hr_data.car_admin_yn)를 실제 로컬 DB 로 확인한다: 로그인 조회(loginMapper.findByPernr)가 컬럼을 읽고,

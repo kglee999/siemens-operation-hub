@@ -5,8 +5,8 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import com.operation.hub.dispatch724.model.CseDispatch;
-import com.operation.hub.dispatch724.model.CseDispatchType;
+import com.operation.hub.model.CseDispatch;
+import com.operation.hub.model.CseDispatchType;
 
 // 724 CSE List (siemens_dispatch_type, siemens_dispatch). SQL 은 mybatis/mapper/dispatch/CseListMapper.xml
 @Mapper

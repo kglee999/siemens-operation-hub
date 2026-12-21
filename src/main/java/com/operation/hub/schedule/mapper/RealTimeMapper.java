@@ -4,9 +4,9 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import com.operation.hub.schedule.model.RealTimeSchedule;
-import com.operation.hub.schedule.model.RealTimeUser;
-import com.operation.hub.schedule.model.search.RealTimeCondition;
+import com.operation.hub.model.RealTimeSchedule;
+import com.operation.hub.model.RealTimeUser;
+import com.operation.hub.model.search.RealTimeCondition;
 
 @Mapper
 public interface RealTimeMapper {

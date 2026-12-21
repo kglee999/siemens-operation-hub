@@ -28,11 +28,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.enums.ScheduleType.EventType;
-import com.operation.hub.model.LoginVO;
+import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.schedule.mapper.RealTimeMapper;
-import com.operation.hub.schedule.model.RealTimeSchedule;
-import com.operation.hub.schedule.model.RealTimeUser;
-import com.operation.hub.schedule.model.search.RealTimeCondition;
+import com.operation.hub.model.RealTimeSchedule;
+import com.operation.hub.model.RealTimeUser;
+import com.operation.hub.model.search.RealTimeCondition;
 import com.operation.hub.util.DateUtil;
 
 // Real-time 모니터링 (RealTimeController). DB 없이 돌도록 매퍼를 가짜로 바꾸고, 조회 조건은 매퍼에 넘어간 값으로 확인한다

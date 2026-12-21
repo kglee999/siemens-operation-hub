@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.ServiceResult;
-import com.operation.hub.model.JsonResponse;
+import com.operation.hub.model.response.JsonResponse;
 
 import lombok.extern.slf4j.Slf4j;
 

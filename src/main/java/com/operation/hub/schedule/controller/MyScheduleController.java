@@ -1,10 +1,10 @@
 package com.operation.hub.schedule.controller;
 
 import com.operation.hub.enums.ScheduleType;
-import com.operation.hub.model.DataTablesResponse;
-import com.operation.hub.model.LoginVO;
-import com.operation.hub.schedule.model.ScheduleListVO;
-import com.operation.hub.schedule.model.search.MyScheduleCondition;
+import com.operation.hub.model.table.DataTablesResponse;
+import com.operation.hub.model.principal.LoginVO;
+import com.operation.hub.model.ScheduleListVO;
+import com.operation.hub.model.search.MyScheduleCondition;
 import com.operation.hub.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

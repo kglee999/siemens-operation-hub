@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.common.mapper.BatchLogMapper;
-import com.operation.hub.model.BatchLog;
+import com.operation.hub.model.batch.BatchLog;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
