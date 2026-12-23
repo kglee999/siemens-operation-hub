@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
 -- 신규 작업 체크 (Snowflake 수신 -> 장비정보 CFRM 반영 작업의 수행 여부)
 CREATE TABLE IF NOT EXISTS siemens_batch_job (
     idx        BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
-    type       VARCHAR(20)  NULL COMMENT 'SNOW_FLAKE : 장비정보',
+    type       VARCHAR(20)  NULL COMMENT 'SNOW_FLAKE : 장비정보, CATS_DB : 52시간 CATSDB',
     start_dt   DATETIME     NULL COMMENT '수행시간',
     end_dt     DATETIME     NULL COMMENT '종료시간',
     processed  INT          NULL DEFAULT 0 COMMENT '1: 진행완료, 0: 진행전',

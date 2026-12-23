@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 52시간 CATSDB 원천 데이터 (siemens_catsdb): RPA 수신.
+     CS Webtool TestRpaMapper.xml (deleteCatsDb, insertCatsDb) 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.working.mapper.CatsDbMapper">
+
+    <!-- 작업날짜가 기간 안인 행 삭제 -->
+    <delete id="deleteByWorkdate" parameterType="map">
+        delete from siemens_catsdb
+         where workdate between #{startDate} and #{endDate}
+    </delete>
+
+    <!-- 고유번호가 같은 행 삭제 -->
+    <delete id="deleteByCounter" parameterType="map">
+        delete from siemens_catsdb
+         where counter in
+        <foreach collection="counterList" item="counter" open="(" separator="," close=")">
+            #{counter}
+        </foreach>
+    </delete>
+
+    <!-- 여러 행 등록 -->
+    <insert id="insert" parameterType="map">
+        insert into siemens_catsdb
+            (counter, pernr, workdate, raufnr, awart, laeda, ersda, catshours, beguz, enduz, created_at, created_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.counter}, #{item.pernr}, #{item.workdate}, #{item.raufnr}, #{item.awart}, #{item.laeda}, #{item.ersda}
+           , #{item.catshours}, #{item.beguz}, #{item.enduz}, now(), #{createdBy})
+        </foreach>
+    </insert>
+</mapper>
