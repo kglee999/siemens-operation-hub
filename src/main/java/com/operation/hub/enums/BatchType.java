@@ -8,7 +8,9 @@ public enum BatchType {
     // Snowflake 장비 정보 수신 (siemens_main_db_source)
     MAIN_DB_SOURCE("MAIN_DB_SOURCE"),
     // 수신 장비 정보를 CFRM 에 반영 (siemens_main_db_cfrm)
-    MAIN_DB_CFRM("MAIN_DB_CFRM");
+    MAIN_DB_CFRM("MAIN_DB_CFRM"),
+    // RPA 52시간 CATSDB 원천 데이터 수신 (siemens_catsdb)
+    CATS_DB("CATS_DB");
 
     private final String code;
 

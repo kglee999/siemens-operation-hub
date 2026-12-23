@@ -38,21 +38,21 @@ public class MainDbService {
     @Transactional
     public String insertSource(List<MainDb> list, String createdBy) {
         // 빈 목록으로 기존 데이터가 모두 지워지지 않도록 막는다
-        if (CollectionUtils.isEmpty(list)) throw new BusinessException(ErrorCode.MAIN_DB_INVALID, "Request body is empty");
+        if (CollectionUtils.isEmpty(list)) throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, "Request body is empty");
         if (list.size() > MAX_ROWS) {
-            throw new BusinessException(ErrorCode.MAIN_DB_INVALID, "Too many rows (max " + MAX_ROWS + ", received " + list.size() + ")");
+            throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, "Too many rows (max " + MAX_ROWS + ", received " + list.size() + ")");
         }
 
         Set<String> equipmentNos = new HashSet<>();
         for (int i = 0; i < list.size(); i++) {
             MainDb row = list.get(i);
-            if (row == null) throw new BusinessException(ErrorCode.MAIN_DB_INVALID, "[" + i + "] Row is empty");
-            if (!StringUtils.hasText(row.getEquipmentNo())) throw new BusinessException(ErrorCode.MAIN_DB_INVALID, "[" + i + "] Equipment No is required");
+            if (row == null) throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, "[" + i + "] Row is empty");
+            if (!StringUtils.hasText(row.getEquipmentNo())) throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, "[" + i + "] Equipment No is required");
 
             row.setEquipmentNo(row.getEquipmentNo().trim());
             // 같은 장비가 두 번 오면 반영 배치가 장비를 구분하지 못해 매번 실패하므로 받을 때 막는다 (CS Webtool 에는 없는 검사)
             if (!equipmentNos.add(row.getEquipmentNo())) {
-                throw new BusinessException(ErrorCode.MAIN_DB_INVALID, "[" + i + "] Equipment No is duplicated: " + row.getEquipmentNo());
+                throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, "[" + i + "] Equipment No is duplicated: " + row.getEquipmentNo());
             }
             row.setCreatedBy(createdBy);
         }

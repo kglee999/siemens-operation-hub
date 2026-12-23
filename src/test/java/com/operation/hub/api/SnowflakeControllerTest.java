@@ -135,7 +135,7 @@ class SnowflakeControllerTest {
         mockMvc.perform(request(basic("snowflake:test-pass"), "{ \"list\": [" + row("E001", "S1") + "," + row("E002", "") + "] }"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.result").value(false))
-            .andExpect(jsonPath("$.message").value("MAIN_DB_INVALID"))
+            .andExpect(jsonPath("$.message").value("BATCH_PARAM_INVALID"))
             .andExpect(jsonPath("$.data").value("[1] Serial No is required"));
 
         verify(mainDbMapper, never()).deleteSourceAll();
