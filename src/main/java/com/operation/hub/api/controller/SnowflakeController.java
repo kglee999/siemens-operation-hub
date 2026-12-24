@@ -64,9 +64,10 @@ public class SnowflakeController {
      * 인증을 통과한 요청은 결과와 관계없이 배치 로그(siemens_batch_log, MAIN_DB_SOURCE)를 남긴다.
      */
     @PostMapping("/main-db")
-    public ResponseEntity<JsonResponse<Object>> mainDb(@RequestHeader(value = "Authorization", required = false) String authorization,
-                                                       @Validated @RequestBody(required = false) MainDbSaveRequest param,
-                                                       BindingResult bindingResult) {
+    public ResponseEntity<JsonResponse<Object>> mainDb(
+            @RequestHeader(value = "Authorization", required = false) String authorization,
+            @Validated @RequestBody(required = false) MainDbSaveRequest param,
+            BindingResult bindingResult) {
         // 1. 인증 (인증 실패는 배치 로그를 남기지 않는다)
         String authError = BasicAuthUtil.check(authorization, apiUsername, apiPassword);
         if (authError != null) return fail(HttpStatus.UNAUTHORIZED, ServiceResult.UNAUTHORIZED.name(), authError);

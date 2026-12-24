@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 장비(Main DB) 반영 배치 (CS Webtool 의 OpMainDbScheduler).
  * 0. Snowflake API(SnowflakeController)가 SOURCE 를 바꾸고 siemens_batch_job 에 진행전(processed = 0) 작업을 등록한다.
- * 1. 5분마다 진행전 작업이 있으면 MainDbSyncService.sync 로 SOURCE 를 CFRM 에 반영한다 (추가 / 수정 + 변경 이력 / 삭제).
+ * 1. 2시간마다 30분에(00:30, 02:30 ... 22:30) 진행전 작업이 있으면 MainDbSyncService.sync 로 SOURCE 를 CFRM 에 반영한다 (추가 / 수정 + 변경 이력 / 삭제).
  * 2. 성공하면 작업을 진행완료(processed = 1)로 바꾼다. 실패하면 그대로 두어 다음 실행에서 다시 한다.
  * 결과는 배치 로그(siemens_batch_log, MAIN_DB_CFRM)에 남긴다.
  * siemens.operation.maindb.yn 이 Y 인 서버에서만 돈다. 서버가 여러 대면 대마다 돌므로 한 대만 Y 로 둔다.
@@ -39,8 +39,8 @@ public class MainDbScheduler {
     @Value("${siemens.operation.maindb.yn:N}")
     private String mainDbYn;
 
-    // 5분마다
-    @Scheduled(cron = "0 0/5 * * * *")
+    // 2시간마다 30분에 (00:30, 02:30 ... 22:30), CS Webtool 과 같은 주기
+    @Scheduled(cron = "0 30 0/2 * * *")
     public void run() {
         if (!"Y".equals(mainDbYn)) return;
 
