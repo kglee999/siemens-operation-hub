@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- Main DB 화면: Snowflake 에서 받아 배치가 반영한 확정 장비 정보(siemens_main_db_cfrm) 조회 -->
-<mapper namespace="com.operation.hub.snowflake.mapper.EquipmentMapper">
+<mapper namespace="com.operation.hub.domain.snowflake.mapper.EquipmentMapper">
 
     <!-- 목록 검색 조건 (EquipmentCondition). Active 가 ACTV 이고 BL 이 US 가 아닌 장비만 보인다 -->
     <sql id="findAllCondition">

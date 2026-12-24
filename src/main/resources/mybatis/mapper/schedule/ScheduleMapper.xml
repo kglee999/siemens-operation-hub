@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- 스케쥴 관리 (siemens_schedule). 삭제는 discarded = 1 로 표시하므로 모든 조회에 discarded = 0 조건이 붙는다 -->
-<mapper namespace="com.operation.hub.schedule.mapper.ScheduleMapper">
+<mapper namespace="com.operation.hub.domain.schedule.mapper.ScheduleMapper">
 
     <!-- 스케쥴 월별 조회 -->
     <select id="findAllByMonth" parameterType="map" resultType="ScheduleListVO">

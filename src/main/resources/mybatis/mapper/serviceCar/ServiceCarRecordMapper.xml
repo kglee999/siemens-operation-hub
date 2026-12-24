@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- 운행기록부 (siemens_service_car_record). 삭제는 discarded = 1 로 표시한다 -->
-<mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarRecordMapper">
+<mapper namespace="com.operation.hub.domain.serviceCar.mapper.ServiceCarRecordMapper">
 
     <!-- 로그인한 사람에게 배정된 차량. first_assgn: 그 차량의 첫 배정인지 (첫날에 주행 전 계기판 거리를 입력한다) -->
     <select id="findMemberList" parameterType="string" resultType="ServiceCarMember">

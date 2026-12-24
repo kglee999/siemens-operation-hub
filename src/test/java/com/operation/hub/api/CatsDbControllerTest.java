@@ -30,7 +30,7 @@ import com.operation.hub.common.mapper.BatchJobMapper;
 import com.operation.hub.common.mapper.BatchLogMapper;
 import com.operation.hub.model.batch.BatchLog;
 import com.operation.hub.model.batch.CatsDb;
-import com.operation.hub.working.mapper.CatsDbMapper;
+import com.operation.hub.domain.workHours.mapper.CatsDbMapper;
 
 // RPA 52시간 CATSDB 수신 API (CatsDbController): RPA 가 보내는 것과 같은 요청(Basic 인증, CSRF 토큰 없음)으로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다. 인증 계정은 테스트 값으로 바꾼다

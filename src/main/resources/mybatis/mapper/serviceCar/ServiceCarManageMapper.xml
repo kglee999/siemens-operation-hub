@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- 차량관리: 차량 (siemens_service_car) 과 사용자 배정 (siemens_service_car_member). 삭제는 discarded = 1 로 표시한다 -->
-<mapper namespace="com.operation.hub.serviceCar.mapper.ServiceCarManageMapper">
+<mapper namespace="com.operation.hub.domain.serviceCar.mapper.ServiceCarManageMapper">
 
     <!-- 목록의 검색 조건 (ServiceCarCondition). c: 차량, m: 배정 -->
     <sql id="condition">

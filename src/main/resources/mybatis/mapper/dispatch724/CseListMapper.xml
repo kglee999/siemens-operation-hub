@@ -3,7 +3,7 @@
 
 <!-- 724 CSE List (siemens_dispatch_type, siemens_dispatch). CS Webtool OpCseListMapper.xml 과
      OpHrDataMapper.xml 의 rotationCseList / hrDataByName 을 옮긴 것 -->
-<mapper namespace="com.operation.hub.dispatch724.mapper.CseListMapper">
+<mapper namespace="com.operation.hub.domain.dispatch724.mapper.CseListMapper">
 
     <!-- 한 날짜의 Dispatch 타입 -->
     <select id="findTypeList" parameterType="map" resultType="CseDispatchType">

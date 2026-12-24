@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- HR Table: 사용자 관리 (siemens_hr_data). 삭제는 discarded = 1 로 표시하므로 모든 조회에 discarded = 0 조건이 붙는다 -->
-<mapper namespace="com.operation.hub.admin.mapper.HrTableMapper">
+<mapper namespace="com.operation.hub.domain.admin.mapper.HrTableMapper">
 
     <!-- 목록 검색 조건 (HrTableCondition). 매니저 이름 조건이 있어 m 조인이 필요하다 -->
     <sql id="findAllCondition">

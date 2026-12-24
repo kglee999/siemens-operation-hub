@@ -3,7 +3,7 @@
 
 <!-- 724 당직 관리 (siemens_duty). CS Webtool OpDutyMapper.xml 의 dutyList / dutyDelete / dutyInsertList 와
      OpHrDataMapper.xml 의 hrDataByName 을 옮긴 것 -->
-<mapper namespace="com.operation.hub.dispatch724.mapper.DutyMapper">
+<mapper namespace="com.operation.hub.domain.dispatch724.mapper.DutyMapper">
 
     <!-- 한 날짜 / Region / Modality 의 당직 순번. 삭제된 사용자는 빼고 순번 순서로 -->
     <select id="findAll" parameterType="map" resultType="Duty">

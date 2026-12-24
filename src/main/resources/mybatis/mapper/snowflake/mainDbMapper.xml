@@ -3,7 +3,7 @@
 
 <!-- 장비 정보: Snowflake 수신(siemens_main_db_source) → 확정 반영(siemens_main_db_cfrm).
      CS Webtool OpMainDbMapper.xml (deleteMainDbAll, insertMainDbList) + OpMainDbSyncMapper.xml 을 옮긴 것 -->
-<mapper namespace="com.operation.hub.snowflake.mapper.MainDbMapper">
+<mapper namespace="com.operation.hub.domain.snowflake.mapper.MainDbMapper">
 
     <!-- 세 테이블(source / cfrm / cfrm_del)에 공통인 장비 컬럼 -->
     <sql id="columns">

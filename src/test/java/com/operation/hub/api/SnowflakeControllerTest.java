@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import com.operation.hub.common.mapper.BatchJobMapper;
 import com.operation.hub.common.mapper.BatchLogMapper;
-import com.operation.hub.snowflake.mapper.MainDbMapper;
+import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.BatchLog;
 

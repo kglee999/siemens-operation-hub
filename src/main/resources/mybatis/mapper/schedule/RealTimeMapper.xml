@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!-- Real-time 모니터링: 사람 (siemens_hr_data) 과 그 날의 스케쥴 (siemens_schedule). 삭제된 사람 / 스케쥴은 뺀다 -->
-<mapper namespace="com.operation.hub.schedule.mapper.RealTimeMapper">
+<mapper namespace="com.operation.hub.domain.schedule.mapper.RealTimeMapper">
 
     <!-- 조직설정 조건 (RealTimeCondition). h: 사람 -->
     <sql id="condition">

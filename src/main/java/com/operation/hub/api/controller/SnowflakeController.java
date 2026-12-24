@@ -22,7 +22,7 @@ import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.ServiceResult;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.MainDbSaveRequest;
-import com.operation.hub.snowflake.service.MainDbService;
+import com.operation.hub.domain.snowflake.service.MainDbService;
 import com.operation.hub.exception.BusinessException;
 import com.operation.hub.model.batch.BatchLog;
 import com.operation.hub.model.response.JsonResponse;

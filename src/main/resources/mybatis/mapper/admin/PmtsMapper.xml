@@ -4,7 +4,7 @@
 <!-- PM/TS 그룹 관리 (siemens_pmts). CS Webtool AdmPmTsMapper.xml 을 옮긴 것.
      대상은 CS Webtool 의 "DI 플랜트(96E6) 사람 중 XX / APPS / Region TS 제외" 대신 siemens_hr_data 의 삭제되지 않은 CSE 팀이다.
      월(month)은 '01' ~ '12' 로 저장한다 -->
-<mapper namespace="com.operation.hub.admin.mapper.PmtsMapper">
+<mapper namespace="com.operation.hub.domain.admin.mapper.PmtsMapper">
 
     <!-- 목록: 사람마다 검색 연도의 월별 값을 한 행으로 모은다 -->
     <select id="findAll" parameterType="PmtsCondition" resultType="PmtsData">

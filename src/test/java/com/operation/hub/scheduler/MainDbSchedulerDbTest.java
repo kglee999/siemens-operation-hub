@@ -19,9 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.common.mapper.BatchJobMapper;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.snowflake.mapper.MainDbMapper;
+import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
-import com.operation.hub.snowflake.service.MainDbService;
+import com.operation.hub.domain.snowflake.service.MainDbService;
 
 /**
  * 장비 반영 스케줄러를 실제 로컬 DB 로 끝까지 돌려 본다: 수신(SOURCE 교체 + 작업 등록) → MainDbScheduler.run → CFRM / 변경 이력 / 작업 완료.
