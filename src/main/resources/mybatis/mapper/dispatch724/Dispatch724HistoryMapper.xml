@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 724 CSE Dispatch History (siemens_dispatch_history). CS Webtool OpCseDispatchHistoryMapper.xml 을 옮긴 것 -->
+<mapper namespace="com.operation.hub.domain.dispatch724.mapper.Dispatch724HistoryMapper">
+
+    <!-- 검색 조건 (DispatchHistoryCondition). a: 이력 -->
+    <sql id="findAllCondition">
+         where a.date between #{firstDate} and #{lastDate}
+           and a.discarded = 0
+        <!-- 검색 BL: 이력의 BL 원문을 공백 제거 / 대문자로 바꿔 묶은 값과 비교 (MainDbType.BL) -->
+        <if test="blSearch != null">
+           and (1 = 0
+           <if test="blSearch.exactList.size() > 0">
+                or upper(replace(a.bl, ' ', '')) in
+                <foreach collection="blSearch.exactList" item="item" open="(" separator="," close=")">#{item}</foreach>
+           </if>
+           <foreach collection="blSearch.prefixList" item="item">
+                or upper(replace(a.bl, ' ', '')) like concat(#{item}, '%')
+           </foreach>
+           )
+        </if>
+        <if test="region != null and region != ''">
+           and exists (select 1 from siemens_main_db_cfrm c where c.serial_no = a.serial_no and c.cs_region = #{region})
+        </if>
+        <if test="funcLoc != null and funcLoc != ''">
+           and a.func_loc like concat('%', #{funcLoc}, '%')
+        </if>
+        <if test="serialNo != null and serialNo != ''">
+           and a.serial_no like concat('%', #{serialNo}, '%')
+        </if>
+        <if test="serviceNoti != null and serviceNoti != ''">
+           and a.service_noti like concat('%', #{serviceNoti}, '%')
+        </if>
+        <if test="cseName != null and cseName != ''">
+           and a.cse_name like concat('%', #{cseName}, '%')
+        </if>
+        <if test="pernr != null and pernr != ''">
+           and a.pernr like concat('%', #{pernr}, '%')
+        </if>
+        <if test="dispatch != null and dispatch != ''">
+           and a.dispatch = #{dispatch}
+        </if>
+    </sql>
+
+    <!-- 화면이 칸을 합치는 묶음(Noti + 날짜 + 장비 정보)이 이어지는 순서: 최근 날짜 먼저, 묶음 안은 순번 순 -->
+    <sql id="findAllOrder">
+         order by a.date desc, a.service_noti desc, a.bl, a.hospital_name, a.equipment_name, a.func_loc, a.serial_no, a.seq, a.idx
+    </sql>
+
+    <select id="countAll" parameterType="DispatchHistoryCondition" resultType="int">
+        select count(*)
+          from siemens_dispatch_history a
+        <include refid="findAllCondition"/>
+    </select>
+
+    <select id="findAll" parameterType="DispatchHistoryCondition" resultType="DispatchHistory">
+        select a.idx
+             , a.date
+             , a.bl
+             , a.hospital_name
+             , a.equipment_name
+             , a.func_loc
+             , a.serial_no
+             , a.seq
+             , a.pernr
+             , a.cse_name
+             , ifnull(a.w_hour, '0.0') as work_hour
+             , ifnull(a.e_hour, '0.0') as extra_hour
+             , a.service_noti
+             , a.dispatch
+             , a.reason
+             , a.remark
+             , a.created_at
+             , (select h.kor_name from siemens_hr_data h where h.pernr = a.created_by order by h.discarded, h.idx desc limit 1) as created_by_nm
+             , (select h.kor_name from siemens_hr_data h where h.pernr = a.updated_by order by h.discarded, h.idx desc limit 1) as updated_by_nm
+          from siemens_dispatch_history a
+        <include refid="findAllCondition"/>
+        <include refid="findAllOrder"/>
+         limit #{limit} offset #{offset}
+    </select>
+
+    <select id="findExcelList" parameterType="DispatchHistoryCondition" resultType="DispatchHistoryExcelDownload">
+        select date_format(a.date, '%Y-%m-%d') as date
+             , a.bl
+             , a.hospital_name
+             , a.equipment_name
+             , a.func_loc
+             , a.serial_no
+             , a.service_noti
+             , a.seq
+             , a.cse_name
+             , a.pernr
+             , ifnull(a.w_hour, '0.0') as work_hour
+             , ifnull(a.e_hour, '0.0') as extra_hour
+             , a.dispatch
+             , a.reason
+             , a.remark
+             , a.created_at
+             , (select h.kor_name from siemens_hr_data h where h.pernr = a.created_by order by h.discarded, h.idx desc limit 1) as created_by_nm
+             , (select h.kor_name from siemens_hr_data h where h.pernr = a.updated_by order by h.discarded, h.idx desc limit 1) as updated_by_nm
+          from siemens_dispatch_history a
+        <include refid="findAllCondition"/>
+        <include refid="findAllOrder"/>
+    </select>
+
+    <select id="findByIdx" parameterType="long" resultType="DispatchHistory">
+        select idx
+             , date
+             , bl
+             , hospital_name
+             , equipment_name
+             , func_loc
+             , serial_no
+             , service_noti
+             , dispatch
+             , reason
+          from siemens_dispatch_history
+         where idx = #{idx}
+           and discarded = 0
+    </select>
+
+    <!-- 날짜, 장비 정보, 순번, 근무시간은 바꾸지 않는다 -->
+    <update id="update" parameterType="DispatchHistory">
+        update siemens_dispatch_history
+           set pernr = #{pernr}
+             , cse_name = #{cseName}
+             , service_noti = #{serviceNoti}
+             , dispatch = #{dispatch}
+             , reason = #{reason}
+             , remark = #{remark}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and discarded = 0
+    </update>
+
+    <!-- 장비 정보는 null 끼리도 같은 값으로 본다 -->
+    <update id="updateNotiByNoti" parameterType="map">
+    <![CDATA[
+        update siemens_dispatch_history
+           set service_noti = #{serviceNoti}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where service_noti = #{before.serviceNoti}
+           and date between #{startDate} and #{endDate}
+           and bl <=> #{before.bl}
+           and hospital_name <=> #{before.hospitalName}
+           and equipment_name <=> #{before.equipmentName}
+           and func_loc <=> #{before.funcLoc}
+           and serial_no <=> #{before.serialNo}
+           and discarded = 0
+           and idx <> #{before.idx}
+    ]]>
+    </update>
+</mapper>

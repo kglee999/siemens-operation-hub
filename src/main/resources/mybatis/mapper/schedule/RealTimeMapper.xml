@@ -15,6 +15,9 @@
         <if test="mainModality != null and mainModality != ''">
            and h.main_modality = #{mainModality}
         </if>
+        <if test="pernrList != null and pernrList.size() > 0">
+           and h.pernr in <foreach collection="pernrList" item="pernr" open="(" separator="," close=")">#{pernr}</foreach>
+        </if>
     </sql>
 
     <!-- 화면의 줄이 되는 사람. pmts: 조회한 날짜가 속한 달의 PM / TS (siemens_pmts).
@@ -31,7 +34,14 @@
            and h.kor_name is not null
            and h.kor_name != ''
         <include refid="condition"/>
+        <choose>
+            <when test="pernrList != null and pernrList.size() > 0">
+         order by field(h.pernr, <foreach collection="pernrList" item="pernr" separator=",">#{pernr}</foreach>)
+            </when>
+            <otherwise>
          order by h.team, h.region, p.pmts desc, h.kor_name, h.idx
+            </otherwise>
+        </choose>
     </select>
 
     <!-- 그 날에 걸치는 스케쥴 (기간 겹침 조건: idx_schedule_date). 숨김(status = 1)도 등록(0)과 같이 보여 주고, 취소(2)한 것만 뺀다.

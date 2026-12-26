@@ -1,5 +1,6 @@
 package com.operation.hub.domain.admin;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import com.operation.hub.model.search.PmtsCondition;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -316,5 +318,24 @@ class PmtsControllerTest {
                 .andExpect(jsonPath("$.data").value("업로드할 엑셀 파일을 선택하세요."));
 
         verify(pmtsMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("화면과 목록: 검색 연도의 목록을 돌려준다")
+    void pageAndList() throws Exception {
+        mockMvc.perform(get("/admin/pmts")).andExpect(status().isOk()).andExpect(view().name("admin/pmts"));
+
+        PmtsData row = new PmtsData();
+        row.setHrIdx(3L);
+        row.setMonth1("PM");
+        given(pmtsMapper.findAll(any())).willReturn(List.of(row));
+        mockMvc.perform(get("/admin/pmts/list").param("year", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].hrIdx").value(3))
+                .andExpect(jsonPath("$.data[0].month1").value("PM"));
+
+        ArgumentCaptor<PmtsCondition> search = ArgumentCaptor.forClass(PmtsCondition.class);
+        verify(pmtsMapper).findAll(search.capture());
+        assertThat(String.valueOf(search.getValue().getYear())).isEqualTo("2026");
     }
 }

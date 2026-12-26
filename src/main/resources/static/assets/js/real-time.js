@@ -1,5 +1,5 @@
 // Real-time 모니터링 타임라인 공통 함수 (jQuery, 라이브러리 없음). CS Webtool egn_real.jsp 의 FullCalendar 리소스 타임라인을 HTML/CSS 로 그린다.
-// 모양은 assets/css/cswt/real-time.css. 이 타임라인을 쓰는 화면만 real-time.css 와 이 파일을 불러온다 (include/head.jsp 다음에).
+// 모양은 assets/css/cswt/real-time.css. 이 타임라인을 쓰는 화면만 real-time.css 와 이 파일을 불러온다 (include/head.jsp 다음에). 팝업을 여는 화면(724 CSE Dispatch)은 이 파일만.
 //
 // 사용: const timeline = siemens.realtime.timeline('#real-time-list', { url: '/schedule/real-time/list', form: '#search-form' });
 //       timeline.load();   // 검색하기 (현재시각 위치로 스크롤). 30초마다 하는 갱신은 알아서 한다
@@ -148,6 +148,13 @@
             return {
                 load: function () { return load(true); }
             };
+        },
+
+        // 준 사람들의 그 날 일정만 보는 팝업창을 연다 (메뉴 / 검색 조건 없음). date: yyyyMMdd, pernrList: 사번 목록 (이 순서대로 보인다)
+        // 예) siemens.realtime.open('20261226', ['20250001', '20250002']);
+        open: function (date, pernrList) {
+            const params = siemens.converter.toParams({ date: date, pernrList: [...new Set(pernrList)].join(',') });
+            window.open(siemens.url('/schedule/real-time/popup') + '?' + params, 'realTimeMonitor', 'width=1400,height=700,scrollbars=yes,resizable=yes');
         }
     };
 })();

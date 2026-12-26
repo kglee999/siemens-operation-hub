@@ -36,6 +36,9 @@ public enum ErrorCode {
     // 724 CSE List: 운영일(08시 ~ 익일 08시) 기준 당일이 아닌 날짜는 저장할 수 없다
     CSE_LIST_NOT_EDITABLE_DATE("당일(08시 기준) 날짜만 수정할 수 있습니다."),
 
+    // 724 CSE Dispatch / History: 조회하거나 저장할 내용이 잘못됐다. 문구는 서비스가 정한다
+    DISPATCH_INVALID("Dispatch 내용을 확인해 주세요."),
+
     // 운행기록부 차량관리
     SERVICE_CAR_NUM_ALREADY_EXISTS("이미 등록된 차량번호입니다."),
     SERVICE_CAR_DATE_INVALID("날짜가 올바르지 않습니다."),

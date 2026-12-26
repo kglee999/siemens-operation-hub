@@ -28,3 +28,5 @@
 .real-time-popover { --bs-popover-font-size: 12px; --bs-popover-body-padding-x: 10px; --bs-popover-body-padding-y: 7px; line-height: 16px; }
 /* 일정 글자는 줄바꿈(\n)으로 나눈 텍스트다: 막대는 줄을 그대로(pre), 팝오버는 줄바꿈을 살리고 길면 접는다(pre-line) */
 .real-time-popover .popover-body { white-space: pre-line; }
+/* 팝업창 (siemens.realtime.open): 메뉴와 상단 바가 없다 */
+.real-time-popup .right_col { margin-left: 0; padding: 10px 15px; }

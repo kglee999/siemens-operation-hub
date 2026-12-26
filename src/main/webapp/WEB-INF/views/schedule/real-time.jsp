@@ -12,17 +12,27 @@
     <script src="<c:url value='/assets/js/real-time.js'/>"></script>
     <title>Real-time 모니터링 | Operation Hub</title>
 </head>
-<body class="nav-md">
+<body class="nav-md${popup ? ' real-time-popup' : ''}">
 <div class="main_container">
+    <c:if test="${not popup}">
     <jsp:include page="/WEB-INF/views/include/sidebar.jsp"/>
     <div class="sidebar-backdrop"></div>
     <jsp:include page="/WEB-INF/views/include/topnav.jsp"/>
+    </c:if>
 
     <main class="right_col" role="main">
         <div class="page-title">
-            <h3>Real-time 모니터링</h3>
+            <h3>Real-time 모니터링<c:if test="${popup}"> <small><c:out value="${today}"/></small></c:if></h3>
         </div>
 
+        <%-- 팝업: 검색 조건 없이 준 날짜와 사번만 --%>
+        <c:if test="${popup}">
+        <form id="search-form" hidden>
+            <input type="hidden" name="date" value="<c:out value='${today}'/>">
+            <input type="hidden" name="pernrList" value="<c:out value='${pernrList}'/>">
+        </form>
+        </c:if>
+        <c:if test="${not popup}">
         <form id="search-form" novalidate>
             <div class="x_panel">
                 <div class="x_content">
@@ -51,6 +61,7 @@
                 </div>
             </div>
         </form>
+        </c:if>
 
         <div class="x_panel">
             <div class="x_content">

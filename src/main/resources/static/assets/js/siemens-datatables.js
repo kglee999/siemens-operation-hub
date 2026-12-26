@@ -293,7 +293,11 @@
 
             rowData[field] = event.target.value;
             const redraw = !options.onEdit || options.onEdit(rowData, field, event.target.value) !== false;
-            if (redraw && event.target.tagName === 'SELECT') row.invalidate().draw(false);
+            if (!redraw || event.target.tagName !== 'SELECT') return;
+
+            // 서버 페이징에서 draw 는 다시 조회하므로(고친 값이 사라진다) 그 줄의 칸만 새로 만든다
+            row.invalidate();
+            if (!options.serverPaging) row.draw(false);
         });
 
         // 행 클릭 (링크, 버튼, 입력 칸을 누른 것은 제외)

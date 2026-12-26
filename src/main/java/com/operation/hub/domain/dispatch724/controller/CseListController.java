@@ -60,7 +60,9 @@ public class CseListController {
         String date = CseListService.normalizeDate(search.getDate());
 
         List<CseListRow> list = cseListService.findRows(date);
-        return ResponseEntity.ok(new JsonResponse<>(new CseListRow.ListResponse(date, CseListService.isEditableDate(date) && loginVO.isAdmin(), list)));
+        boolean editable = CseListService.isEditableDate(date) && loginVO.isAdmin();
+
+        return ResponseEntity.ok(new JsonResponse<>(new CseListRow.ListResponse(date, editable, list)));
     }
 
     // Dispatch 를 Rotation 으로 고를 때 1 ~ 8 칸에 채울 이름 (JSON 본문 { region, subRegion, modality })

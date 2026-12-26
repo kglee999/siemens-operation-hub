@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 724 CSE Dispatch: 장비 (siemens_main_db_cfrm) → 연락할 사람 → 이력 (siemens_dispatch_history) 등록.
+     CS Webtool OpCseDispatchMapper.xml 과 OpMainDbMapper.xml / OpHrDataMapper.xml 의 장비 / 엔지니어 조회를 옮긴 것 -->
+<mapper namespace="com.operation.hub.domain.dispatch724.mapper.Dispatch724CseMapper">
+
+    <!-- 장비 조회. Main DB 화면과 같이 Active 가 ACTV 이고 BL 이 US 가 아닌 장비만 -->
+    <select id="findEquipmentList" parameterType="map" resultType="DispatchEquipment">
+        select a.equipment_no
+             , a.func_loc
+             , a.serial_no
+             , coalesce(nullif(a.end_user_floc_kr, ''), a.end_user_floc) as hospital_name
+             , a.equipment_name
+             , a.bl
+          from siemens_main_db_cfrm a
+         where a.active = 'ACTV'
+           and (a.bl is null or upper(replace(a.bl, ' ', '')) != 'US')
+        <if test="funcLoc != null and funcLoc != ''">
+           and a.func_loc = #{funcLoc}
+        </if>
+        <if test="serialNo != null and serialNo != ''">
+           and a.serial_no = #{serialNo}
+        </if>
+         order by hospital_name, a.equipment_name, a.equipment_no
+         limit 200
+    </select>
+
+    <!-- 장비 한 건 (Dispatch 방법을 찾을 때 쓰는 CS Region / BL / Area 포함) -->
+    <select id="findEquipmentByNo" parameterType="string" resultType="DispatchEquipment">
+        select equipment_no
+             , func_loc
+             , serial_no
+             , coalesce(nullif(end_user_floc_kr, ''), end_user_floc) as hospital_name
+             , equipment_name
+             , bl
+             , cs_region
+             , area
+          from siemens_main_db_cfrm
+         where equipment_no = #{equipmentNo}
+    </select>
+
+    <select id="findRotationList" parameterType="map" resultType="DispatchEngineer">
+        select h.pernr
+             , h.name
+             , h.kor_name
+             , h.mobile
+             , rc.name as role_nm
+          from siemens_dispatch d
+          join siemens_hr_data h on h.pernr = d.pernr and h.discarded = 0
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = h.role and rc.use_yn = 1
+         where d.date = #{date}
+           and d.region = #{type.region}
+           and d.sub_region = #{type.subRegion}
+           and d.main_modality = #{type.mainModality}
+         order by d.sn, d.pernr
+    </select>
+
+    <select id="findResponsibleList" parameterType="map" resultType="DispatchEngineer">
+        select h.pernr
+             , h.name
+             , h.kor_name
+             , h.mobile
+             , rc.name as role_nm
+          from siemens_duty d
+          join siemens_hr_data h on h.pernr = d.pernr and h.discarded = 0
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = h.role and rc.use_yn = 1
+         where d.duty_date = #{date}
+           and d.region = #{type.region}
+           and d.main_modality = #{type.mainModality}
+           and h.kor_name != ''
+         order by d.duty_seq
+         limit 1
+    </select>
+
+    <!-- 1st CSE 와 2nd CSE 가 같은 사람이면 한 번만 -->
+    <select id="findCseList" parameterType="string" resultType="DispatchEngineer">
+        select h.pernr
+             , h.name
+             , h.kor_name
+             , h.mobile
+             , rc.name as role_nm
+          from siemens_main_db_cfrm e
+          join siemens_hr_data h on h.pernr in (e.cse1_no, e.cse2_no) and h.pernr != '' and h.discarded = 0
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = h.role and rc.use_yn = 1
+         where e.equipment_no = #{equipmentNo}
+         order by case when h.pernr = e.cse1_no then 1 else 2 end
+    </select>
+
+    <select id="findManager" parameterType="string" resultType="DispatchEngineer">
+        select m.pernr
+             , m.name
+             , m.kor_name
+             , m.mobile
+             , rc.name as role_nm
+             , 1 as manager
+          from siemens_hr_data c
+          join siemens_hr_data m on m.idx = c.manager and m.discarded = 0 and m.pernr != ''
+          left join siemens_code rc on rc.type = 'ROLE' and rc.code = m.role and rc.use_yn = 1
+         where c.pernr = #{pernr}
+           and c.discarded = 0
+         limit 1
+    </select>
+
+    <select id="findHourList" parameterType="map" resultType="DispatchEngineer">
+        select h.pernr
+             , ifnull(sum(s.whour), 0) as work_hour
+             , ifnull(sum(s.ehour), 0) as extra_hour
+          from siemens_hr_data h
+          join siemens_catsdb_stats s on s.hr_idx = h.idx and s.workdate between #{startDate} and #{endDate}
+         where h.discarded = 0
+           and h.pernr in
+        <foreach collection="pernrList" item="pernr" open="(" separator="," close=")">#{pernr}</foreach>
+         group by h.pernr
+    </select>
+
+    <select id="findHistoryByNoti" parameterType="map" resultType="DispatchHistory">
+        select idx
+             , date
+             , equipment_no
+             , bl
+             , hospital_name
+             , equipment_name
+             , func_loc
+             , serial_no
+             , seq
+          from siemens_dispatch_history
+         where service_noti = #{serviceNoti}
+           and date between #{startDate} and #{endDate}
+           and discarded = 0
+         order by seq desc, idx desc
+    </select>
+
+    <insert id="insertHistory" parameterType="map" useGeneratedKeys="true" keyProperty="list.idx" keyColumn="idx">
+        insert into siemens_dispatch_history
+            (
+                date
+              , equipment_no
+              , bl
+              , hospital_name
+              , equipment_name
+              , func_loc
+              , serial_no
+              , seq
+              , pernr
+              , cse_name
+              , w_hour
+              , e_hour
+              , service_noti
+              , dispatch
+              , reason
+              , remark
+              , discarded
+              , created_at
+              , created_by
+            )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.date}
+              , #{item.equipmentNo}
+              , #{item.bl}
+              , #{item.hospitalName}
+              , #{item.equipmentName}
+              , #{item.funcLoc}
+              , #{item.serialNo}
+              , #{item.seq}
+              , #{item.pernr}
+              , #{item.cseName}
+              , #{item.workHour}
+              , #{item.extraHour}
+              , #{item.serviceNoti}
+              , #{item.dispatch}
+              , #{item.reason}
+              , #{item.remark}
+              , 0
+              , now()
+              , #{item.createdBy}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateSnToLast" parameterType="map">
+        update siemens_dispatch d
+          join (
+                select max(sn) as last_sn
+                  from siemens_dispatch
+                 where date = #{date}
+                   and region = #{type.region}
+                   and sub_region = #{type.subRegion}
+                   and main_modality = #{type.mainModality}
+               ) x
+           set d.sn = x.last_sn + 1
+         where d.date = #{date}
+           and d.region = #{type.region}
+           and d.sub_region = #{type.subRegion}
+           and d.main_modality = #{type.mainModality}
+           and d.pernr = #{pernr}
+    </update>
+</mapper>

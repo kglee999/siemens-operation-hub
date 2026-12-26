@@ -1,0 +1,19 @@
+/* 724 CSE Dispatch / 724 CSE Dispatch History (CS Webtool operationStyle.css). 장비 검색 표 등 공통 모양은 style.css 의 cse-search-table */
+
+/* Available CSE List */
+.right_col .dispatch-list .hour-over { color: red; font-weight: 700; }   /* 근무시간 40시간 이상 / 연장근무시간 11시간 이상 */
+.right_col .dispatch-list > tbody > tr.manager-row > td { background-color: #ff0; box-shadow: none; }
+.right_col .dispatch-list .dispatch-noti { width: 130px; margin: 0 auto; }
+.right_col .dispatch-list .dispatch-result { min-width: 130px; }
+.right_col .dispatch-list .dispatch-reason { min-width: 200px; }
+.right_col .dispatch-list .dispatch-remark { min-width: 160px; }
+.right_col .dispatch-list .dispatch-remark:disabled { visibility: hidden; }   /* 쓸 수 없을 때는 빈칸으로 */
+
+/* Dispatch History: 합친 칸은 세로 가운데 */
+.right_col .dispatch-history > tbody > tr > td { vertical-align: middle; }
+.right_col .dispatch-history .history-noti { width: 120px; }
+.right_col .dispatch-history .history-cse { width: 80px; }
+.right_col .dispatch-history .history-pernr { width: 90px; }
+.right_col .dispatch-history .history-dispatch { min-width: 130px; }
+.right_col .dispatch-history .history-reason { min-width: 200px; }
+.right_col .dispatch-history .history-remark { width: 160px; }

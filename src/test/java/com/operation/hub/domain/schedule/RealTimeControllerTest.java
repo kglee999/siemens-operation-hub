@@ -239,4 +239,29 @@ class RealTimeControllerTest {
         assertThat(EventType.of("06", "CSE", 0)).isEqualTo(EventType.LEAVE);
         assertThat(EventType.of("07", "CSE", 0)).isEqualTo(EventType.LEAVE);
     }
+
+    @Test
+    @DisplayName("팝업: 준 날짜와 사번만 본다 (724 CSE Dispatch 의 Real-time Monitor)")
+    void popup() throws Exception {
+        mockMvc.perform(get(URL + "/popup").param("date", DATE).param("pernrList", "P1,P2"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("popup", true))
+                .andExpect(model().attribute("today", "2026-12-18"))
+                .andExpect(model().attribute("pernrList", "P1,P2"));
+
+        mockMvc.perform(get(URL + "/list").param("date", "2026-12-18").param("pernrList", "P1,P2")).andExpect(status().isOk());
+        ArgumentCaptor<RealTimeCondition> search = ArgumentCaptor.forClass(RealTimeCondition.class);
+        verify(realTimeMapper).findUserList(search.capture());
+        assertThat(search.getValue().getPernrList()).containsExactly("P1", "P2");
+    }
+
+    @Test
+    @DisplayName("팝업: 날짜가 없거나 날짜가 아니면 오늘, 사번 목록이 없으면 400. 일반 화면은 팝업이 아니다")
+    void popupInvalidInput() throws Exception {
+        String today = DateUtil.toInputDate(DateUtil.today());
+        mockMvc.perform(get(URL + "/popup").param("pernrList", "P1")).andExpect(model().attribute("today", today));
+        mockMvc.perform(get(URL + "/popup").param("pernrList", "P1").param("date", "20261131")).andExpect(model().attribute("today", today));
+        mockMvc.perform(get(URL + "/popup")).andExpect(status().isBadRequest());
+        mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(model().attributeDoesNotExist("popup", "pernrList"));
+    }
 }

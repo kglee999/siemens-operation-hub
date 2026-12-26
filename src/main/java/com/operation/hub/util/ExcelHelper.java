@@ -47,7 +47,8 @@ import lombok.extern.slf4j.Slf4j;
  * <pre>
  *   // 컨트롤러
  *   public void excel(HrTableCondition search, HttpServletResponse response) {
- *       excelHelper.export(response, HrTableExcelDownload.class, hrTableService.findExcelList(search));
+ *       List<HrTableExcelDownload> list = hrTableService.findExcelList(search);
+ *       excelHelper.export(response, HrTableExcelDownload.class, list);
  *   }
  * </pre>
  * 원본과 다른 점: 목록이 비어도 제목 줄만 있는 파일을 내려보내도록 모델 클래스를 따로 받는다.

@@ -68,7 +68,9 @@ public class ServiceCarManageController {
     @GetMapping("/excel")
     @PreAuthorize("principal.isCarAdmin()")
     public void excel(ServiceCarCondition search, HttpServletResponse response) {
-        excelHelper.export(response, ServiceCarExcelDownload.class, serviceCarManageService.findExcelList(search));
+
+        List<ServiceCarExcelDownload> list = serviceCarManageService.findExcelList(search);
+        excelHelper.export(response, ServiceCarExcelDownload.class, list);
     }
 
     // 차량 등록 / 수정 팝업 조각. idx 가 있으면 수정
@@ -89,7 +91,9 @@ public class ServiceCarManageController {
     @GetMapping("/user")
     @PreAuthorize("principal.isCarAdmin()")
     public ResponseEntity<JsonResponse<ServiceCarUser>> user(@RequestParam String keyword) {
-        return ResponseEntity.ok(new JsonResponse<>(serviceCarManageService.findUser(keyword)));
+
+        ServiceCarUser user = serviceCarManageService.findUser(keyword);
+        return ResponseEntity.ok(new JsonResponse<>(user));
     }
 
     // 차량 등록 (JSON 본문)

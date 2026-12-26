@@ -1,11 +1,12 @@
 package com.operation.hub.util;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Locale;
-
 import com.operation.hub.constants.Constant;
 
 /**
@@ -58,6 +59,13 @@ public final class DateUtil {
     // LocalDate → yyyyMMdd
     public static String toYmd(LocalDate date) {
         return date.format(YMD);
+    }
+
+    // 그 날짜가 속한 주(토 ~ 금)의 { 토요일, 금요일 } (yyyyMMdd). 52시간 집계의 한 주
+    // 예) 20261224 → { 20261219, 20261225 }
+    public static String[] weekPeriod(String yyyyMMdd) {
+        LocalDate saturday = toDate(yyyyMMdd).with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY));
+        return new String[]{ toYmd(saturday), toYmd(saturday.plusDays(6)) };
     }
 
     // yyyyMMdd 를 pattern 으로, 요일은 한글. 예) format("20261218", "yyyy.MM.dd (E)") → 2026.12.18 (금)

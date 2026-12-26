@@ -2,7 +2,6 @@ package com.operation.hub.enums;
 
 import lombok.Getter;
 import org.springframework.util.StringUtils;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -114,6 +113,15 @@ public class DispatchType {
 
         REASON(String name) {
             this.name = name;
+        }
+
+        public static boolean isValid(String name) {
+            if(!StringUtils.hasText(name)) return false;
+
+            for(REASON d : REASON.values()) {
+                if(d.getName().equals(name.trim())) return true;
+            }
+            return false;
         }
     }
 }
