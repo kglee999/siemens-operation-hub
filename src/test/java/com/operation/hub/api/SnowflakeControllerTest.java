@@ -32,7 +32,7 @@ import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.BatchLog;
 
-// Snowflake 장비 정보 수신 API (SnowflakeController): Snowflake 가 보내는 것과 같은 요청(Basic 인증, CSRF 토큰 없음)으로 확인한다.
+// Snowflake 장비 정보 수신 API (SnowflakeApiController): Snowflake 가 보내는 것과 같은 요청(Basic 인증, CSRF 토큰 없음)으로 확인한다.
 // DB 없이 돌도록 매퍼를 가짜로 바꾸고, 저장은 매퍼에 넘어간 값으로 확인한다. 인증 계정은 테스트 값으로 바꾼다
 @SpringBootTest(properties = { "siemens.snowflake.api.username=snowflake", "siemens.snowflake.api.password=test-pass" })
 @AutoConfigureMockMvc
@@ -100,7 +100,7 @@ class SnowflakeControllerTest {
         // XSS 변환에서 뺀 주소라 원문 그대로 저장한다 (siemens.xss.exclude-paths: /api/snowflake/**)
         assertThat(saved.get(0).getBl()).isEqualTo("D&A");
 
-        verify(batchJobMapper).insert("SNOW_FLAKE", "SNOWFLAKE");
+        verify(batchJobMapper).insert("SNOW_FLAKE", null, null, "SNOWFLAKE");
         BatchLog log = savedBatchLog();
         assertThat(log.getBatchType()).isEqualTo("MAIN_DB_SOURCE");
         assertThat(log.getStatus()).isEqualTo("SUCCESS");
@@ -139,7 +139,7 @@ class SnowflakeControllerTest {
             .andExpect(jsonPath("$.data").value("[1] Serial No is required"));
 
         verify(mainDbMapper, never()).deleteSourceAll();
-        verify(batchJobMapper, never()).insert(anyString(), anyString());
+        verify(batchJobMapper, never()).insert(any(), any(), any(), any());
         BatchLog log = savedBatchLog();
         assertThat(log.getStatus()).isEqualTo("FAIL");
         assertThat(log.getErrorMessage()).isEqualTo("Parameter Error: [1] Serial No is required");
@@ -184,7 +184,7 @@ class SnowflakeControllerTest {
             .andExpect(jsonPath("$.result").value(false))
             .andExpect(jsonPath("$.message").value("FAIL"));
 
-        verify(batchJobMapper, never()).insert(anyString(), anyString());
+        verify(batchJobMapper, never()).insert(any(), any(), any(), any());
         BatchLog log = savedBatchLog();
         assertThat(log.getStatus()).isEqualTo("FAIL");
         assertThat(log.getResultSummary()).isEqualTo("수신: 1건");

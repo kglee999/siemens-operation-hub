@@ -50,7 +50,7 @@ public class SecurityConfig {
             // 인증 설정
             .authorizeHttpRequests(auth -> auth
                     .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.INCLUDE, DispatcherType.ERROR).permitAll()
-                    .requestMatchers(LOGIN_URL, LOGOUT_SUCCESS_URL, "/api/**", "/sample/**").permitAll()
+                    .requestMatchers(LOGIN_URL, LOGOUT_SUCCESS_URL, "/account/form", "/api/**", "/sample/**").permitAll()
                     // 로그인하면 기본이 Basic 이므로 로그인만 검사한다. 그보다 높은 권한이 필요한 메서드는 @PreAuthorize("principal.isAdvanced()" / "principal.isAdmin()") 로 검사한다
                     .anyRequest().authenticated())
             // FORM LOGIN

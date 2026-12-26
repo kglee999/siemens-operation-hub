@@ -9,8 +9,9 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface BatchJobMapper {
 
-    // 작업 등록 (진행전: processed = 0)
-    int insert(@Param("type") String type, @Param("createdBy") String createdBy);
+    // 작업 등록 (진행전: processed = 0). startDate / endDate: 받은 데이터의 기간 yyyyMMdd, 없으면 null
+    int insert(@Param("type") String type, @Param("startDate") String startDate, @Param("endDate") String endDate,
+               @Param("createdBy") String createdBy);
 
     // 진행전(processed = 0) 작업 idx 목록 (오래된 순)
     List<Long> findIdxListByType(String type);

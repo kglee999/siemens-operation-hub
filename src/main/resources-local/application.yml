@@ -72,7 +72,7 @@ siemens:
     api:
       username: snowflake
       password: ENC(W0ZWczU3+N/g3IFYoFjaSoEXD56t9KzJT2Lr4SGP2PVyVDjygLSVwWzyiED4PDPH1p5z5n12O9n18GVFJw1Fhw==)
-  # RPA 52시간 CATSDB 수신 API (POST /api/catsDb) 의 Basic 인증 계정
+  # RPA 52시간 CATSDB 수신 API (POST /api/cats-db) 의 Basic 인증 계정
   catsdb:
     api:
       username: catsdb

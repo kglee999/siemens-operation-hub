@@ -160,6 +160,8 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
 CREATE TABLE IF NOT EXISTS siemens_batch_job (
     idx        BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
     type       VARCHAR(20)  NULL COMMENT 'SNOW_FLAKE : 장비정보, CATS_DB : 52시간 CATSDB',
+    start_date VARCHAR(8)   NULL COMMENT '데이터 시작일자 (YYYYMMDD, CATS_DB 만)',
+    end_date   VARCHAR(8)   NULL COMMENT '데이터 종료일자 (YYYYMMDD, CATS_DB 만)',
     start_dt   DATETIME     NULL COMMENT '수행시간',
     end_dt     DATETIME     NULL COMMENT '종료시간',
     processed  INT          NULL DEFAULT 0 COMMENT '1: 진행완료, 0: 진행전',
@@ -263,11 +265,13 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch (
 CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
     idx            BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
     date           VARCHAR(8)   NULL COMMENT '일자 (yyyyMMdd)',
+    equipment_no   VARCHAR(20)  NULL COMMENT '장비번호',
     bl             VARCHAR(10)  NULL COMMENT 'BL',
     hospital_name  VARCHAR(100) NULL COMMENT '병원명',
     equipment_name VARCHAR(100) NULL COMMENT '장비명',
     func_loc       VARCHAR(50)  NULL COMMENT 'Functional Location',
     serial_no      VARCHAR(50)  NULL COMMENT 'Serial No',
+    seq            INT          NOT NULL COMMENT '엔지니어 저장시 순번',
     pernr          VARCHAR(8)   NULL COMMENT '사번',
     cse_name       VARCHAR(50)  NULL COMMENT 'CSE 이름',
     w_hour         VARCHAR(20)  NULL DEFAULT '0.0' COMMENT '근무시간',
@@ -286,7 +290,9 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
     PRIMARY KEY (idx),
     KEY idx_dispatch_history_date (date, discarded),
     KEY idx_dispatch_history_pernr (pernr, date),
-    KEY idx_dispatch_history_serial (serial_no)
+    KEY idx_dispatch_history_serial (serial_no),
+    KEY idx_dispatch_history_noti (service_noti, seq),
+    KEY idx_dispatch_history_equipment (equipment_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='724 엔지니어 DISPATCH_HISTORY';
 
 -- 724 엔지니어 당직 관리 (Responsible CSE): 날짜 / Region / Modality 별 당직 순번 (1 row = 순번 1명)

@@ -14,10 +14,12 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.common.mapper.BatchJobMapper;
+import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
@@ -26,9 +28,10 @@ import com.operation.hub.domain.snowflake.service.MainDbService;
 /**
  * 장비 반영 스케줄러를 실제 로컬 DB 로 끝까지 돌려 본다: 수신(SOURCE 교체 + 작업 등록) → MainDbScheduler.run → CFRM / 변경 이력 / 작업 완료.
  * DB 가 필요하므로 평소 ./mvnw test 에서는 건너뛰고, -Dmaindb.db-test=true 일 때만 돈다.
- * 테스트 트랜잭션이 끝나면 롤백되어 데이터는 남지 않는다 (배치 로그만 REQUIRES_NEW 라 작업이 있던 두 번의 실행분 MAIN_DB_CFRM 두 행이 남는다).
+ * 테스트 트랜잭션이 끝나면 롤백되어 데이터는 남지 않는다. 배치 로그는 REQUIRES_NEW 라 롤백되지 않으므로 가짜로 바꾸고,
+ * 예약 실행은 끈다 (테스트가 직접 부르는 scheduler 만 Y 로 바꾼다).
  */
-@SpringBootTest
+@SpringBootTest(properties = { "siemens.operation.maindb.yn=N", "siemens.operation.dispatch.yn=N" })
 @Transactional
 @EnabledIfSystemProperty(named = "maindb.db-test", matches = "true")
 @DisplayName("장비 반영 스케줄러 (실제 DB)")
@@ -39,6 +42,7 @@ class MainDbSchedulerDbTest {
     @Autowired private MainDbMapper mainDbMapper;
     @Autowired private BatchJobMapper batchJobMapper;
     @Autowired private JdbcTemplate jdbcTemplate;
+    @MockitoBean private BatchLogService batchLogService;
 
     private static MainDb equipment(String equipmentNo, String cse1) {
         MainDb row = new MainDb();

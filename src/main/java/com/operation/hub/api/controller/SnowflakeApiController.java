@@ -43,7 +43,7 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/snowflake")
 @RequiredArgsConstructor
-public class SnowflakeController {
+public class SnowflakeApiController {
 
     // 등록자 (배치 로그 / 장비 정보 created_by)
     private static final String CREATED_BY = "SNOWFLAKE";

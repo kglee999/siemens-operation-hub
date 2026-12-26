@@ -32,7 +32,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * RPA 52시간 CATSDB 연동 API. 처리 순서와 응답은 Snowflake 장비 정보 수신(SnowflakeController)과 같다.
+ * RPA 52시간 CATSDB 연동 API. 처리 순서와 응답은 Snowflake 장비 정보 수신(SnowflakeApiController)과 같다.
  * 인증: 헤더 "Authorization: Basic base64(username:password)" (application.yml 의 siemens.catsdb.api.username / password).
  * 로그인 세션 없이 서버끼리 부르므로 CSRF 검사에서 뺀다 (SecurityConfig 의 /api/**).
  * 응답은 이 프로젝트의 JsonResponse 형식이다: 성공 200 { result: true, message: "SUCCESS" },
@@ -41,12 +41,12 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/catsDb")
+@RequestMapping("/api/cats-db")
 @RequiredArgsConstructor
-public class CatsDbController {
+public class CatsDbApiController {
 
     // 등록자 (배치 로그 / CATSDB created_by)
-    private static final String CREATED_BY = "RPA";
+    private static final String CREATED_BY = "CATSDB";
     // 검증 오류 필드 경로에서 행 번호를 꺼낸다 (list[2].pernr → 2)
     private static final Pattern ROW_INDEX = Pattern.compile("\\[(\\d+)]");
 
@@ -60,7 +60,7 @@ public class CatsDbController {
     private String apiPassword;
 
     /**
-     * CATSDB 수신. 받은 목록의 작업날짜 기간을 지우고 받은 목록을 넣는다 (가공정보 반영은 등록된 CATS_DB 작업을 보는 배치).
+     * CATSDB 수신. 요청의 기간(start ~ end)을 지우고 받은 목록을 넣는다 (가공정보 반영은 등록된 CATS_DB 작업을 보는 배치).
      * 인증을 통과한 요청은 결과와 관계없이 배치 로그(siemens_batch_log, CATS_DB)를 남긴다.
      */
     @PostMapping
@@ -83,7 +83,7 @@ public class CatsDbController {
             if (bindingResult.hasErrors()) throw new BusinessException(ErrorCode.BATCH_PARAM_INVALID, validationMessage(bindingResult.getFieldError()));
 
             // 3. 받은 기간 삭제 뒤 등록 (서비스의 한 트랜잭션: 실패하면 삭제도 롤백)
-            batchLog.success(catsDbService.insert(list, CREATED_BY));
+            batchLog.success(catsDbService.insert(param, CREATED_BY));
             response = ResponseEntity.ok(new JsonResponse<>(null));
 
         } catch (BusinessException e) {

@@ -93,7 +93,7 @@
         if (!link) return;
         link.addEventListener('click', function (e) {
             e.preventDefault();
-            window.siemens.modal.open('/sample/com/account-form');
+            window.siemens.modal.open('/account/form');
         });
     }
 

@@ -56,7 +56,7 @@
         // 계정 등록 요청 팝업
         document.getElementById('login-btn-account').addEventListener('click', function (e) {
             e.preventDefault();
-            siemens.modal.open('/sample/com/account-form', { mode: 'request' });
+            siemens.modal.open('/account/form', { mode: 'request' });
         });
     })();
 </script>

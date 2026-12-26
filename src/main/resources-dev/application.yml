@@ -74,11 +74,11 @@ siemens:
     api:
       username: snowflake
       password: ENC(ZjARZtRC6XRuTPFYkcO67vS4K60AM79MyBA17DAel7x/w8dQLCVDSQv8jtn2d0/tzUzg9VO/frkbIh2zNCNdmA==)
-  # RPA 52시간 CATSDB 수신 API (POST /api/catsDb) 의 Basic 인증 계정
+  # RPA 52시간 CATSDB 수신 API (POST /api/cats-db) 의 Basic 인증 계정
   catsdb:
     api:
       username: catsdb
-      password: ENC(WK5y4kkjD/wOSGf9hmfSSeTRLrEf1Tpr+JZsGMpgKIVz8ZTf71r+Fh/qGbi+RjyI5QPhzDhYffe6wCZCdCSC2w==)
+      password: ENC(r7RxLsGIJjh5FiXjqWDGMclcM2Q74d8ds+DQdf2qjl3NQ5gONAaQUZ/bpU+27faMZ1RhhijfWaHZ5xSXg3dwVg==)
   # 장비 반영 배치 (scheduler/MainDbScheduler, 2시간마다 30분에 SOURCE → CFRM). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
   operation:
     # 724 CSE List 배정표 생성 배치 (scheduler/DispatchScheduler, 5분마다 오늘 배정표가 없으면 앞의 마지막 배정표를 복사). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y

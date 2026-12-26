@@ -7,9 +7,9 @@
     <!-- 작업 등록 (진행전) -->
     <insert id="insert" parameterType="map">
         insert into siemens_batch_job
-            (type, processed, created_at, created_by)
+            (type, start_date, end_date, processed, created_at, created_by)
         values
-            (#{type}, 0, now(), #{createdBy})
+            (#{type}, #{startDate}, #{endDate}, 0, now(), #{createdBy})
     </insert>
 
     <!-- 진행전 작업 idx 목록 -->

@@ -19,8 +19,7 @@ class JasyptTest {
     @Test
     void encryptAndDecrypt() {
         StringEncryptor encryptor = JasyptConfig.encryptor(KEY);
-        // String plain = System.getProperty("jasypt.plain", "sample");
-        String plain = "IF6+SnS[H8m7mN-0y&UI";
+        String plain = System.getProperty("jasypt.plain", "sample");
 
         String encrypted = encryptor.encrypt(plain);
         System.out.println("ENC(" + encrypted + ")");
