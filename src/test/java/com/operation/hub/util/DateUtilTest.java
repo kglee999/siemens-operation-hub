@@ -32,6 +32,18 @@ class DateUtilTest {
     }
 
     @Test
+    @DisplayName("weekPeriodList: 기간이 걸친 모든 주의 토 ~ 금")
+    void weekPeriodList() {
+        assertThat(DateUtil.weekPeriodList("20261214", "20261214")).containsExactly(new String[] { "20261212", "20261218" });
+        // 금요일 ~ 토요일이면 두 주, 해가 바뀌어도 이어진다
+        assertThat(DateUtil.weekPeriodList("20261218", "20261219")).containsExactly(
+            new String[] { "20261212", "20261218" }, new String[] { "20261219", "20261225" });
+        assertThat(DateUtil.weekPeriodList("20261226", "20270102")).containsExactly(
+            new String[] { "20261226", "20270101" }, new String[] { "20270102", "20270108" });
+        assertThat(DateUtil.weekPeriodList("20261219", "20261218")).isEmpty();
+    }
+
+    @Test
     @DisplayName("isDate: 실제 있는 yyyyMMdd 만")
     void isDate() {
         assertThat(DateUtil.isDate("20261226")).isTrue();

@@ -12,29 +12,22 @@
             (#{type}, #{startDate}, #{endDate}, 0, now(), #{createdBy})
     </insert>
 
-    <!-- 진행전 작업 idx 목록 -->
-    <select id="findIdxListByType" parameterType="string" resultType="long">
+    <!-- 진행전 작업 목록 (데이터 기간은 CATS_DB 만) -->
+    <select id="findJobListByType" parameterType="string" resultType="BatchJob">
         select idx
+             , type
+             , start_date
+             , end_date
           from siemens_batch_job
          where type = #{type}
            and processed = 0
          order by idx
     </select>
 
-    <!-- 작업 수행 시작 -->
-    <update id="updateStartByIdx" parameterType="map">
-        update siemens_batch_job
-           set start_dt = now()
-         where processed = 0
-           and idx in
-        <foreach collection="idxList" item="idx" open="(" separator="," close=")">#{idx}</foreach>
-    </update>
-
     <!-- 작업 진행완료 -->
     <update id="updateEndByIdx" parameterType="map">
         update siemens_batch_job
-           set end_dt = now()
-             , processed = 1
+           set processed = 1
          where processed = 0
            and idx in
         <foreach collection="idxList" item="idx" open="(" separator="," close=")">#{idx}</foreach>

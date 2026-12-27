@@ -34,7 +34,7 @@ import com.operation.hub.common.service.BatchLogService;
  */
 @SpringBootTest(properties = {
     "siemens.catsdb.api.username=catsdb", "siemens.catsdb.api.password=test-pass",
-    "siemens.operation.maindb.yn=N", "siemens.operation.dispatch.yn=N" })
+    "siemens.operation.maindb.yn=N", "siemens.operation.dispatch.yn=N", "siemens.operation.catsdb.yn=N" })
 @AutoConfigureMockMvc
 @Transactional
 @EnabledIfSystemProperty(named = "catsdb.db-test", matches = "true")

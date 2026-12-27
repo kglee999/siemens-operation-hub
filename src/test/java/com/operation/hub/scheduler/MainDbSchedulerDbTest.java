@@ -70,13 +70,13 @@ class MainDbSchedulerDbTest {
 
         Map<String, MainDb> first = cfrmMap();
         assertThat(first).containsOnlyKeys("ZZTEST-1", "ZZTEST-2", "ZZTEST-3");
-        assertThat(batchJobMapper.findIdxListByType(JobType.SNOW_FLAKE.getCode())).isEmpty();
+        assertThat(batchJobMapper.findJobListByType(JobType.SNOW_FLAKE.getCode())).isEmpty();
         Integer logBefore = jdbcTemplate.queryForObject("select count(*) from siemens_main_db_change_log", Integer.class);
 
         // 2차 수신: T1 그대로, T2 cse1 변경, T3 없음(삭제), T4 추가
         mainDbService.insertSource(new ArrayList<>(List.of(
             equipment("ZZTEST-1", "홍길동"), equipment("ZZTEST-2", "이영희"), equipment("ZZTEST-4", "최민호"))), "SNOWFLAKE");
-        assertThat(batchJobMapper.findIdxListByType(JobType.SNOW_FLAKE.getCode())).hasSize(1);
+        assertThat(batchJobMapper.findJobListByType(JobType.SNOW_FLAKE.getCode())).hasSize(1);
 
         scheduler.run();
 
@@ -98,9 +98,9 @@ class MainDbSchedulerDbTest {
         assertThat(deleted).isEqualTo(1);
 
         // 작업은 진행완료
-        assertThat(batchJobMapper.findIdxListByType(JobType.SNOW_FLAKE.getCode())).isEmpty();
+        assertThat(batchJobMapper.findJobListByType(JobType.SNOW_FLAKE.getCode())).isEmpty();
         System.out.println("batch_job: " + jdbcTemplate.queryForList(
-            "select idx, type, processed, start_dt, end_dt from siemens_batch_job order by idx desc limit 2"));
+            "select idx, type, processed from siemens_batch_job order by idx desc limit 2"));
 
         // 다시 돌려도 진행전 작업이 없으므로 아무것도 바뀌지 않는다
         scheduler.run();

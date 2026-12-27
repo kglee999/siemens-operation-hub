@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import com.operation.hub.common.mapper.BatchJobMapper;
+import com.operation.hub.model.batch.BatchJob;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,17 +33,10 @@ public class BatchJobService {
         return batchJobMapper.insert(type, startDate, endDate, createdBy);
     }
 
-    // 진행전 작업 idx 목록
+    // 진행전 작업 목록
     @Transactional(readOnly = true)
-    public List<Long> findIdxListByType(String type) {
-        return batchJobMapper.findIdxListByType(type);
-    }
-
-    // 작업 수행 시작 기록
-    @Transactional
-    public int updateStartByIdx(List<Long> idxList) {
-        if (CollectionUtils.isEmpty(idxList)) return 0;
-        return batchJobMapper.updateStartByIdx(idxList);
+    public List<BatchJob> findJobListByType(String type) {
+        return batchJobMapper.findJobListByType(type);
     }
 
     // 작업 진행완료 기록

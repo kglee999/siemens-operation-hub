@@ -162,8 +162,6 @@ CREATE TABLE IF NOT EXISTS siemens_batch_job (
     type       VARCHAR(20)  NULL COMMENT 'SNOW_FLAKE : 장비정보, CATS_DB : 52시간 CATSDB',
     start_date VARCHAR(8)   NULL COMMENT '데이터 시작일자 (YYYYMMDD, CATS_DB 만)',
     end_date   VARCHAR(8)   NULL COMMENT '데이터 종료일자 (YYYYMMDD, CATS_DB 만)',
-    start_dt   DATETIME     NULL COMMENT '수행시간',
-    end_dt     DATETIME     NULL COMMENT '종료시간',
     processed  INT          NULL DEFAULT 0 COMMENT '1: 진행완료, 0: 진행전',
     created_at DATETIME     NULL COMMENT '등록일',
     created_by VARCHAR(100) NULL COMMENT '등록자',
@@ -473,7 +471,8 @@ CREATE TABLE IF NOT EXISTS siemens_catsdb (
     created_by VARCHAR(100) NULL COMMENT '등록자',
     updated_at DATETIME     NULL COMMENT '수정일',
     updated_by VARCHAR(100) NULL COMMENT '수정자',
-    PRIMARY KEY (COUNTER)
+    PRIMARY KEY (COUNTER),
+    KEY idx_catsdb_workdate (workdate, pernr)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='52시간 CATSDB 원천 데이터';
 
 -- 52시간 가공정보: 주 시작일 / 사람(siemens_hr_data.idx) 별 근무 시간 합계

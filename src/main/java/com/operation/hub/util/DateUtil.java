@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import com.operation.hub.constants.Constant;
 
@@ -66,6 +68,18 @@ public final class DateUtil {
     public static String[] weekPeriod(String yyyyMMdd) {
         LocalDate saturday = toDate(yyyyMMdd).with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY));
         return new String[]{ toYmd(saturday), toYmd(saturday.plusDays(6)) };
+    }
+
+    // 기간이 걸친 모든 주(토 ~ 금)의 { 토요일, 금요일 } 목록 (CS Webtool 의 getBetweenWeekly)
+    // 예) 20261218 ~ 20261219 → { 20261212, 20261218 }, { 20261219, 20261225 }
+    public static List<String[]> weekPeriodList(String startDate, String endDate) {
+        List<String[]> list = new ArrayList<>();
+        String[] week = weekPeriod(startDate);
+        while (week[0].compareTo(endDate) <= 0) {
+            list.add(week);
+            week = weekPeriod(toYmd(toDate(week[0]).plusDays(7)));
+        }
+        return list;
     }
 
     // yyyyMMdd 를 pattern 으로, 요일은 한글. 예) format("20261218", "yyyy.MM.dd (E)") → 2026.12.18 (금)

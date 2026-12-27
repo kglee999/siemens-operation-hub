@@ -11,6 +11,7 @@ import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.domain.snowflake.service.MainDbSyncService;
+import com.operation.hub.model.batch.BatchJob;
 import com.operation.hub.model.batch.BatchLog;
 
 import lombok.RequiredArgsConstructor;
@@ -46,14 +47,13 @@ public class MainDbScheduler {
 
         try {
             // 진행전 작업 확인 (없으면 끝)
-            List<Long> idxList = batchJobService.findIdxListByType(JobType.SNOW_FLAKE.getCode());
-            if (idxList.isEmpty()) return;
+            List<BatchJob> jobList = batchJobService.findJobListByType(JobType.SNOW_FLAKE.getCode());
+            if (jobList.isEmpty()) return;
 
+            List<Long> idxList = jobList.stream().map(BatchJob::getIdx).toList();
             log.info("MainDbScheduler: 장비 반영 시작 (작업 {}건: {})", idxList.size(), idxList);
 
             // 수신이 여러 번 있었어도 SOURCE 는 마지막 전체 목록이므로 한 번만 반영하고 모두 완료 처리한다
-            batchJobService.updateStartByIdx(idxList);
-
             BatchLog batchLog = BatchLog.start(BatchType.MAIN_DB_CFRM, CREATED_BY);
             try {
                 String summary = mainDbSyncService.sync(CREATED_BY);

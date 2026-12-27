@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 52시간 가공정보 (siemens_catsdb_stats): 원천(siemens_catsdb)의 근무시간 계산.
+     CS Webtool WorkingMapper.xml 의 계산 부분을 옮긴 것.
+     시각(HHmm)과 시간을 다루는 방식도 CS Webtool 과 같다: lpad(값, 4, '0'), catshours 는 문자 그대로 합산 (null 은 0) -->
+<mapper namespace="com.operation.hub.domain.workHours.mapper.CatsDbStatsMapper">
+
+    <!-- 사람 / 날짜별 구분별 시간 합계. 사번은 재직 중인 사람을 먼저 찾고, 없으면 삭제된 사람 -->
+    <select id="findDailyList" parameterType="map" resultType="CatsDbStats">
+        select c.pernr
+             , c.workdate
+             , (select h.idx from siemens_hr_data h where h.pernr = c.pernr order by h.discarded, h.idx desc limit 1) as hr_idx
+             , sum(case when c.awart in ('800', '410', '812') then ifnull(c.catshours, '0') else '0' end) as work
+             , sum(case when c.awart in ('400', '422') then ifnull(c.catshours, '0') else '0' end) as trav
+             , sum(case when c.awart in ('430', '431') then ifnull(c.catshours, '0') else '0' end) as sbtrav
+             , sum(case when c.awart = '882' then ifnull(c.catshours, '0') else '0' end) as training
+             , sum(case when c.awart = '804' then ifnull(c.catshours, '0') else '0' end) as meeting
+             , sum(case when c.awart = '803' then ifnull(c.catshours, '0') else '0' end) as office
+             , sum(case when c.awart = '850' then ifnull(c.catshours, '0') else '0' end) as breaktime
+             , sum(case when c.awart = '805' then ifnull(c.catshours, '0') else '0' end) as comp
+             , sum(case when c.awart = '806' then ifnull(c.catshours, '0') else '0' end) as nonprod
+             , sum(case when c.awart in ('802', '979') then ifnull(c.catshours, '0') else '0' end) as remote
+          from siemens_catsdb c
+         where c.workdate between #{startDate} and #{endDate}
+         group by c.pernr, c.workdate
+         order by c.pernr, c.workdate
+    </select>
+
+    <!-- 자정에 끝나는 작업 -->
+    <select id="findMidnightList" parameterType="map" resultType="CatsDb">
+    <![CDATA[
+        select c.pernr
+             , c.workdate
+             , c.raufnr
+             , c.awart
+          from siemens_catsdb c
+         where c.workdate between #{startDate} and #{endDate}
+           and lpad(c.enduz, 4, '0') = '0000'
+           and lpad(c.beguz, 4, '0') <> '0000'
+         order by c.pernr, c.workdate, lpad(c.beguz, 4, '0')
+    ]]>
+    </select>
+
+    <!-- 휴식이 아닌 마지막 작업의 Noti 번호 (자정에 끝난 작업이 가장 마지막) -->
+    <select id="findLastRaufnr" parameterType="map" resultType="string">
+    <![CDATA[
+        select raufnr
+          from siemens_catsdb
+         where pernr = #{pernr}
+           and workdate = #{workdate}
+           and awart <> '850'
+         order by lpad(beguz, 4, '0') desc
+         limit 1
+    ]]>
+    </select>
+
+    <!-- 다음날의 같은 Noti 작업과 휴식 -->
+    <select id="findNextList" parameterType="map" resultType="CatsDbStats">
+        select c.pernr
+             , c.workdate
+             , c.awart
+             , lpad(c.beguz, 4, '0') as beguz
+             , lpad(c.enduz, 4, '0') as enduz
+             , case when c.awart in ('800', '410', '812') then ifnull(c.catshours, '0') else '0' end as work
+             , case when c.awart in ('400', '422') then ifnull(c.catshours, '0') else '0' end as trav
+             , case when c.awart in ('430', '431') then ifnull(c.catshours, '0') else '0' end as sbtrav
+             , case when c.awart = '882' then ifnull(c.catshours, '0') else '0' end as training
+             , case when c.awart = '804' then ifnull(c.catshours, '0') else '0' end as meeting
+             , case when c.awart = '803' then ifnull(c.catshours, '0') else '0' end as office
+             , case when c.awart = '850' then ifnull(c.catshours, '0') else '0' end as breaktime
+             , case when c.awart = '805' then ifnull(c.catshours, '0') else '0' end as comp
+             , case when c.awart = '806' then ifnull(c.catshours, '0') else '0' end as nonprod
+             , case when c.awart in ('802', '979') then ifnull(c.catshours, '0') else '0' end as remote
+          from siemens_catsdb c
+         where c.pernr = #{pernr}
+           and c.workdate = #{workdate}
+           and (c.awart = '850' or c.raufnr = #{raufnr})
+         order by lpad(c.beguz, 4, '0')
+    </select>
+
+    <!-- 기간의 가공정보 삭제 -->
+    <delete id="deleteByWorkdate" parameterType="map">
+        delete from siemens_catsdb_stats
+         where workdate between #{startDate} and #{endDate}
+    </delete>
+
+    <!-- 여러 행 등록 -->
+    <insert id="insert" parameterType="map">
+        insert into siemens_catsdb_stats
+            (workdate, hr_idx, whour, wohour, wphour, wnhour,
+             bhour, ehour, work, trav, sbtrav, training, meeting,
+             office, breaktime, comp, nonprod, remote, created_at, created_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.workdate}, #{item.hrIdx}
+           , #{item.whour}, #{item.wohour}, #{item.wphour}, #{item.wnhour}
+           , #{item.bhour}, #{item.ehour}
+           , #{item.work}, #{item.trav}, #{item.sbtrav}, #{item.training}
+           , #{item.meeting}, #{item.office}, #{item.breaktime}, #{item.comp}
+           , #{item.nonprod}, #{item.remote}, now(), #{createdBy})
+        </foreach>
+    </insert>
+</mapper>
