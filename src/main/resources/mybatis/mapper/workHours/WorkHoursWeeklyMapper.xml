@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- CSE/Apps 업무현황. 쿼리 구성은 CS Webtool EgnWeeklyMapper.xml 의 selectWeeklyData 와 같다 -->
+<mapper namespace="com.operation.hub.domain.workHours.mapper.WorkHoursWeeklyMapper">
+
+    <!-- 52시간 데이터: 한 주의 사람별 합계(b)를 사람에 붙이고, with rollup 으로 팀평균 행(average = 1)을 만든다.
+         근무시간이 없는 사람도 0 으로 나오고 팀평균에 들어간다. 가공정보의 시간은 문자열이라 소수로 바꿔 더한다 -->
+    <select id="findAll" parameterType="WorkHoursWeeklyCondition" resultType="WorkHoursWeekly">
+        select c.team
+             , if(c.average = 1, null, c.region) as region
+             , if(c.average = 1, null, c.kor_name) as kor_name
+             , c.whour, c.bhour, c.ehour
+             , c.work, c.trav, c.sbtrav, c.training, c.meeting, c.office, c.breaktime, c.comp, c.nonprod, c.remote
+             , c.average
+          from (select a.team
+                     , a.idx
+                     , max(a.region) as region
+                     , max(a.kor_name) as kor_name
+                     , round(avg(ifnull(b.whour, 0)), 2) as whour
+                     , round(avg(ifnull(b.bhour, 0)), 2) as bhour
+                     , round(avg(ifnull(b.ehour, 0)), 2) as ehour
+                     , round(avg(ifnull(b.work, 0)), 2) as work
+                     , round(avg(ifnull(b.trav, 0)), 2) as trav
+                     , round(avg(ifnull(b.sbtrav, 0)), 2) as sbtrav
+                     , round(avg(ifnull(b.training, 0)), 2) as training
+                     , round(avg(ifnull(b.meeting, 0)), 2) as meeting
+                     , round(avg(ifnull(b.office, 0)), 2) as office
+                     , round(avg(ifnull(b.breaktime, 0)), 2) as breaktime
+                     , round(avg(ifnull(b.comp, 0)), 2) as comp
+                     , round(avg(ifnull(b.nonprod, 0)), 2) as nonprod
+                     , round(avg(ifnull(b.remote, 0)), 2) as remote
+                     , case when a.idx is null then 1 else 0 end as average
+                  from siemens_hr_data a
+                  left join (select hr_idx
+                                  , sum(cast(whour as decimal(10, 2))) as whour
+                                  , sum(cast(bhour as decimal(10, 2))) as bhour
+                                  , sum(cast(ehour as decimal(10, 2))) as ehour
+                                  , sum(cast(work as decimal(10, 2))) as work
+                                  , sum(cast(trav as decimal(10, 2))) as trav
+                                  , sum(cast(sbtrav as decimal(10, 2))) as sbtrav
+                                  , sum(cast(training as decimal(10, 2))) as training
+                                  , sum(cast(meeting as decimal(10, 2))) as meeting
+                                  , sum(cast(office as decimal(10, 2))) as office
+                                  , sum(cast(breaktime as decimal(10, 2))) as breaktime
+                                  , sum(cast(comp as decimal(10, 2))) as comp
+                                  , sum(cast(nonprod as decimal(10, 2))) as nonprod
+                                  , sum(cast(remote as decimal(10, 2))) as remote
+                               from siemens_catsdb_stats
+                              where workdate between #{startDate} and #{endDate}
+                              group by hr_idx
+                       ) b on a.idx = b.hr_idx
+                 where a.discarded = 0
+                   and a.kor_name is not null
+                   and a.kor_name != ''
+                   and a.team != ''
+                <if test="team != null and team != ''">
+                   and a.team = #{team}
+                </if>
+                <if test="region != null and region != ''">
+                   and a.region = #{region}
+                </if>
+                <if test="mainModality != null and mainModality != ''">
+                   and a.main_modality = #{mainModality}
+                </if>
+                 group by a.team, a.idx with rollup
+               ) c
+         where c.team is not null
+         order by c.team, c.average, c.region, c.kor_name, c.idx
+    </select>
+</mapper>

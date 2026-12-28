@@ -1,5 +1,7 @@
 package com.operation.hub.enums;
 
+import java.math.BigDecimal;
+
 // 52시간 근무시간에서 쓰는 enum 과 고정값 모음. CS Webtool 의 WorkingType 과 같은 이름과 값
 public class CatsDbType {
 
@@ -52,6 +54,43 @@ public class CatsDbType {
 
         public boolean isBusiness() {
             return business;
+        }
+    }
+
+    // 한 주(토 ~ 금) 근무시간의 표시기준: 근무시간이나 연장근무시간이 시작값 이상이면 그 단계다. 끝값은 표시기준 글자에만 쓴다
+    public enum WARNING {
+        EARLY_WARNING(36, 37, 6, 8),
+        WARNING(38, null, 9, null);
+
+        private final int bhourStart;
+        private final Integer bhourEnd;
+        private final int ehourStart;
+        private final Integer ehourEnd;
+
+        WARNING(int bhourStart, Integer bhourEnd, int ehourStart, Integer ehourEnd) {
+            this.bhourStart = bhourStart;
+            this.bhourEnd = bhourEnd;
+            this.ehourStart = ehourStart;
+            this.ehourEnd = ehourEnd;
+        }
+
+        // 화면의 표시기준 글자 (근무시간 / 연장근무시간). 예) 36~37 / 6~8
+        public String getDisplay() {
+            return range(bhourStart, bhourEnd) + " / " + range(ehourStart, ehourEnd);
+        }
+
+        // 근무시간, 연장근무시간의 단계. 해당하지 않으면 null
+        public static WARNING of(BigDecimal bhour, BigDecimal ehour) {
+            if (WARNING.reached(bhour, ehour)) return WARNING;
+            return EARLY_WARNING.reached(bhour, ehour) ? EARLY_WARNING : null;
+        }
+
+        private boolean reached(BigDecimal bhour, BigDecimal ehour) {
+            return bhour.compareTo(BigDecimal.valueOf(bhourStart)) >= 0 || ehour.compareTo(BigDecimal.valueOf(ehourStart)) >= 0;
+        }
+
+        private static String range(int start, Integer end) {
+            return end == null ? String.valueOf(start) : start + "~" + end;
         }
     }
 }

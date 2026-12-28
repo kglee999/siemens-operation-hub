@@ -39,6 +39,7 @@ import com.operation.hub.domain.serviceCar.mapper.ServiceCarManageMapper;
 import com.operation.hub.domain.serviceCar.mapper.ServiceCarRecordMapper;
 import com.operation.hub.domain.serviceCar.mapper.ServiceCarStatsMapper;
 import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
+import com.operation.hub.domain.workHours.mapper.WorkHoursWeeklyMapper;
 import com.operation.hub.common.mapper.CodeMapper;
 import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.util.DateUtil;
@@ -66,6 +67,7 @@ class MenuPermissionTest {
     @MockitoBean private ServiceCarRecordMapper serviceCarRecordMapper;
     @MockitoBean private ServiceCarStatsMapper serviceCarStatsMapper;
     @MockitoBean private EquipmentMapper equipmentMapper;
+    @MockitoBean private WorkHoursWeeklyMapper workHoursWeeklyMapper;
     @MockitoBean private CodeMapper codeMapper;
 
     // SG-CT 소속 사용자. CAR: 운행기록부 관리자인 Basic
@@ -89,6 +91,9 @@ class MenuPermissionTest {
             "/schedule/my,                       true,  true,  true,  true",
             "/schedule/real-time,                true,  true,  true,  true",
             "/schedule/real-time/popup?pernrList=P1, true, true, true, true",
+            "/work-hours/weekly,                 true,  true,  true,  true",
+            "/work-hours/weekly/list,            true,  true,  true,  true",
+            "/work-hours/weekly/excel,           true,  true,  true,  true",
             "/service-car/record,                true,  true,  true,  true",
             "/service-car/manage,                false, false, false, true",
             "/service-car/manage/list,           false, false, false, true",
@@ -143,7 +148,7 @@ class MenuPermissionTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/schedule/my", "/schedule/real-time", "/schedule/real-time/popup?pernrList=P1", "/service-car/record", "/service-car/manage",
+    @ValueSource(strings = {"/schedule/my", "/schedule/real-time", "/schedule/real-time/popup?pernrList=P1", "/work-hours/weekly", "/service-car/record", "/service-car/manage",
             "/service-car/stats", "/dispatch724/cse-list", "/dispatch724/duty/ct/sg", "/dispatch724/cse", "/dispatch724/history",
             "/snowflake/mainDb", "/admin/hr-table", "/admin/pmts"})
     @DisplayName("로그인하지 않으면 로그인 화면으로")
