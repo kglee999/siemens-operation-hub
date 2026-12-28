@@ -1,7 +1,6 @@
 package com.operation.hub.domain.serviceCar.service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,6 +17,7 @@ import com.operation.hub.domain.serviceCar.mapper.ServiceCarRecordMapper;
 import com.operation.hub.model.ServiceCarMember;
 import com.operation.hub.model.ServiceCarRecord;
 import com.operation.hub.model.ServiceCarRecordRow;
+import com.operation.hub.model.ServiceCarRecordSum;
 import com.operation.hub.model.excel.ServiceCarRecordExcelDownload;
 import com.operation.hub.model.excel.ServiceCarRecordExcelUpload;
 import com.operation.hub.model.search.ServiceCarRecordCondition;
@@ -50,13 +50,30 @@ public class ServiceCarRecordService {
     // 배정 기간과 조회 기간이 겹치는 날을 하루 한 줄로. 차량을 고르지 않았으면 빈 목록
     @Transactional(readOnly = true)
     public ServiceCarRecordRow.ListResponse findAll(ServiceCarRecordCondition search, String userId) {
-        List<ServiceCarRecordRow> list = search.getMemberIdx() == null ? List.of() : findRowList(search, userId);
+        ServiceCarRecordRow.ListResponse empty = new ServiceCarRecordRow.ListResponse(List.of(), new ServiceCarRecordSum());
+        if (search.getMemberIdx() == null) return empty;
 
-        BigDecimal drivingSum = sum(list.stream().map(ServiceCarRecordRow::getDrivingKm));
-        BigDecimal workSum = sum(list.stream().flatMap(r -> Stream.of(nvl(r.getWorkKm()), nvl(r.getCompanyWorkKm()))));
-        BigDecimal workRate = drivingSum.signum() == 0 ? BigDecimal.ZERO
-                : workSum.multiply(BigDecimal.valueOf(100)).divide(drivingSum, 2, RoundingMode.HALF_UP);
-        return new ServiceCarRecordRow.ListResponse(list, drivingSum, workSum, workRate);
+        ServiceCarMember member = findMemberByIdx(search.getMemberIdx(), userId);
+        LocalDate today = LocalDate.now();
+        String firstDate = StringUtil.blankToNull(search.getFirstDate());
+        String lastDate = StringUtil.blankToNull(search.getLastDate());
+        if (firstDate == null) firstDate = DateUtil.toYmd(today.withDayOfMonth(1));
+        if (lastDate == null) lastDate = DateUtil.toYmd(today);
+
+        if (!DateUtil.isDate(firstDate) || !DateUtil.isDate(lastDate)) throw new BusinessException(ErrorCode.SERVICE_CAR_DATE_INVALID);
+        if (firstDate.compareTo(lastDate) > 0 || DateUtil.toDate(firstDate).plusYears(MAX_SEARCH_YEARS).isBefore(DateUtil.toDate(lastDate))) {
+            throw new BusinessException(ErrorCode.SERVICE_CAR_RECORD_SEARCH_PERIOD_INVALID);
+        }
+
+        // 배정 기간 안의 날만 보여 준다
+        if (!DateUtil.isDate(member.getStartDate())) return empty;
+        if (firstDate.compareTo(member.getStartDate()) < 0) firstDate = member.getStartDate();
+        if (DateUtil.isDate(member.getEndDate()) && lastDate.compareTo(member.getEndDate()) > 0) lastDate = member.getEndDate();
+        if (firstDate.compareTo(lastDate) > 0) return empty;
+
+        List<ServiceCarRecordRow> list = findRowList(member, firstDate, lastDate);
+        ServiceCarRecordSum sum = serviceCarRecordMapper.findSum(member, firstDate, lastDate);
+        return new ServiceCarRecordRow.ListResponse(list, sum);
     }
 
     // 엑셀로 내려받을 목록: 화면과 같은 줄 + 합계 한 줄
@@ -77,17 +94,20 @@ public class ServiceCarRecordService {
             excel.setWorkKm(row.getWorkKm());
             excel.setCompanyWorkKm(row.getCompanyWorkKm());
             excel.setPersonalWorkKm(row.getPersonalWorkKm());
+            excel.setChargeKwh(row.getChargeKwh());
             excel.setRemark(row.getRemark());
             list.add(excel);
         }
 
+        ServiceCarRecordSum sum = data.sum();
         ServiceCarRecordExcelDownload total = new ServiceCarRecordExcelDownload();
         total.setUseDateNm("합계");
-        total.setDrivingKm(data.drivingSum());
-        total.setWorkKm(sum(data.list().stream().map(ServiceCarRecordRow::getWorkKm)));
-        total.setCompanyWorkKm(sum(data.list().stream().map(ServiceCarRecordRow::getCompanyWorkKm)));
-        total.setPersonalWorkKm(sum(data.list().stream().map(ServiceCarRecordRow::getPersonalWorkKm)));
-        total.setRemark("업무용 사용거리 " + data.workSum().toPlainString() + "km, 업무사용비율 " + data.workRate().toPlainString() + "%");
+        total.setDrivingKm(sum.getDrivingSum());
+        total.setWorkKm(sum.getWorkKmSum());
+        total.setCompanyWorkKm(sum.getCompanyWorkKmSum());
+        total.setPersonalWorkKm(sum.getPersonalWorkKmSum());
+        total.setChargeKwh(sum.getChargeSum());
+        total.setRemark("업무용 사용거리 " + sum.getWorkSum().toPlainString() + "km, 업무사용비율 " + sum.getWorkRate().toPlainString() + "%");
         list.add(total);
         return list;
     }
@@ -153,6 +173,10 @@ public class ServiceCarRecordService {
                 errors.add(label + "거리는 0 이상 8자리까지의 숫자로 입력하세요.");
                 continue;
             }
+            if (row.getChargeKwh() != null && !isCharge(row.getChargeKwh())) {
+                errors.add(label + "전기차 충전량은 0 이상, 정수 8자리, 소수 2자리까지의 숫자로 입력하세요.");
+                continue;
+            }
             if (row.getRemark() != null && row.getRemark().length() > MAX_REMARK) {
                 errors.add(label + "비고는 " + MAX_REMARK + "자까지 입력할 수 있습니다.");
                 continue;
@@ -164,6 +188,7 @@ public class ServiceCarRecordService {
             record.setWorkKm(toKm(row.getWorkKm()));
             record.setCompanyWorkKm(toKm(row.getCompanyWorkKm()));
             record.setPersonalWorkKm(toKm(row.getPersonalWorkKm()));
+            record.setChargeKwh(row.getChargeKwh() == null ? null : BigDecimal.valueOf(row.getChargeKwh()));
             record.setRemark(row.getRemark());
             insert(record, member);
         }
@@ -175,25 +200,8 @@ public class ServiceCarRecordService {
         return Boolean.TRUE.equals(member.getFirstAssgn()) && useDate.equals(member.getStartDate());
     }
 
-    private List<ServiceCarRecordRow> findRowList(ServiceCarRecordCondition search, String userId) {
-        ServiceCarMember member = findMemberByIdx(search.getMemberIdx(), userId);
-        LocalDate today = LocalDate.now();
-        String firstDate = StringUtil.blankToNull(search.getFirstDate());
-        String lastDate = StringUtil.blankToNull(search.getLastDate());
-        if (firstDate == null) firstDate = DateUtil.toYmd(today.withDayOfMonth(1));
-        if (lastDate == null) lastDate = DateUtil.toYmd(today);
-
-        if (!DateUtil.isDate(firstDate) || !DateUtil.isDate(lastDate)) throw new BusinessException(ErrorCode.SERVICE_CAR_DATE_INVALID);
-        if (firstDate.compareTo(lastDate) > 0 || DateUtil.toDate(firstDate).plusYears(MAX_SEARCH_YEARS).isBefore(DateUtil.toDate(lastDate))) {
-            throw new BusinessException(ErrorCode.SERVICE_CAR_RECORD_SEARCH_PERIOD_INVALID);
-        }
-
-        // 배정 기간 안의 날만 보여 준다
-        if (!DateUtil.isDate(member.getStartDate())) return List.of();
-        if (firstDate.compareTo(member.getStartDate()) < 0) firstDate = member.getStartDate();
-        if (DateUtil.isDate(member.getEndDate()) && lastDate.compareTo(member.getEndDate()) > 0) lastDate = member.getEndDate();
-        if (firstDate.compareTo(lastDate) > 0) return List.of();
-
+    // 기간의 하루마다 한 줄 (기록이 없는 날 포함)
+    private List<ServiceCarRecordRow> findRowList(ServiceCarMember member, String firstDate, String lastDate) {
         Map<String, ServiceCarRecord> records = serviceCarRecordMapper.findAll(member, firstDate, lastDate).stream()
                 .collect(Collectors.toMap(ServiceCarRecord::getUseDate, Function.identity()));
         List<ServiceCarRecordRow> list = new ArrayList<>();
@@ -205,7 +213,10 @@ public class ServiceCarRecordService {
             ServiceCarRecord record = records.getOrDefault(useDate, new ServiceCarRecord());
             BigDecimal drivingKm = nvl(record.getDrivingKm());
 
-            if (panelKm == null) panelKm = nvl(serviceCarRecordMapper.findPanelKm(member.getCarIdx(), useDate)).subtract(drivingKm);
+            if (panelKm == null) {
+                BigDecimal totalKm = serviceCarRecordMapper.findPanelKm(member.getCarIdx(), useDate);
+                panelKm = nvl(totalKm).subtract(drivingKm);
+            }
 
             ServiceCarRecordRow row = new ServiceCarRecordRow();
             row.setUseDate(useDate);
@@ -219,6 +230,7 @@ public class ServiceCarRecordService {
             row.setWorkKm(record.getWorkKm());
             row.setCompanyWorkKm(record.getCompanyWorkKm());
             row.setPersonalWorkKm(record.getPersonalWorkKm());
+            row.setChargeKwh(record.getChargeKwh());
             row.setRemark(record.getRemark());
             row.setEditable(isEditable(member, useDate));
             list.add(row);
@@ -236,7 +248,8 @@ public class ServiceCarRecordService {
         record.setPernr(member.getPernr());
         record.setCreatedBy(member.getPernr());
 
-        if (serviceCarRecordMapper.insert(record) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarRecordMapper.insert(record);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
     }
 
     // 실제 날짜이고, 배정 기간 안이고, 입력할 수 있는 날이어야 한다
@@ -268,12 +281,13 @@ public class ServiceCarRecordService {
         record.setPersonalWorkKm(nvl(record.getPersonalWorkKm()));
     }
 
-    private static BigDecimal sum(Stream<BigDecimal> values) {
-        return values.map(ServiceCarRecordService::nvl).reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
     private static BigDecimal nvl(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
+    }
+
+    // 충전량(kWh)으로 저장할 수 있는 값인지 (입력 팝업과 같은 기준: 0 이상, 정수 8자리, 소수 2자리)
+    private static boolean isCharge(double value) {
+        return value >= 0 && value < MAX_KM && BigDecimal.valueOf(value).stripTrailingZeros().scale() <= 2;
     }
 
     private static BigDecimal toKm(Double value) {

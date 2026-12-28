@@ -113,6 +113,7 @@ class ServiceCarStatsControllerTest {
         row.setCarNum("12가 3456");
         row.setDrivingSum(new BigDecimal("40"));
         row.setWorkRate(new BigDecimal("87.50"));
+        row.setChargeSum(new BigDecimal("32.55"));
         given(serviceCarStatsMapper.findAll(any())).willReturn(List.of(row));
         given(serviceCarStatsMapper.countAll(any())).willReturn(101);
 
@@ -121,7 +122,8 @@ class ServiceCarStatsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalCount").value(101))
                 .andExpect(jsonPath("$.data.list[0].carNum").value("12가 3456"))
-                .andExpect(jsonPath("$.data.list[0].workRate").value(87.5));
+                .andExpect(jsonPath("$.data.list[0].workRate").value(87.5))
+                .andExpect(jsonPath("$.data.list[0].chargeSum").value(32.55));
 
         ServiceCarStatsCondition search = captured();
         assertThat(search.getFirstDate()).isEqualTo("20260101");
@@ -176,7 +178,7 @@ class ServiceCarStatsControllerTest {
         try (Workbook workbook = new XSSFWorkbook(new ByteArrayInputStream(file))) {
             Sheet sheet = workbook.getSheetAt(0);
             assertThat(sheet.getSheetName()).isEqualTo("운행기록부 통계 현황");
-            assertThat(sheet.getRow(2).getLastCellNum()).isEqualTo((short) 10);
+            assertThat(sheet.getRow(2).getLastCellNum()).isEqualTo((short) 11);
             assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("12가 3456");
             assertThat(sheet.getRow(3).getCell(4).getStringCellValue()).isEqualTo("홍길동");
             assertThat(sheet.getRow(3).getCell(5).getNumericCellValue()).isEqualTo(40);

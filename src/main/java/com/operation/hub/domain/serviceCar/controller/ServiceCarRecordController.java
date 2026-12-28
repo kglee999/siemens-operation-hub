@@ -63,7 +63,7 @@ public class ServiceCarRecordController {
         return "service-car/record";
     }
 
-    // 목록 (페이징 없음) 과 합계. 응답 data: { list, drivingSum, workSum, workRate }
+    // 목록 (페이징 없음) 과 합계. 응답 data: { list, sum }
     @GetMapping("/list")
     public ResponseEntity<JsonResponse<ServiceCarRecordRow.ListResponse>> list(@Validated ServiceCarRecordCondition search, @AuthenticationPrincipal LoginVO loginVO) {
 

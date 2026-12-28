@@ -183,7 +183,8 @@ public class Dispatch724CseService {
 
     // 배정표를 볼 날짜: 오늘 배정표가 없으면 그 앞의 마지막 날짜 (724 CSE List 화면과 같다)
     private String findScheduleDate(String today) {
-        if (cseListMapper.countTypeByDate(today) > 0) return today;
+        int count = cseListMapper.countTypeByDate(today);
+        if (count > 0) return today;
 
         String latest = cseListMapper.findLatestDate(today);
         return latest == null ? today : latest;

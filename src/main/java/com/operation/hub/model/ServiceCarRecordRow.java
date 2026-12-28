@@ -22,10 +22,12 @@ public class ServiceCarRecordRow {
     private BigDecimal workKm;
     private BigDecimal companyWorkKm;
     private BigDecimal personalWorkKm;
+    // 전기차 충전량 (kWh). 입력하지 않았으면 null
+    private BigDecimal chargeKwh;
     private String remark;
     // 입력할 수 있는 날인지 (입력제한 차량은 오늘 기준 1개월 전 ~ 1개월 후)
     private boolean editable;
 
-    // 목록 응답. drivingSum: 총 주행거리, workSum: 업무용 사용거리 (출/퇴근용 + 일반업무용), workRate: 업무사용비율(%)
-    public record ListResponse(List<ServiceCarRecordRow> list, BigDecimal drivingSum, BigDecimal workSum, BigDecimal workRate) {}
+    // 목록 응답. sum: 조회 기간의 합계
+    public record ListResponse(List<ServiceCarRecordRow> list, ServiceCarRecordSum sum) {}
 }

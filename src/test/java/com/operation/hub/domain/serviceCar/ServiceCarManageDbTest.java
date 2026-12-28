@@ -230,11 +230,31 @@ class ServiceCarManageDbTest {
         assertThat(record(first.getIdx(), d1, 2000, 10, 20, 0, "T001")).isEqualTo(idx);
         assertThat(liveRecords()).isEqualTo(2);
 
+        // 전기차 충전량: 소수까지 저장하고, 입력하지 않은 날은 비어 있다
+        ServiceCarRecord charge = recordService.findByUseDate(first, d1);
+        assertThat(charge.getChargeKwh()).isNull();
+        charge.setChargeKwh(new BigDecimal("32.55"));
+        recordService.save(charge, "T001");
+        assertThat(records(first.getIdx(), d1, d2, "T001").list()).extracting(ServiceCarRecordRow::getChargeKwh)
+                .containsExactly(new BigDecimal("32.55"), null);
+
         ServiceCarRecordRow.ListResponse list = records(first.getIdx(), d1, d2, "T001");
         assertThat(list.list()).extracting(r -> r.getBeforePanelKm().intValue()).containsExactly(2000, 2030);
         assertThat(list.list()).extracting(r -> r.getAfterPanelKm().intValue()).containsExactly(2030, 2040);
-        assertThat(list.drivingSum()).isEqualByComparingTo("40");
-        assertThat(list.workRate()).isEqualByComparingTo("87.5");
+        assertThat(list.sum().getDrivingSum()).isEqualByComparingTo("40");
+        assertThat(list.sum().getWorkSum()).isEqualByComparingTo("35");
+        assertThat(list.sum().getWorkRate()).isEqualByComparingTo("87.5");
+        assertThat(list.sum().getWorkKmSum()).isEqualByComparingTo("15");
+        assertThat(list.sum().getCompanyWorkKmSum()).isEqualByComparingTo("20");
+        assertThat(list.sum().getPersonalWorkKmSum()).isEqualByComparingTo("5");
+        assertThat(list.sum().getChargeSum()).isEqualByComparingTo("32.55");
+        // 기간 안의 기록만 더하고, 기록이 없는 기간은 0 (충전량은 null)
+        assertThat(records(first.getIdx(), d2, d2, "T001").sum().getDrivingSum()).isEqualByComparingTo("10");
+        ServiceCarRecordRow.ListResponse none = records(second.getIdx(), d3, d3, "T002");
+        assertThat(none.list()).hasSize(1);
+        assertThat(none.sum().getDrivingSum()).isEqualByComparingTo("0");
+        assertThat(none.sum().getWorkRate()).isEqualByComparingTo("0");
+        assertThat(none.sum().getChargeSum()).isNull();
         // 둘째 날만 조회해도 누적 거리는 같다
         assertThat(records(first.getIdx(), d2, d2, "T001").list().get(0).getBeforePanelKm()).isEqualByComparingTo("2030");
 
@@ -253,6 +273,7 @@ class ServiceCarManageDbTest {
                     assertThat(r.getKorName()).isEqualTo("김민준");
                     assertThat(r.getDrivingSum()).isEqualByComparingTo("3");
                     assertThat(r.getWorkRate()).isEqualByComparingTo("100");
+                    assertThat(r.getChargeSum()).isNull();
                 },
                 r -> {
                     assertThat(r.getCarNum()).isEqualTo("12가 3456");
@@ -260,6 +281,7 @@ class ServiceCarManageDbTest {
                     assertThat(r.getDrivingSum()).isEqualByComparingTo("40");
                     assertThat(r.getWorkSum()).isEqualByComparingTo("35");
                     assertThat(r.getWorkRate()).isEqualByComparingTo("87.5");
+                    assertThat(r.getChargeSum()).isEqualByComparingTo("32.55");
                     assertThat(r.getStartDate()).isEqualTo(DateUtil.toInputDate(d1));
                 });
         assertThat(stats(d2, d2, null, null, null)).singleElement().satisfies(r -> assertThat(r.getDrivingSum()).isEqualByComparingTo("10"));

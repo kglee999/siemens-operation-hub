@@ -32,8 +32,9 @@ public class ScheduleService {
     // 로그인 사용자 본인의 스케쥴 한 건. 없거나 다른 사람의 것이면 DATA_NOT_FOUND
     @Transactional(readOnly = true)
     public Schedule findMyByIdx(Long idx, LoginVO loginVO) {
-        Schedule schedule = idx == null ? null : scheduleMapper.findByIdx(idx);
+        if (idx == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
 
+        Schedule schedule = scheduleMapper.findByIdx(idx);
         if (schedule == null || !loginVO.getIdx().equals(schedule.getHrIdx())) {
             throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
         }
@@ -52,7 +53,8 @@ public class ScheduleService {
 
         param.setCreatedBy(loginVO.getPernr());
         param.setUpdatedBy(loginVO.getPernr());
-        if (scheduleMapper.insert(param) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = scheduleMapper.insert(param);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
     }
 
     // My Schedule 수정: 본인의 것이고 잠금 처리되지 않은 것만
@@ -64,7 +66,8 @@ public class ScheduleService {
         prepare(param, saved.getTeam());
 
         param.setUpdatedBy(loginVO.getPernr());
-        if (scheduleMapper.update(param) == 0) throw new BusinessException(ErrorCode.SCHEDULE_LOCKED);
+        int result = scheduleMapper.update(param);
+        if (result == 0) throw new BusinessException(ErrorCode.SCHEDULE_LOCKED);
     }
 
     // 입력 값을 정리하고, 여러 항목이 얽힌 것을 확인한다. team: 담당자의 팀 (Service 확인용)

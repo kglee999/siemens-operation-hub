@@ -49,8 +49,9 @@ public class ServiceCarManageService {
     // 차량 한 건. 없으면 DATA_NOT_FOUND
     @Transactional(readOnly = true)
     public ServiceCar findByIdx(Long idx) {
-        ServiceCar car = idx == null ? null : serviceCarManageMapper.findByIdx(idx);
+        if (idx == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
 
+        ServiceCar car = serviceCarManageMapper.findByIdx(idx);
         if (car == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
         return car;
     }
@@ -58,8 +59,9 @@ public class ServiceCarManageService {
     // 배정 한 건. 없으면 DATA_NOT_FOUND
     @Transactional(readOnly = true)
     public ServiceCarMember findMemberByIdx(Long idx) {
-        ServiceCarMember member = idx == null ? null : serviceCarManageMapper.findMemberByIdx(idx);
+        if (idx == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
 
+        ServiceCarMember member = serviceCarManageMapper.findMemberByIdx(idx);
         if (member == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
         return member;
     }
@@ -68,8 +70,9 @@ public class ServiceCarManageService {
     @Transactional(readOnly = true)
     public ServiceCarUser findUser(String keyword) {
         String value = StringUtil.blankToNull(keyword);
-        List<ServiceCarUser> list = value == null ? List.of() : serviceCarManageMapper.findUserList(value);
+        if (value == null) throw new BusinessException(ErrorCode.SERVICE_CAR_USER_NOT_FOUND);
 
+        List<ServiceCarUser> list = serviceCarManageMapper.findUserList(value);
         if (list.isEmpty()) throw new BusinessException(ErrorCode.SERVICE_CAR_USER_NOT_FOUND);
         if (list.size() > 1) throw new BusinessException(ErrorCode.SERVICE_CAR_USER_DUPLICATED);
         return list.get(0);
@@ -81,7 +84,8 @@ public class ServiceCarManageService {
         param.setIdx(null);
         prepare(param, userId);
 
-        if (serviceCarManageMapper.insert(param) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarManageMapper.insert(param);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
         insertMember(param, userId);
     }
 
@@ -91,15 +95,17 @@ public class ServiceCarManageService {
         findByIdx(param.getIdx());
         prepare(param, userId);
 
-        if (serviceCarManageMapper.update(param) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarManageMapper.update(param);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
         insertMember(param, userId);
     }
 
     @Transactional
     public void delete(Long idx, String userId) {
-        if (idx == null || serviceCarManageMapper.delete(idx, userId) == 0) {
-            throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
-        }
+        if (idx == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
+
+        int result = serviceCarManageMapper.delete(idx, userId);
+        if (result == 0) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
     }
 
     // 배정 기간 수정 (처분/종료). 바뀐 기간 밖의 운행기록은 삭제한다
@@ -115,7 +121,8 @@ public class ServiceCarManageService {
 
         serviceCarRecordMapper.deleteByOutOfPeriod(saved, param.getStartDate(), param.getEndDate(), userId);
         param.setUpdatedBy(userId);
-        if (serviceCarManageMapper.updateMember(param) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarManageMapper.updateMember(param);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
     }
 
     // 배정 삭제. 그 배정의 운행기록도 모두 삭제한다
@@ -124,7 +131,8 @@ public class ServiceCarManageService {
         ServiceCarMember saved = findMemberByIdx(idx);
 
         serviceCarRecordMapper.deleteByMember(saved, userId);
-        if (serviceCarManageMapper.deleteMember(idx, userId) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarManageMapper.deleteMember(idx, userId);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
     }
 
     // 입력 값을 정리하고 계약 기간, 차량번호 중복, 배정할 사용자를 확인한다
@@ -139,12 +147,14 @@ public class ServiceCarManageService {
         if (p.getContractStartDate().compareTo(p.getContractEndDate()) > 0) {
             throw new BusinessException(ErrorCode.SERVICE_CAR_CONTRACT_PERIOD_INVALID);
         }
-        if (serviceCarManageMapper.countByCarNum(p.getCarNum(), p.getIdx()) > 0) {
+        int carCount = serviceCarManageMapper.countByCarNum(p.getCarNum(), p.getIdx());
+        if (carCount > 0) {
             throw new BusinessException(ErrorCode.SERVICE_CAR_NUM_ALREADY_EXISTS);
         }
         if (p.getPernr() != null) {
             checkContractPeriod(p.getStartDate(), p.getContractStartDate(), p.getContractEndDate());
-            if (serviceCarManageMapper.countUserByPernr(p.getPernr()) == 0) {
+            int userCount = serviceCarManageMapper.countUserByPernr(p.getPernr());
+            if (userCount == 0) {
                 throw new BusinessException(ErrorCode.SERVICE_CAR_USER_NOT_FOUND);
             }
         }
@@ -162,7 +172,8 @@ public class ServiceCarManageService {
         member.setPernr(car.getPernr());
         member.setStartDate(car.getStartDate());
         member.setCreatedBy(userId);
-        if (serviceCarManageMapper.insertMember(member) == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
+        int result = serviceCarManageMapper.insertMember(member);
+        if (result == 0) throw new BusinessException(ErrorCode.SERVER_DB_UPDATE_ERROR);
     }
 
     // 취득/개시일, 처분/종료일은 실제 날짜이고 계약 기간 안이어야 한다

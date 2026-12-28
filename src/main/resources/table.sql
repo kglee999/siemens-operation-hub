@@ -378,6 +378,7 @@ CREATE TABLE IF NOT EXISTS siemens_service_car_record (
     work_km    DECIMAL(10,0) NULL DEFAULT 0 COMMENT '출.퇴근용',
     c_work_km  DECIMAL(10,0) NULL DEFAULT 0 COMMENT '일반업무용',
     p_work_km  DECIMAL(10,0) NULL DEFAULT 0 COMMENT '개인업무용',
+    charge_kwh DECIMAL(10,2) NULL COMMENT '전기차 충전량(kWh). 전기차만 입력',
     remark     VARCHAR(200)  NULL COMMENT '비고',
     discarded  INT           NULL DEFAULT 0 COMMENT '1: 삭제',
     created_at DATETIME      NULL COMMENT '등록일',

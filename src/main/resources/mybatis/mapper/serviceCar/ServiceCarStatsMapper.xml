@@ -34,7 +34,8 @@
     </select>
 
     <!-- 목록 한 페이지. 차량순, 한 차량 안에서는 최근 배정 먼저 (CS Webtool 과 같은 정렬).
-         업무용 사용거리 = 출/퇴근용 + 일반업무용, 업무사용비율 = 업무용 사용거리 / 총 주행거리 (총 주행거리가 0 이면 null) -->
+         업무용 사용거리 = 출/퇴근용 + 일반업무용, 업무사용비율 = 업무용 사용거리 / 총 주행거리 (총 주행거리가 0 이면 null).
+         전기차 충전량은 입력한 날만 더한다 (하나도 없으면 null) -->
     <select id="findAll" parameterType="ServiceCarStatsCondition" resultType="ServiceCarStatsRow">
         select c.car_num
              , c.car_type
@@ -44,6 +45,7 @@
              , sum(ifnull(r.driving_km, 0)) as driving_sum
              , sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) as work_sum
              , round(sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) / sum(ifnull(r.driving_km, 0)) * 100, 2) as work_rate
+             , sum(r.charge_kwh) as charge_sum
              , date_format(m.start_date, '%Y-%m-%d') as start_date
              , date_format(m.end_date, '%Y-%m-%d') as end_date
           from siemens_service_car c
@@ -66,6 +68,7 @@
              , sum(ifnull(r.driving_km, 0)) as driving_sum
              , sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) as work_sum
              , round(sum(ifnull(r.work_km, 0) + ifnull(r.c_work_km, 0)) / sum(ifnull(r.driving_km, 0)) * 100, 2) as work_rate
+             , sum(r.charge_kwh) as charge_sum
              , date_format(m.start_date, '%Y-%m-%d') as start_date
              , date_format(m.end_date, '%Y-%m-%d') as end_date
           from siemens_service_car c

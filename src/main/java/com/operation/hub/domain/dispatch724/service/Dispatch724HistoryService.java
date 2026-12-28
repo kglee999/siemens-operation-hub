@@ -38,7 +38,8 @@ public class Dispatch724HistoryService {
     // 목록의 값은 화면의 입력 칸에 들어가 다시 저장되므로 원래 글자로 돌려준다 (이스케이프된 채로 저장하면 저장할 때마다 겹쳐 바뀐다)
     @Transactional(readOnly = true)
     public List<DispatchHistory> findAll(DispatchHistoryCondition search) {
-        return XssEscaper.unescapeAll(dispatch724HistoryMapper.findAll(normalize(search)));
+        List<DispatchHistory> list = dispatch724HistoryMapper.findAll(normalize(search));
+        return XssEscaper.unescapeAll(list);
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +69,8 @@ public class Dispatch724HistoryService {
         param.setUpdatedBy(updatedBy);
         Dispatch724CseService.clearUnusedFields(param);
 
-        if (dispatch724HistoryMapper.update(param) < 1) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
+        int result = dispatch724HistoryMapper.update(param);
+        if (result == 0) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
 
         if (StringUtils.hasText(before.getServiceNoti()) && !Objects.equals(before.getServiceNoti(), param.getServiceNoti()) && DateUtil.isDate(before.getDate())) {
             LocalDate date = DateUtil.toDate(before.getDate());

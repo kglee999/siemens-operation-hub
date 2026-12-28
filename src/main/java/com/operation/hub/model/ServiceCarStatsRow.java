@@ -23,6 +23,8 @@ public class ServiceCarStatsRow {
     private BigDecimal workSum;
     // 업무사용비율(%). 총 주행거리가 0 이면 null
     private BigDecimal workRate;
+    // 전기차 충전량 합계 (kWh). 기간 안에 입력한 충전량이 없으면 null
+    private BigDecimal chargeSum;
     // 취득/개시일, 처분/종료일
     private String startDate;
     private String endDate;

@@ -37,7 +37,8 @@ public class WorkHoursDailyService {
 
         Map<Long, WorkHoursDaily.Person> personMap = new LinkedHashMap<>();
 
-        for (WorkHoursDaily row : workHoursDailyMapper.findAll(search, dateList)) {
+        List<WorkHoursDaily> rowList = workHoursDailyMapper.findAll(search, dateList);
+        for (WorkHoursDaily row : rowList) {
             // 키가 없을 경우에만 생성
             WorkHoursDaily.Person person = personMap.computeIfAbsent(row.getHrIdx(),
                     idx -> new WorkHoursDaily.Person(row.getPernr(), row.getKorName(), new ArrayList<>()));

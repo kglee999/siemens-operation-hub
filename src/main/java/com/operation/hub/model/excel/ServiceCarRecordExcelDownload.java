@@ -32,6 +32,8 @@ public class ServiceCarRecordExcelDownload {
     private BigDecimal companyWorkKm;
     @ExcelColumn(order = 9, title = "개인업무용(km)", cellType = CellType.NUMERIC)
     private BigDecimal personalWorkKm;
-    @ExcelColumn(order = 10, title = "비고")
+    @ExcelColumn(order = 10, title = "전기차 충전량(kWh)", cellType = CellType.NUMERIC)
+    private BigDecimal chargeKwh;
+    @ExcelColumn(order = 11, title = "비고")
     private String remark;
 }

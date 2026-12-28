@@ -51,6 +51,13 @@
                         <div class="invalid-feedback">0 이상의 숫자를 입력하세요.</div>
                     </div>
                 </div>
+                <div class="row g-2 align-items-start mb-2">
+                    <div class="col-sm-4"><label class="col-form-label" for="record-form-charge-kwh">전기차 충전량(kWh)</label></div>
+                    <div class="col-sm-8">
+                        <input type="number" class="form-control" id="record-form-charge-kwh" name="chargeKwh" value="<c:out value='${record.chargeKwh}'/>" min="0" max="99999999" step="0.01" placeholder="전기차일 경우에만 입력">
+                        <div class="invalid-feedback">0 이상의 숫자를 소수 2자리까지 입력하세요.</div>
+                    </div>
+                </div>
                 <div class="row g-2 align-items-center">
                     <div class="col-sm-4"><label class="col-form-label" for="record-form-remark">비고</label></div>
                     <div class="col-sm-8"><input type="text" class="form-control" id="record-form-remark" name="remark" value="<c:out value='${record.remark}'/>" maxlength="200"></div>
@@ -73,7 +80,7 @@
             e.preventDefault();
             if (!siemens.form.validate(form)) return;
 
-            // 비운 거리는 서버가 0 으로 저장한다
+            // 비운 거리는 서버가 0 으로, 비운 충전량은 빈 값으로 저장한다
             const data = siemens.converter.toJson(form);
             Object.keys(data).forEach(function (key) {
                 if (data[key] === '') data[key] = null;

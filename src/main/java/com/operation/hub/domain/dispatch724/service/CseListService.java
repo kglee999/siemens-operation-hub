@@ -207,7 +207,8 @@ public class CseListService {
     // 이미 있으면 아무것도 하지 않는다 (Dispatch 로 바뀐 순번을 지키기 위해). 복사했으면 true
     @Transactional
     public boolean copyLatest(String date) {
-        if (cseListMapper.countTypeByDate(date) > 0) return false;
+        int count = cseListMapper.countTypeByDate(date);
+        if (count > 0) return false;
 
         String latest = cseListMapper.findLatestDate(date);
         if (latest == null) return false;

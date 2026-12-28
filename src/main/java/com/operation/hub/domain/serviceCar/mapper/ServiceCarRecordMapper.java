@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.operation.hub.model.ServiceCarMember;
 import com.operation.hub.model.ServiceCarRecord;
+import com.operation.hub.model.ServiceCarRecordSum;
 
 // 운행기록부 (siemens_service_car_record). SQL 은 mybatis/mapper/serviceCar/ServiceCarRecordMapper.xml
 @Mapper
@@ -18,6 +19,9 @@ public interface ServiceCarRecordMapper {
 
     // 배정(member 의 carIdx, assgnNo)의 기간 안 기록 (날짜순)
     List<ServiceCarRecord> findAll(@Param("member") ServiceCarMember member, @Param("firstDate") String firstDate, @Param("lastDate") String lastDate);
+
+    // 배정(member 의 carIdx, assgnNo)의 기간 합계. 기록이 없어도 한 줄 (0)
+    ServiceCarRecordSum findSum(@Param("member") ServiceCarMember member, @Param("firstDate") String firstDate, @Param("lastDate") String lastDate);
 
     // 그 날까지 차량의 누적 거리 (첫날의 주행 전 계기판 거리 + 모든 사용자의 주행거리). 기록이 없으면 0
     BigDecimal findPanelKm(@Param("carIdx") Long carIdx, @Param("useDate") String useDate);

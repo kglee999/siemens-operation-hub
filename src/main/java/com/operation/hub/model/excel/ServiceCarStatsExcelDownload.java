@@ -30,8 +30,10 @@ public class ServiceCarStatsExcelDownload {
     private BigDecimal workSum;
     @ExcelColumn(order = 8, title = "업무사용비율(%)", cellType = CellType.NUMERIC)
     private BigDecimal workRate;
-    @ExcelColumn(order = 9, title = "취득/개시일")
+    @ExcelColumn(order = 9, title = "전기차 충전량(kWh)", cellType = CellType.NUMERIC)
+    private BigDecimal chargeSum;
+    @ExcelColumn(order = 10, title = "취득/개시일")
     private String startDate;
-    @ExcelColumn(order = 10, title = "처분/종료일")
+    @ExcelColumn(order = 11, title = "처분/종료일")
     private String endDate;
 }

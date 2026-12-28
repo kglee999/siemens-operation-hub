@@ -86,9 +86,10 @@ public class HrTableService {
 
     @Transactional
     public void delete(Long idx, String userId) {
-        if (idx == null || hrTableMapper.delete(idx, userId) == 0) {
-            throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
-        }
+        if (idx == null) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
+
+        int result = hrTableMapper.delete(idx, userId);
+        if (result == 0) throw new BusinessException(ErrorCode.DATA_NOT_FOUND);
     }
 
     // 입력 값을 정리하고, 등록 / 수정에 따라 다르거나 여러 항목이 얽힌 것을 확인한다.

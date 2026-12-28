@@ -44,42 +44,42 @@
     </div>
     <div class="x_panel">
         <div class="x_content">
-            <%-- 세로 스크롤(제목 줄·합계 고정). 합계 줄은 tfoot --%>
+            <%-- 세로 스크롤 (제목 줄 고정) --%>
             <div class="svc-record-wrap">
                 <table class="table table-striped jambo_table svc-record-table${mobile ? ' svc-record-mobile' : ''}" id="record-list">
-                    <%-- 합계는 조회된 줄이 있을 때만 보인다 (스크립트가 hidden 을 푼다). 모바일은 세로 3줄 --%>
-                    <tfoot id="record-sum" hidden>
-                    <c:choose>
-                    <c:when test="${mobile}">
-                    <tr class="svc-sum">
-                        <td colspan="3">과세기간 총 주행거리(km)</td>
-                        <td colspan="2" id="record-sum-driving"></td>
-                    </tr>
-                    <tr class="svc-sum">
-                        <td colspan="3">과세기간 업무용 사용거리(km)</td>
-                        <td colspan="2" id="record-sum-work"></td>
-                    </tr>
-                    <tr class="svc-sum">
-                        <td colspan="3">업무사용비율(%)</td>
-                        <td colspan="2" id="record-sum-rate"></td>
-                    </tr>
-                    </c:when>
-                    <c:otherwise>
-                    <tr class="row-total svc-sum">
-                        <td colspan="3" rowspan="2"></td>
-                        <td colspan="3">과세기간 총 주행거리(km)</td>
-                        <td colspan="3">과세기간 업무용 사용거리(km)</td>
-                        <td colspan="2">업무사용비율(%)</td>
-                    </tr>
-                    <tr class="svc-sum svc-sum-value">
-                        <td colspan="3" id="record-sum-driving"></td>
-                        <td colspan="3" id="record-sum-work"></td>
-                        <td colspan="2" id="record-sum-rate"></td>
-                    </tr>
-                    </c:otherwise>
-                    </c:choose>
-                    </tfoot>
                 </table>
+                <%-- 합계 (CS Webtool 과 같이 목록의 맨 끝에 일반 줄로 붙는다). 조회된 줄이 있을 때만 붙이고, 모바일은 세로 3줄 --%>
+                <template id="record-sum">
+                <c:choose>
+                <c:when test="${mobile}">
+                <tr>
+                    <td colspan="3">과세기간 총 주행거리(km)</td>
+                    <td colspan="2" data-sum="driving"></td>
+                </tr>
+                <tr>
+                    <td colspan="3">과세기간 업무용 사용거리(km)</td>
+                    <td colspan="2" data-sum="work"></td>
+                </tr>
+                <tr>
+                    <td colspan="3">업무사용비율(%)</td>
+                    <td colspan="2" data-sum="rate"></td>
+                </tr>
+                </c:when>
+                <c:otherwise>
+                <tr>
+                    <td colspan="3" rowspan="2"></td>
+                    <td colspan="3">과세기간 총 주행거리(km)</td>
+                    <td colspan="3">과세기간 업무용 사용거리(km)</td>
+                    <td colspan="3">업무사용비율(%)</td>
+                </tr>
+                <tr>
+                    <td colspan="3" data-sum="driving"></td>
+                    <td colspan="3" data-sum="work"></td>
+                    <td colspan="3" data-sum="rate"></td>
+                </tr>
+                </c:otherwise>
+                </c:choose>
+                </template>
             </div>
         </div>
     </div>
@@ -111,11 +111,12 @@
             ['workKm', '출/퇴근용(km)', { number: true }],
             ['companyWorkKm', '일반업무용(km)', { number: true }],
             ['personalWorkKm', '개인업무용(km)', { number: true }],
+            ['chargeKwh', '전기차<br>충전량(kWh)', { number: true }],
             ['remark', '비고', { className: 'col-remark a-left' }],
             inputColumn
         ];
 
-        // 모바일: 사용일자(날짜와 요일 두 줄), 세 거리, 입력 버튼만 보이고 비고는 그 아래 줄에 나온다
+        // 모바일: 사용일자(날짜와 요일 두 줄), 세 거리, 입력 버튼만 보이고 충전량(입력한 날만)과 비고는 그 아래 줄에 나온다
         const mobileColumns = [
             ['useDateNm', '사용일자', { className: 'col-date',
                 render: function (v, type) {
@@ -134,21 +135,27 @@
             empty: '조회된 운행기록이 없습니다. 차량과 기간을 확인해 주세요.',
             columns: mobile ? mobileColumns : columns,
             onLoad: function (rows, data) {
-                const sum = data || { drivingSum: 0, workSum: 0, workRate: 0 };
-                document.getElementById('record-sum').hidden = !rows.length;
-                document.getElementById('record-sum-driving').textContent = siemens.util.comma(sum.drivingSum);
-                document.getElementById('record-sum-work').textContent = siemens.util.comma(sum.workSum);
-                document.getElementById('record-sum-rate').textContent = sum.workRate + ' %';
+                if (!rows.length) return;
+
+                // 합계 줄을 목록 끝에 붙인다 (다시 조회하면 DataTables 가 tbody 를 비우고 새로 그린다)
+                const sumRows = document.getElementById('record-sum').content.cloneNode(true);
+                sumRows.querySelector('[data-sum="driving"]').textContent = siemens.util.comma(data.sum.drivingSum);
+                sumRows.querySelector('[data-sum="work"]').textContent = siemens.util.comma(data.sum.workSum);
+                sumRows.querySelector('[data-sum="rate"]').textContent = data.sum.workRate + ' %';
+                document.querySelector('#record-list > tbody').append(sumRows);
             }
         });
 
-        // 모바일: 줄마다 비고 줄을 아래에 붙이고 사용일자 칸을 두 줄에 걸친다 (목록을 그릴 때마다 줄이 새로 만들어진다)
+        // 모바일: 줄마다 충전량 / 비고 줄을 아래에 붙이고 사용일자 칸을 두 줄에 걸친다 (목록을 그릴 때마다 줄이 새로 만들어진다)
         if (mobile) {
             table.on('draw', function () {
                 table.rows({ page: 'current' }).every(function () {
                     if (this.child.isShown()) return;
 
-                    const td = Object.assign(document.createElement('td'), { colSpan: 4, className: 'a-left', textContent: siemens.util.nvl(this.data().remark, '') });
+                    const row = this.data();
+                    const charge = siemens.util.isEmpty(row.chargeKwh) ? '' : '충전량 ' + siemens.util.comma(row.chargeKwh) + ' kWh';
+                    const text = [charge, row.remark].filter(Boolean).join(' / ');
+                    const td = Object.assign(document.createElement('td'), { colSpan: 4, className: 'a-left', textContent: text });
                     const tr = document.createElement('tr');
                     tr.append(td);
                     this.child(tr).show();

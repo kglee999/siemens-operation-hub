@@ -77,6 +77,7 @@
                         return type !== 'display' ? v : siemens.util.isEmpty(v) ? '' : siemens.util.escapeHtml(v) + ' %';
                     }
                 }],
+                ['chargeSum', '전기차 충전량(kWh)', { number: true }],
                 ['startDate', '취득/개시일'],
                 ['endDate', '처분/종료일']
             ]

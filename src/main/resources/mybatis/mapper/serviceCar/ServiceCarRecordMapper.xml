@@ -38,6 +38,7 @@
              , work_km
              , c_work_km as company_work_km
              , p_work_km as personal_work_km
+             , charge_kwh
              , remark
           from siemens_service_car_record
          where car_idx = #{member.carIdx}
@@ -45,6 +46,29 @@
            and discarded = 0
            and use_date between #{firstDate} and #{lastDate}
          order by use_date
+    </select>
+
+    <!-- 기간 합계 (CS Webtool serviceCarSumData). 업무용 사용거리 = 출/퇴근용 + 일반업무용 -->
+    <select id="findSum" parameterType="map" resultType="ServiceCarRecordSum">
+        select driving_sum
+             , work_km_sum + company_work_km_sum as work_sum
+             , ifnull(round((work_km_sum + company_work_km_sum) / driving_sum * 100, 2), 0) as work_rate
+             , work_km_sum
+             , company_work_km_sum
+             , personal_work_km_sum
+             , charge_sum
+          from (
+                select ifnull(sum(driving_km), 0) as driving_sum
+                     , ifnull(sum(work_km), 0) as work_km_sum
+                     , ifnull(sum(c_work_km), 0) as company_work_km_sum
+                     , ifnull(sum(p_work_km), 0) as personal_work_km_sum
+                     , sum(charge_kwh) as charge_sum
+                  from siemens_service_car_record
+                 where car_idx = #{member.carIdx}
+                   and assgn_no = #{member.assgnNo}
+                   and discarded = 0
+                   and use_date between #{firstDate} and #{lastDate}
+               ) a
     </select>
 
     <!-- 그 날까지 차량의 누적 거리. 주행 전 계기판 거리(b_panel_km)는 차량의 첫날에만 들어 있다 -->
@@ -69,6 +93,7 @@
               , work_km
               , c_work_km
               , p_work_km
+              , charge_kwh
               , remark
               , discarded
               , created_at
@@ -87,6 +112,7 @@
               , #{workKm}
               , #{companyWorkKm}
               , #{personalWorkKm}
+              , #{chargeKwh}
               , #{remark}
               , 0
               , now()
@@ -102,6 +128,7 @@
              , work_km    = values(work_km)
              , c_work_km  = values(c_work_km)
              , p_work_km  = values(p_work_km)
+             , charge_kwh = values(charge_kwh)
              , remark     = values(remark)
              , discarded  = 0
              , updated_at = now()

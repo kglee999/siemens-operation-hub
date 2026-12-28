@@ -25,7 +25,8 @@ public class CodeService {
     @Cacheable(value = "code")
     @Transactional(readOnly = true)
     public List<CodeVO> findCodeList(String type) {
-        return List.copyOf(codeMapper.findCodeList(type));
+        List<CodeVO> codeList = codeMapper.findCodeList(type);
+        return List.copyOf(codeList);
     }
 
     // 코드 캐시를 비운다. 코드를 등록 / 수정 / 삭제한 뒤에 부른다

@@ -23,6 +23,9 @@ public class ServiceCarRecordExcelUpload {
     private Double companyWorkKm;
     @ExcelRead(order = 5, title = "개인업무용(km)")
     private Double personalWorkKm;
-    @ExcelRead(order = 6, title = "비고")
+    // 전기차만 입력한다. 비어 있으면 입력하지 않은 것(null)으로 저장한다
+    @ExcelRead(order = 6, title = "전기차 충전량(kWh)")
+    private Double chargeKwh;
+    @ExcelRead(order = 7, title = "비고")
     private String remark;
 }

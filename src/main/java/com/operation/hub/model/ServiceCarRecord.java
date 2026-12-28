@@ -44,6 +44,10 @@ public class ServiceCarRecord {
     @Min(value = 0, message = "개인업무용은 0 이상이어야 합니다.")
     @Digits(integer = 8, fraction = 10, message = "개인업무용은 8자리까지의 숫자로 입력하세요.")
     private BigDecimal personalWorkKm;
+    // 전기차 충전량 (charge_kwh, kWh). 전기차만 입력하고, 입력하지 않으면 null 로 저장한다
+    @Min(value = 0, message = "전기차 충전량은 0 이상이어야 합니다.")
+    @Digits(integer = 8, fraction = 2, message = "전기차 충전량은 정수 8자리, 소수 2자리까지의 숫자로 입력하세요.")
+    private BigDecimal chargeKwh;
     @Size(max = 200, message = "비고는 200자까지 입력할 수 있습니다.")
     private String remark;
     private String createdBy;
