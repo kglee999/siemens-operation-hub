@@ -2,7 +2,7 @@ package com.operation.hub.domain.schedule.service;
 
 import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
-import com.operation.hub.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +22,7 @@ public class ScheduleService {
 
     // 스케쥴 월별 조회
     @Transactional(readOnly = true)
-    public List<ScheduleListVO> findAllByMonth(String year, String month, LoginVO loginVO) {
+    public List<ScheduleList> findAllByMonth(String year, String month, LoginVO loginVO) {
         return scheduleMapper.findAllByMonth(loginVO.getIdx(), year, month);
     }
 

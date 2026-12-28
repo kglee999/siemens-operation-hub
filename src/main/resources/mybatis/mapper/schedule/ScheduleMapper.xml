@@ -5,7 +5,7 @@
 <mapper namespace="com.operation.hub.domain.schedule.mapper.ScheduleMapper">
 
     <!-- 스케쥴 월별 조회 -->
-    <select id="findAllByMonth" parameterType="map" resultType="ScheduleListVO">
+    <select id="findAllByMonth" parameterType="map" resultType="ScheduleList">
     <![CDATA[
         select s.idx
              , s.hr_idx

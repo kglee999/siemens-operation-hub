@@ -15,7 +15,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public class ScheduleListVO {
+public class ScheduleList {
 
     private Long idx;
     private Long hrIdx;

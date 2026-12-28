@@ -1,9 +1,10 @@
 package com.operation.hub.domain.schedule.controller;
 
 import com.operation.hub.enums.ScheduleType;
+import com.operation.hub.model.Schedule;
 import com.operation.hub.model.table.DataTablesResponse;
 import com.operation.hub.model.principal.LoginVO;
-import com.operation.hub.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleList;
 import com.operation.hub.model.search.MyScheduleCondition;
 import com.operation.hub.domain.schedule.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
@@ -43,32 +44,32 @@ public class MyScheduleController {
     // 목록 데이터 조회 (DataTables 형식 { draw, recordsTotal, recordsFiltered, data }, 그 달 전체라 페이징 없음)
     @GetMapping("/list")
     @ResponseBody
-    public ResponseEntity<DataTablesResponse<ScheduleListVO>> list(
+    public ResponseEntity<DataTablesResponse<ScheduleList>> list(
             @Validated MyScheduleCondition search,
             @AuthenticationPrincipal LoginVO loginVO) {
 
-        List<ScheduleListVO> list = scheduleService.findAllByMonth(search.getYear(), search.getMonth(), loginVO);
+        List<ScheduleList> list = scheduleService.findAllByMonth(search.getYear(), search.getMonth(), loginVO);
         return ResponseEntity.ok(DataTablesResponse.of(list));
     }
 
     // 등록/수정 화면. Service 목록과 항목 표시 규칙은 로그인 사용자의 팀 것
     @GetMapping("/form")
     public String form(@AuthenticationPrincipal LoginVO loginVO, Model model) {
-        addFormAttributes(model, loginVO.getTeam());
-        return "schedule/my-schedule-form";
-    }
-
-    // 등록 / 수정 팝업이 쓰는 목록과 규칙. 규칙은 팝업 스크립트가 폼의 data-rules 속성에서 읽는다 (JSP 가 <c:out> 으로 이스케이프해 넣는다)
-    private void addFormAttributes(Model model, String team) {
         Map<String, Object> rules = new LinkedHashMap<>();
-        rules.put("team", team);
+        rules.put("team", loginVO.getTeam());
         rules.put("workService", ScheduleType.WorkType.SERVICE.getCode());
         rules.put("workMobileWork", ScheduleType.WorkType.MOBILE_WORK.getCode());
-        rules.put("services", ScheduleType.formRules(team));
+        rules.put("services", ScheduleType.formRules(loginVO.getTeam()));
 
         model.addAttribute("workTypeList", ScheduleType.WorkType.values());
-        model.addAttribute("serviceList", ScheduleType.serviceList(team));
+        model.addAttribute("serviceList", ScheduleType.serviceList(loginVO.getTeam()));
         model.addAttribute("rulesJson", jsonMapper.writeValueAsString(rules));
+
+        // DEFAULT 값 셋팅
+        Schedule schedule = new Schedule();
+        schedule.setWorkType(ScheduleType.WorkType.SERVICE.getCode());
+        model.addAttribute("schedule", schedule);
+        return "schedule/my-schedule-form";
     }
 
     /*// 등록 / 수정 팝업 조각. idx 가 있으면 수정 (본인의 스케쥴만)

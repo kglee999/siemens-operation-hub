@@ -3,8 +3,11 @@ package com.operation.hub.domain.schedule;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -34,28 +37,61 @@ class ScheduleTypeTest {
     void formRulesJson() {
         JsonNode cse = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules("CSE")));
 
-        // Repair: 장비(Contract Status 규칙은 객체), 노티 FULL, 신규노티는 제목 + Priority
+        // Repair: 장비(계약 상태 규칙은 이름만, 내용은 JSP), 신규노티는 제목 + Priority
         JsonNode repair = cse.get("C01");
-        assertThat(repair.get("equip").get("block").get("Installation").asString()).startsWith("아직 설치 중인 장비입니다.");
-        assertThat(repair.get("equip").get("sales").asBoolean()).isTrue();
-        assertThat(repair.get("noti").asString()).isEqualTo("FULL");
-        assertThat(repair.get("newNoti").asString()).isEqualTo("TITLE");
+        assertThat(repair.get("contractRule").asString()).isEqualTo("SERVICE");
+        assertThat(repair.get("csSales").asBoolean()).isTrue();
+        assertThat(repair.get("notiReq").asBoolean()).isTrue();
+        assertThat(repair.get("notiTitle").asBoolean()).isTrue();
         assertThat(repair.get("notiPrefix").asString()).isEqualTo("6");
         assertThat(repair.get("travel").asBoolean()).isTrue();
 
         // Installation: Installation 이 아닌 장비는 막는다
-        assertThat(cse.get("C02").get("equip").get("notInstall").asString()).isEqualTo("BLOCK");
-        assertThat(cse.get("C02").get("equip").get("notInstallText").asString()).contains("Installation");
+        assertThat(cse.get("C02").get("contractRule").asString()).isEqualTo("INSTALL");
         // UI: 노티 번호는 9 로 시작
         assertThat(cse.get("C03").get("notiPrefix").asString()).isEqualTo("9");
-        // 724 Standby: 장비 없음, 노티 SIMPLE, Travel 없음
-        assertThat(cse.get("C08").get("equip").isNull()).isTrue();
-        assertThat(cse.get("C08").get("noti").asString()).isEqualTo("SIMPLE");
+        // 724 Standby: 장비 없음, 노티있음 / 노티요청만, Travel 없음
+        assertThat(cse.get("C08").get("contractRule").isNull()).isTrue();
+        assertThat(cse.get("C08").get("noti").asBoolean()).isTrue();
+        assertThat(cse.get("C08").get("notiReq").asBoolean()).isFalse();
         assertThat(cse.get("C08").get("travel").asBoolean()).isFalse();
 
         // APP Support: 고객 정보
         JsonNode app = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules("APP")));
         assertThat(app.get("A01").get("customer").asBoolean()).isTrue();
         assertThat(app.get("A05").get("mail").asString()).isEqualTo("Sales Support");
+    }
+
+    // Service 마다 받는 항목 (화면 순서). 규칙을 바꾸면 여기도 같이 바꾼다
+    @ParameterizedTest
+    @CsvSource({
+            "C01, travel contractRule csSales noti notiReq notiTitle",
+            "C02, travel contractRule dummy noti notiReq projectNo",
+            "C03, travel contractRule csSales noti notiReq uiNumber",
+            "C04, travel contractRule csSales noti notiReq notiTitle",
+            "C05, travel contractRule csSales noti notiReq notiTitle",
+            "C06, travel contractRule noti notiReq",
+            "C07, travel mail noti notiReq notiBl",
+            "C08, noti",
+            "C09, travel contractRule dummy csSales noti notiReq projectNo",
+            "C10, travel contractRule dummy csSales noti notiReq projectNo",
+            "C11, travel contractRule escalation",
+            "A01, travel contractRule csSales customer",
+            "A02, travel contractRule csSales customer",
+            "A03, travel contractRule csSales customer",
+            "A04, travel contractRule dummy csSales noti notiReq projectNo",
+            "A05, travel mail noti notiReq notiBl",
+            "A06, travel contractRule csSales noti notiReq uiNumber",
+            "A07, travel contractRule escalation",
+            "A08, travel contractRule dummy csSales noti notiReq projectNo"
+    })
+    void formOptionByService(String code, String items) {
+        JsonNode rule = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules(null))).get(code);
+        List<String> received = rule.propertyStream()
+                .filter(v -> !"notiPrefix".equals(v.getKey()))
+                .filter(v -> !v.getValue().isNull() && !(v.getValue().isBoolean() && !v.getValue().asBoolean()))
+                .map(Map.Entry::getKey)
+                .toList();
+        assertThat(received).containsExactlyInAnyOrder(items.split(" "));
     }
 }

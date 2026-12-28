@@ -1,5 +1,6 @@
 package com.operation.hub.domain.schedule;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -27,11 +28,14 @@ import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
-import com.operation.hub.model.ScheduleListVO;
+import com.operation.hub.model.ScheduleList;
 
 // My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 팝업.
 // DB 없이 돌도록 매퍼를 가짜로 바꾼다. 수정 팝업 / 등록 / 수정 테스트는 컨트롤러의 해당 기능과 같이 아래에 주석으로 남겨 둔다.
@@ -81,18 +85,43 @@ class MyScheduleControllerTest {
     }
 
     @Test
-    @DisplayName("등록 팝업: Work Type / Service 목록을 넘긴다")
+    @DisplayName("등록 팝업: Work Type / Service 목록을 넘기고 Work Type 기본값은 Service")
     void formNew() throws Exception {
         mockMvc.perform(get("/schedule/my/form"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("schedule/my-schedule-form"))
                 .andExpect(model().attributeExists("workTypeList", "serviceList", "rulesJson"))
-                .andExpect(model().attributeDoesNotExist("schedule"));
+                .andExpect(model().attribute("schedule", org.hamcrest.Matchers.hasProperty("workType", org.hamcrest.Matchers.is("01"))));
+    }
+
+    @Test
+    @DisplayName("등록 팝업: 로그인 사용자 팀의 Service 별 등록 항목(ScheduleFormOption)을 JSON 으로 넘긴다")
+    void formRules() throws Exception {
+        MvcResult result = mockMvc.perform(get("/schedule/my/form"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String rulesJson = (String) result.getModelAndView().getModel().get("rulesJson");
+        JsonNode rules = JsonMapper.builder().build().readTree(rulesJson);
+        JsonNode services = rules.get("services");
+        assertThat(rules.get("team").asString()).isEqualTo("CSE");
+        // CSE 의 Service 만 (C01 ~ C11)
+        assertThat(services.size()).isEqualTo(11);
+        assertThat(services.has("A01")).isFalse();
+        // Repair: 노티 제목은 받고 Project No 는 받지 않는다
+        assertThat(services.get("C01").get("notiTitle").asBoolean()).isTrue();
+        assertThat(services.get("C01").get("projectNo").asBoolean()).isFalse();
+        // Installation: Project No, UI: 노티 번호는 9 로 시작
+        assertThat(services.get("C02").get("projectNo").asBoolean()).isTrue();
+        assertThat(services.get("C03").get("notiPrefix").asString()).isEqualTo("9");
+        // Location 은 Mobile Work(05) 를 골랐을 때만 화면에 보인다
+        assertThat(rules.get("workMobileWork").asString()).isEqualTo("05");
+        assertThat(services.get("C01").has("location")).isFalse();
     }
 
     // 목록 한 줄 (2026-04-30 ~ 2026-05-02, 달을 넘기는 스케쥴)
-    private static ScheduleListVO row() {
-        ScheduleListVO r = new ScheduleListVO();
+    private static ScheduleList row() {
+        ScheduleList r = new ScheduleList();
         r.setIdx(5L);
         r.setHrIdx(MY_IDX);
         r.setStartDate("20260430");

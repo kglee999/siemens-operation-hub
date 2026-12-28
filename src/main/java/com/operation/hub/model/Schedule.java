@@ -4,13 +4,7 @@ import com.operation.hub.annotation.ValidEnum;
 import com.operation.hub.enums.ScheduleType;
 import com.operation.hub.util.DateUtil;
 import com.operation.hub.validation.OnUpdate;
-
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 /**
@@ -145,7 +139,6 @@ public class Schedule {
     private String korName;
     private String region;
     private String mainModality;
-
 
     // 시작일 / 종료일을 날짜 입력 칸(input type=date)에 넣는 yyyy-MM-dd 로
     public String getStartDateInput() {

@@ -32,7 +32,7 @@
                         </div>
                         <div class="sched-period mt-2">
                             <%-- Start Date / End Date: 한 줄에 하나씩 --%>
-                            <div class="sched-period-item">
+                            <div class="sched-period-item" data-show="long">
                                 <label for="my-schedule-form-start-date" id="my-schedule-form-start-date-label">Date</label>
                                 <input type="date" class="form-control" id="my-schedule-form-start-date" name="startDate" value="<c:out value='${schedule.startDateInput}'/>" required>
                             </div>
@@ -83,7 +83,7 @@
                 </div>
 
                 <%-- Standby / 통화연결: CSE 팀만 --%>
-                <div class="sched-row" data-show="cse">
+                <div class="sched-row" data-show="standBy">
                     <div class="sched-label">Standby</div>
                     <div class="sched-field">
                         <div class="siemens-radio">
@@ -98,7 +98,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="sched-row" data-show="cse">
+                <div class="sched-row" data-show="callAvailable">
                     <div class="sched-label">통화연결</div>
                     <div class="sched-field">
                         <div class="siemens-radio">
@@ -119,26 +119,77 @@
                 <div class="sched-row">
                     <div class="sched-label">Time Selection</div>
                     <div class="sched-field">
-                        <c:forEach var="t" items="travelTo:Travel to Time,arrivalTo:Arrival Time,startTime:Start Time,endTime:End Time">
-                            <c:set var="timeKey" value="${t.split(':')[0]}"/>
-                            <c:set var="timeTitle" value="${t.split(':')[1]}"/>
-                            <div class="sched-time" ${timeKey eq 'travelTo' or timeKey eq 'arrivalTo' ? 'data-show="travel"' : ''}>
-                                <span class="sched-time-label">${timeTitle}</span>
-                                <select class="form-select" data-time="${timeKey}" data-part="hour" aria-label="${timeTitle} 시">
-                                    <option value="">HH</option>
-                                    <c:forEach var="hour" begin="0" end="23">
-                                        <option><fmt:formatNumber value="${hour}" minIntegerDigits="2"/></option>
-                                    </c:forEach>
-                                </select>
-                                <span>:</span>
-                                <select class="form-select" data-time="${timeKey}" data-part="minute" aria-label="${timeTitle} 분">
-                                    <option value="">MM</option>
-                                    <c:forEach var="min" begin="0" end="55" step="5">
-                                        <option><fmt:formatNumber value="${min}" minIntegerDigits="2"/></option>
-                                    </c:forEach>
-                                </select>
-                            </div>
-                        </c:forEach>
+                        <%-- Travel to Time --%>
+                        <div class="sched-time" data-show="travel">
+                            <span class="sched-time-label">Travel to Time</span>
+                            <select class="form-select" data-time="travelTo" data-part="hour" aria-label="Travel to Time 시">
+                                <option value="">HH</option>
+                                <c:forEach var="hour" begin="0" end="23">
+                                    <option><fmt:formatNumber value="${hour}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                            <span>:</span>
+                            <select class="form-select" data-time="travelTo" data-part="minute" aria-label="Travel to Time 분">
+                                <option value="">MM</option>
+                                <c:forEach var="min" begin="0" end="55" step="5">
+                                    <option><fmt:formatNumber value="${min}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                        </div>
+
+                        <%-- Arrival Time --%>
+                        <div class="sched-time" data-show="travel">
+                            <span class="sched-time-label">Arrival Time</span>
+                            <select class="form-select" data-time="arrivalTo" data-part="hour" aria-label="Arrival Time 시">
+                                <option value="">HH</option>
+                                <c:forEach var="hour" begin="0" end="23">
+                                    <option><fmt:formatNumber value="${hour}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                            <span>:</span>
+                            <select class="form-select" data-time="arrivalTo" data-part="minute" aria-label="Arrival Time 분">
+                                <option value="">MM</option>
+                                <c:forEach var="min" begin="0" end="55" step="5">
+                                    <option><fmt:formatNumber value="${min}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                        </div>
+
+                        <%-- Start Time --%>
+                        <div class="sched-time">
+                            <span class="sched-time-label">Start Time</span>
+                            <select class="form-select" data-time="startTime" data-part="hour" aria-label="Start Time 시">
+                                <option value="">HH</option>
+                                <c:forEach var="hour" begin="0" end="23">
+                                    <option><fmt:formatNumber value="${hour}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                            <span>:</span>
+                            <select class="form-select" data-time="startTime" data-part="minute" aria-label="Start Time 분">
+                                <option value="">MM</option>
+                                <c:forEach var="min" begin="0" end="55" step="5">
+                                    <option><fmt:formatNumber value="${min}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                        </div>
+
+                        <%-- End Time --%>
+                        <div class="sched-time">
+                            <span class="sched-time-label">End Time</span>
+                            <select class="form-select" data-time="endTime" data-part="hour" aria-label="End Time 시">
+                                <option value="">HH</option>
+                                <c:forEach var="hour" begin="0" end="23">
+                                    <option><fmt:formatNumber value="${hour}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                            <span>:</span>
+                            <select class="form-select" data-time="endTime" data-part="minute" aria-label="End Time 분">
+                                <option value="">MM</option>
+                                <c:forEach var="min" begin="0" end="55" step="5">
+                                    <option><fmt:formatNumber value="${min}" minIntegerDigits="2"/></option>
+                                </c:forEach>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -199,7 +250,7 @@
 
                         <%-- CS Sales 승인: 승인을 받는 Service 에서 On Call 장비를 고르면 보인다.
                              이름을 입력하면 승인(csSalesApprovalYn 1), 미승인을 고르면 2. 다른 장비를 고르면 값을 비운다 --%>
-                        <div class="sched-sub sched-cs-sales" id="my-schedule-form-cs-sales" data-show="sales">
+                        <div class="sched-sub sched-cs-sales" id="my-schedule-form-cs-sales" data-show="csSales">
                             <p class="guide-text mb-1">해당 장비의 계약 상태는 "On Call"입니다.<br>CS Sales 승인을 받았다면 이름을 입력해 주세요.</p>
                             <input type="hidden" name="csSalesApprovalYn" value="<c:out value='${schedule.csSalesApprovalYn}'/>">
                             <div class="sched-inline">
@@ -238,10 +289,10 @@
                      네(노티있음): 노티 번호
                      아니요(노티요청): 신규노티(Repair / PM / QM 은 노티 제목 + Priority, Sales Support 는 BL) / 기존노티(노티 목록, 노티 없음 → 번호 입력 또는 확인불가)
                      724 Standby 는 노티있음 / 노티요청만 고른다 --%>
-                <div class="sched-row" data-show="noti">
+                <div class="sched-row" data-show="notiRow">
                     <div class="sched-label">Notification Request</div>
                     <div class="sched-field">
-                        <div data-show="notiAsk">
+                        <div data-show="noti">
                             <p class="guide-text mb-1">PACE에 노티 보유 여부를 선택해 주세요.</p>
                             <div class="siemens-radio">
                                 <div class="form-check form-check-inline">
@@ -334,7 +385,7 @@
 
                         <%-- UI Number: UI 만. Modality + Project Number(숫자 3자리) / Update Year(숫자 2자리) / Update Type 을 골라
                              "AX002 / 26 / P" 형식으로 uiNumber 에 넣는다 (스크립트가 채운다). 비워 두면 저장하지 않고, 일부만 넣으면 저장할 때 알린다 --%>
-                        <div class="sched-sub" data-show="descUi">
+                        <div class="sched-sub" data-show="uiNumber">
                             <p class="guide-text mb-1">UI Number 입력해 주세요. (예: AX002 / 26 / P)</p>
                             <input type="hidden" name="uiNumber" value="<c:out value='${schedule.uiNumber}'/>">
                             <div class="sched-ui-number">
@@ -364,7 +415,7 @@
                         </div>
 
                         <%-- Project No: Installation / Relocation / CDV/Uplift / Initial Training. 비워 두어도 저장 진행 --%>
-                        <div class="sched-sub" data-show="descProject">
+                        <div class="sched-sub" data-show="projectNo">
                             <p class="guide-text mb-1">Project No 를 입력해 주세요.</p>
                             <input type="text" class="form-control sched-noti-input" id="my-schedule-form-project-no-input" name="projectNo" maxlength="50" autocomplete="off"
                                    placeholder="KR998897" aria-label="Project No" value="<c:out value='${schedule.projectNo}'/>">
@@ -447,480 +498,143 @@
 
         const scheduleForm = document.getElementById('my-schedule-form');
 
-        // Service 별 규칙 (ScheduleType 의 formOption). 컨트롤러가 data-rules 에 JSON 으로 넣는다
-        //   team: 담당자 팀, workService / workMobileWork: Work Type 코드, services: Service 코드 → 규칙
-        //   규칙: equip(장비 / Contract Status 규칙 { block, notInstall, notInstallText, sales }), dummy, noti(FULL / SIMPLE), notiPrefix,
-        //         newNoti(TITLE / BL), desc(PROJECT / UI / ESCALATION), mail, customer, travel
-        const RULES = JSON.parse(scheduleForm.dataset.rules);
-
-        function field(name) {
-            return scheduleForm.elements[name];
-        }
-
-        // 고른 라디오의 값 (꺼진 항목은 고르지 않은 것으로 본다)
-        function checked(name) {
-            const radio = scheduleForm.querySelector('input[name="' + name + '"]:checked:not(:disabled)');
-            return radio ? radio.value : '';
-        }
-
-        // 고른 Service 의 규칙. Work Type 이 Service 가 아니거나 Service 를 고르지 않았으면 빈 규칙
-        function rule() {
-            if (checked('workType') !== RULES.workService) return {};
-            return RULES.services[checked('service')] || {};
-        }
-
-        const searchPrefix = document.getElementById('my-schedule-form-search-prefix');
+        // 01. WorkType, ServiceType 선택값에 따라 폼을 동적으로 변경
+        const rules  = JSON.parse(scheduleForm.dataset.rules);
         const funcLocRadio = document.getElementById('my-schedule-form-search-type-func-loc');
         const dummyRadio = document.getElementById('my-schedule-form-search-type-dummy');
         const equipList = document.getElementById('my-schedule-form-equip-list');
+        // 수정 화면에서 저장된 CS Sales 승인이 있는지 (1: 승인, 2: 미승인)
+        const savedSales = ['1', '2'].includes(scheduleForm.elements.csSalesApprovalYn.value);
 
-        const csSales = document.getElementById('my-schedule-form-cs-sales');
-        const csSalesName = document.getElementById('my-schedule-form-cs-sales-name');
-        const csSalesSsm = document.getElementById('my-schedule-form-cs-sales-ssm');
-        const csSalesNone = document.getElementById('my-schedule-form-cs-sales-none');
-        // 수정 화면에서 저장된 CS Sales 승인이 있는지 (장비를 다시 고르기 전까지 승인 칸을 보인다)
-        let savedSales = field('csSalesApprovalYn').value === '1' || field('csSalesApprovalYn').value === '2';
+        // 고른 장비의 계약 상태(Contract Status) 규칙. 이름은 ScheduleType.ContractRule 과 같다
+        //   block: 진행할 수 없는 계약 상태 → 안내 문구
+        //   notInstall: 계약 상태가 Installation 이 아닐 때 BLOCK(진행 불가) / WARN(알리고 진행), notInstallText: 그때의 안내 문구
+        const vipBlockText = 'Installation 또는 On Call 상태의 장비는 VIP Visit 노티를 발행할 수 없습니다.\n계약 상태 확인해 주세요.';
+        const notInstallText = '해당 장비의 계약 상태는 "Installation" 이 아닙니다.';
+        const contractRules = {
+            SERVICE: { block: { 'Installation': '아직 설치 중인 장비입니다.\nInstallation 노티로 요청해 주세요.' } },
+            INSTALL: { block: {}, notInstall: 'BLOCK', notInstallText: notInstallText },
+            INSTALL_WARN: { block: {}, notInstall: 'WARN', notInstallText: notInstallText },
+            VIP: { block: { 'Installation': vipBlockText, 'On Call': vipBlockText } },
+            SUPPORT: { block: { 'Installation': '해당 장비의 계약 상태는 "Installation" 이라 Support 노티를 요청할 수 없습니다.' } },
+            ANY: { block: {} }
+        };
 
-        const notiHasBox = document.getElementById('my-schedule-form-noti-has-box');
-        const notiHasInput = document.getElementById('my-schedule-form-noti-has-input');
-        const notiList = document.getElementById('my-schedule-form-noti-list');
-        const notiNoBox = document.getElementById('my-schedule-form-noti-no-box');
-        const notiNoInput = document.getElementById('my-schedule-form-noti-no-input');
-        const notiUnknown = document.getElementById('my-schedule-form-noti-unknown');
-        const notiTitleBox = document.getElementById('my-schedule-form-noti-title-box');
-        const notiTitleInput = document.getElementById('my-schedule-form-noti-title-input');
-        const notiPriorityInput = document.getElementById('my-schedule-form-noti-priority-input');
-        const blSelect = document.getElementById('my-schedule-form-bl');
-        let lastEscalation = false;
-
-        function pickedEquip() {
-            return equipList.querySelector('input[name="equipPick"]:checked');
-        }
-
-        function isDummy() {
-            return !!rule().dummy && dummyRadio.checked;
-        }
-
-        // 노티 번호 안내: "6으로 시작하는 12자리 숫자" (UI 는 9로)
-        function notiNoGuide() {
-            const prefix = rule().notiPrefix || '6';
-            return prefix + (prefix === '9' ? '로' : '으로') + ' 시작하는 12자리 숫자';
-        }
-
-        // ----- 항목별 표시 조건 (data-show 의 이름). 숨긴 항목의 입력은 꺼서 확인 표와 저장 값에서 빠진다 -----
-        const SHOW = {
-            long: function () { return checked('dateType') === '1'; },
-            service: function () { return checked('workType') === RULES.workService; },
-            location: function () { return checked('workType') === RULES.workMobileWork; },
-            cse: function () { return RULES.team === 'CSE'; },
-            travel: function () { return RULES.team === 'CSE' && !!rule().travel; },
-            equip: function () { return !!rule().equip; },
+        // 필드별 노출 조건
+        const ruleItems = {
+            // one-day, long-term 체크
+            long: function () { return checked('dateType') == '1' },
+            // 하단 service 노출 여부
+            service: function () { return checked('workType') === rules.workService; },
+            // 하단 location 위치 입력 여부
+            location: function () { return checked('workType') === rules.workMobileWork; },
+            // 하단 Stand by 입력 여부
+            standBy: function () { return rules.team === 'CSE'; },
+            // 하단 통화연결 입력 여부
+            callAvailable: function () { return rules.team === 'CSE'; },
+            // 하단 Travel to, Arrival to 입력 여부
+            travel: function () { return rules.team === 'CSE' && !!rules.services[checked('service')]?.travel; },
+            // System Information (장비 검색): 계약 상태 규칙이 있는 Service
+            equip: function () { return !!contractRules[rule().contractRule]; },
+            // Dummy (직접 입력) 선택지
             dummyToggle: function () { return !!rule().dummy; },
+            // 장비 검색 / Dummy 직접 입력 중 하나
             equipSearch: function () { return !isDummy(); },
             dummy: function () { return isDummy(); },
-            sales: function () {
-                const contract = rule().equip;
-                if (!contract || !contract.sales || isDummy()) return false;
+            // CS Sales 승인: On Call 장비를 골랐을 때 (수정 화면은 다시 고르기 전까지 저장된 승인이 있으면)
+            csSales: function () {
+                if (!rule().csSales || isDummy()) return false;
                 const pick = pickedEquip();
                 return pick ? pick.dataset.contractStatus === 'On Call' : savedSales;
             },
+            // Mail Check
             mail: function () { return !!rule().mail; },
-            noti: function () { return !!rule().noti || rule().desc === 'ESCALATION'; },
-            notiAsk: function () { return !!rule().noti; },
+            // Notification Request 줄: 그 안의 항목을 하나라도 받는 Service
+            notiRow: function () { return !!(rule().noti || rule().escalation || rule().uiNumber || rule().projectNo); },
+            // 노티있음 / 노티요청 선택
+            noti: function () { return !!rule().noti; },
+            // 노티있음: 노티 번호
             notiHas: function () { return checked('notiRelease') === '1'; },
-            notiReq: function () { return checked('notiRelease') === '2' && rule().noti === 'FULL'; },
+            // 노티요청: 신규노티 / 기존노티 선택
+            notiReq: function () { return !!rule().notiReq && checked('notiRelease') === '2'; },
+            // 노티 제목 / Priority: Escalation 은 바로, 그 밖에는 신규노티를 골랐을 때
             notiTitle: function () {
-                return rule().desc === 'ESCALATION' || (rule().newNoti === 'TITLE' && SHOW.notiReq() && checked('notiCheckType') === '1');
+                if (rule().escalation) return true;
+                return !!rule().notiTitle && ruleItems.notiReq() && checked('notiCheckType') === '1';
             },
-            notiBl: function () { return rule().newNoti === 'BL' && SHOW.notiReq() && checked('notiCheckType') === '1'; },
-            notiOld: function () { return SHOW.notiReq() && checked('notiCheckType') === '2'; },
+            // 신규노티: BL
+            notiBl: function () { return !!rule().notiBl && ruleItems.notiReq() && checked('notiCheckType') === '1'; },
+            // 기존노티: 노티 목록
+            notiOld: function () { return ruleItems.notiReq() && checked('notiCheckType') === '2'; },
+            // 노티 목록에서 "노티 없음": 노티 번호 직접 입력
             notiManual: function () { return checked('notiPick') === 'NONE'; },
-            descUi: function () { return rule().desc === 'UI'; },
-            descProject: function () { return rule().desc === 'PROJECT'; },
+            // UI Number
+            uiNumber: function () { return !!rule().uiNumber; },
+            // Project No
+            projectNo: function () { return !!rule().projectNo; },
+            // Customer Information
             customer: function () { return !!rule().customer; },
             customerInfo: function () { return checked('customerYn') === 'Y'; }
         };
 
-        // 위에서부터 항목을 보이고 숨긴다 (앞 항목의 선택이 뒤 항목의 표시를 정하고, 숨은 영역 안의 항목도 숨긴다)
-        function applyShow() {
+        // 필드별 노출
+        function fieldApplyShow() {
             scheduleForm.querySelectorAll('[data-show]').forEach(function (el) {
-                const on = SHOW[el.dataset.show]() && !el.parentElement.closest('[data-show][hidden]');
+                const showRule = ruleItems[el.dataset.show];
+                if (!showRule) return;   // 조건이 없는 항목은 그대로 둔다
+
+                const on = ruleItems[el.dataset.show]() && !el.parentElement.closest('[data-show][hidden]');
                 el.hidden = !on;
+
                 const fields = el.matches('input, select, textarea') ? [el] : el.querySelectorAll('input, select, textarea');
                 fields.forEach(function (f) { f.disabled = !on; });
             });
         }
 
-        // 선택이 바뀔 때마다 표시와 화면 문구, 노티 번호를 다시 맞춘다
-        function sync() {
-            applyShow();
-            // Dummy 가 없는 Service 인데 Dummy 가 골라져 있으면 검색 구분을 Functional Location 으로 바꾸고 표시를 한 번 더 맞춘다
-            if (!rule().dummy && dummyRadio.checked) {
-                funcLocRadio.checked = true;
-                applyShow();
-            }
-            // 확인불가면 노티 번호 칸은 끈다
-            if (notiUnknown.checked) notiNoInput.disabled = true;
-
-            const r = rule();
-            document.getElementById('my-schedule-form-start-date-label').textContent = SHOW.long() ? 'Start Date' : 'Date';
-            searchPrefix.hidden = checked('searchType') !== 'FUNC_LOC';
-            document.getElementById('my-schedule-form-mail-text').textContent = r.mail ? 'CCC로 ' + r.mail + ' 승인 메일을 전달했습니까?' : '';
-            scheduleForm.querySelectorAll('[data-noti-no]').forEach(function (input) { input.placeholder = notiNoGuide(); });
-
-            // Escalation 의 노티 제목은 ESCA_ 로 시작한다 (Escalation 을 벗어나면 손대지 않은 ESCA_ 는 지운다)
-            const escalation = r.desc === 'ESCALATION';
-            notiTitleInput.placeholder = escalation ? 'ESCA_' : '예) Table Problem';
-            if (escalation !== lastEscalation) {
-                if (escalation && !notiTitleInput.value) notiTitleInput.value = 'ESCA_';
-                if (!escalation && notiTitleInput.value === 'ESCA_') notiTitleInput.value = '';
-                lastEscalation = escalation;
-            }
-
-            syncNotiNo();
+        // 표시된 항목의 문구를 선택에 맞춘다
+        function fieldApplyText() {
+            const mail = rule().mail;
+            document.getElementById('my-schedule-form-mail-text').textContent = mail ? 'CCC로 ' + mail + ' 승인 메일을 전달했습니까?' : '';
+            document.getElementById('my-schedule-form-start-date-label').textContent = ruleItems.long() ? 'Start Date' : 'Date';
+            // 728- 은 Functional Location 으로 찾을 때만
+            document.getElementById('my-schedule-form-search-prefix').hidden = checked('searchType') !== 'FUNC_LOC';
         }
 
-        // ----- 노티 번호: 노티있음이면 그 칸, 기존노티면 목록에서 고른 노티, "노티 없음"이면 직접 입력한 번호 (확인불가는 빈 값) -----
-        function syncNotiNo() {
-            let no = '';
-            if (!notiHasBox.hidden) {
-                no = notiHasInput.value.trim();
-            } else {
-                const pick = checked('notiPick');
-                if (pick === 'NONE') no = notiNoBox.hidden || notiUnknown.checked ? '' : notiNoInput.value.trim();
-                else no = pick;
-            }
-            field('notiNo').value = no;
-        }
-
-        // 저장 전 확인: 노티 번호를 적는 칸이 보이면 Service 의 첫 자리로 시작하는 12자리 숫자. 맞으면 true
-        async function checkNotiNo() {
-            let input = null;
-            if (!notiHasBox.hidden) input = notiHasInput;
-            else if (!notiNoBox.hidden && !notiUnknown.checked) input = notiNoInput;
-            if (!input) return true;
-
-            const prefix = rule().notiPrefix || '6';
-            if (new RegExp('^' + prefix + '\\d{11}$').test(input.value.trim())) return true;
-            input.classList.add('is-invalid');
-            await siemens.alert('노티 번호는 ' + notiNoGuide() + '로 입력해 주세요.');
-            input.focus();
-            return false;
-        }
-
-        // 저장 전 확인: 노티 제목 칸이 보이면 제목과 Priority 둘 다 필요. 맞으면 true
-        async function checkNotiTitle() {
-            if (notiTitleBox.hidden) return true;
-            if (!notiTitleInput.value.trim()) {
-                await siemens.alert('노티 제목을 입력해 주세요.');
-                notiTitleInput.focus();
-                return false;
-            }
-            if (!notiPriorityInput.value) {
-                await siemens.alert('Priority 를 선택해 주세요.');
-                notiPriorityInput.focus();
-                return false;
-            }
-            return true;
-        }
-
-        // ----- UI Number: 네 칸을 "AX002 / 26 / P" 로 합쳐 uiNumber 에 넣는다 -----
-        const uiModality = document.getElementById('my-schedule-form-ui-modality');
-        const uiProject = document.getElementById('my-schedule-form-ui-project');
-        const uiYear = document.getElementById('my-schedule-form-ui-year');
-        const uiType = document.getElementById('my-schedule-form-ui-type');
-        const uiParts = [uiModality, uiProject, uiYear, uiType];
-
-        // 네 칸이 모두 비면 빈 값, 아니면 합친 값
-        function syncUiNumber() {
-            const empty = uiParts.every(function (el) { return !el.value.trim(); });
-            field('uiNumber').value = empty ? ''
-                : uiModality.value + uiProject.value.trim() + ' / ' + uiYear.value.trim() + ' / ' + uiType.value;
-        }
-
-        // 숫자 칸은 숫자만 남긴다
-        [uiProject, uiYear].forEach(function (input) {
-            input.addEventListener('input', function () {
-                input.value = input.value.replace(/\D/g, '');
-            });
-        });
-        uiParts.forEach(function (el) {
-            el.addEventListener('input', syncUiNumber);
-            el.addEventListener('change', syncUiNumber);
-        });
-
-        // 수정 화면: 저장된 "AX002 / 26 / P" 를 네 칸으로 나눈다
-        const savedUi = /^([A-Z]{2})(\d{3}) \/ (\d{2}) \/ ([A-Z])$/.exec(field('uiNumber').value);
-        if (savedUi) {
-            uiModality.value = savedUi[1];
-            uiProject.value = savedUi[2];
-            uiYear.value = savedUi[3];
-            uiType.value = savedUi[4];
-        }
-
-        // 저장 전 확인: UI Number 칸이 보이면 비워 두거나, 넣으려면 네 칸 모두 (Project Number 숫자 3자리, Update Year 숫자 2자리). 맞으면 true
-        async function checkUiNumber() {
-            if (field('uiNumber').disabled || !field('uiNumber').value) return true;
-            const checks = [
-                [uiModality, !!uiModality.value, 'UI Number 의 Modality 를 선택해 주세요.'],
-                [uiProject, /^\d{3}$/.test(uiProject.value), 'UI Number 의 Project Number 는 숫자 3자리로 입력해 주세요.'],
-                [uiYear, /^\d{2}$/.test(uiYear.value), 'UI Number 의 Update Year 는 숫자 2자리로 입력해 주세요.'],
-                [uiType, !!uiType.value, 'UI Number 의 Update Type 을 선택해 주세요.']
-            ];
-            const wrong = checks.find(function (check) { return !check[1]; });
-            if (!wrong) return true;
-            await siemens.alert(wrong[2]);
-            wrong[0].focus();
-            return false;
-        }
-
-        // ----- CS Sales 승인 (On Call 장비) -----
-        // 승인 구분(csSalesApprovalYn): 이름이 있으면 1(승인), 미승인이면 2, 둘 다 없으면 빈 값
-        function syncCsSalesApproval() {
-            field('csSalesApprovalYn').value = csSalesNone.checked ? '2' : (csSalesName.value.trim() ? '1' : '');
-        }
-
-        // 이름과 미승인은 둘 중 하나: 이름을 입력하면 미승인 해제, 미승인을 고르면 이름 비움
-        csSalesName.addEventListener('input', function () {
-            if (csSalesName.value.trim()) csSalesNone.checked = false;
-            syncCsSalesApproval();
-        });
-        csSalesNone.addEventListener('change', function () {
-            if (csSalesNone.checked) csSalesName.value = '';
-            syncCsSalesApproval();
-        });
-
-        // 승인 값을 비운다 (장비를 바꾸거나 Service 가 바뀔 때)
-        function clearCsSales(ssmList) {
-            csSalesName.value = '';
-            csSalesNone.checked = false;
-            savedSales = false;
-            syncCsSalesApproval();
-            csSalesSsm.innerHTML = siemens.util.options(ssmList || []);
-        }
-
-        // ----- 장비 선택: 결과 줄(Check 라디오 또는 줄의 아무 곳)을 누르면 그 장비를 고른다 -----
-        // 고른 Service 의 Contract Status 규칙으로 검사한다: block 의 상태면 고르지 않고 알린다, notInstall 이 BLOCK / WARN 이고 Installation 이 아니면 막거나 알린다.
-        // 결과 줄의 Check 라디오는 <input type="radio" name="equipPick" data-contract-status="..." data-ssm='["이름", ...]'> 로 그린다
-        equipList.addEventListener('click', async function (e) {
-            const row = e.target.closest('tr');
-            const pick = row && row.querySelector('input[name="equipPick"]');
-            if (!pick || pick.dataset.picked === 'true') return;
-
-            const previous = equipList.querySelector('input[name="equipPick"][data-picked="true"]');
-            const contract = rule().equip || {};
-            const status = pick.dataset.contractStatus;
-            let block = (contract.block || {})[status];
-            if (!block && contract.notInstall === 'BLOCK' && status !== 'Installation') block = contract.notInstallText;
-            if (block) {
-                // 고르기 전 상태로 돌린다
-                pick.checked = false;
-                if (previous) previous.checked = true;
-                sync();
-                await siemens.alert(block);
-                return;
-            }
-
-            if (previous) delete previous.dataset.picked;
-            pick.checked = true;
-            pick.dataset.picked = 'true';
-            clearCsSales(JSON.parse(pick.dataset.ssm || '[]'));
-            sync();
-            if (contract.notInstall === 'WARN' && status !== 'Installation') await siemens.alert(contract.notInstallText);
-        });
-
-        // 고른 장비를 지운다 (Service 가 바뀌면 Contract Status 규칙도 바뀌므로 다시 고른다)
-        function resetEquip() {
-            equipList.querySelectorAll('input[name="equipPick"]').forEach(function (radio) {
-                radio.checked = false;
-                delete radio.dataset.picked;
-            });
-            clearCsSales();
-        }
-
-        // ----- 선택이 바뀌면 표시를 다시 맞춘다 -----
-        scheduleForm.addEventListener('change', function (e) {
-            const target = e.target;
-            if (target.name === 'workType' || target.name === 'service') resetEquip();
-            if (target === notiUnknown && notiUnknown.checked) {
-                notiNoInput.value = '';
-                notiNoInput.classList.remove('is-invalid');
-            }
-            sync();
-
-            // 새로 보인 입력 칸으로 옮겨 간다
-            if (target.name === 'notiCheckType' && !notiTitleBox.hidden && !notiTitleInput.value) notiTitleInput.focus();
-            if (target.name === 'notiRelease' && !notiHasBox.hidden) notiHasInput.focus();
-            if (target.name === 'notiPick' && !notiNoBox.hidden && !notiNoInput.disabled) notiNoInput.focus();
-        });
-
-        // 노티 번호 칸: 숫자만 남기고 notiNo 를 맞춘다
-        scheduleForm.addEventListener('input', function (e) {
-            if (!e.target.matches('[data-noti-no]')) return;
-            e.target.value = e.target.value.replace(/\D/g, '');
-            e.target.classList.remove('is-invalid');
-            syncNotiNo();
-        });
-
-        // 수정 화면: 저장된 노티 번호를 그 칸에 넣는다 (기존노티의 번호가 목록에 없으면 "노티 없음" + 직접 입력)
-        const savedNotiNo = field('notiNo').value;
-        if (savedNotiNo && checked('notiRelease') === '1') {
-            notiHasInput.value = savedNotiNo;
-        } else if (savedNotiNo && checked('notiCheckType') === '2') {
-            const listed = notiList.querySelector('input[name="notiPick"][value="' + CSS.escape(savedNotiNo) + '"]');
-            if (listed) {
-                listed.checked = true;
-            } else {
-                document.getElementById('my-schedule-form-noti-pick-none').checked = true;
-                notiNoInput.value = savedNotiNo;
-            }
-        }
-        sync();
-
-        // ----- [저장]: 입력한 내용을 저장 확인 팝업(등록 팝업 위)에 표로 보이고 저장할지 묻는다 -----
-        const confirmModal = document.getElementById('my-schedule-form-confirm-modal');
-        const confirmList = document.getElementById('my-schedule-form-confirm-list');
-        let confirmSaved = false;
-
-        // 켜져 있는 입력의 값 (숨긴 항목이나 화면에 없는 칸은 빈 값)
-        function val(name) {
-            const el = field(name);
-            return el && !el.disabled && typeof el.value === 'string' ? el.value.trim() : '';
-        }
-
-        // 고른 라디오의 라벨 글자 (없거나 꺼져 있으면 빈 값)
-        function checkedLabel(name) {
+        // 체크값 체크
+        function checked(name) {
             const radio = scheduleForm.querySelector('input[name="' + name + '"]:checked:not(:disabled)');
-            const label = radio && scheduleForm.querySelector('label[for="' + radio.id + '"]');
-            return label ? label.textContent.trim() : '';
+            return radio ? radio.value : '';
         }
 
-        // 시 : 분 (둘 다 골라야 값, 숨긴 시간은 빈 값)
-        function timeText(key) {
-            const hour = scheduleForm.querySelector('[data-time="' + key + '"][data-part="hour"]');
-            const minute = scheduleForm.querySelector('[data-time="' + key + '"][data-part="minute"]');
-            return !hour.disabled && hour.value && minute.value ? hour.value + ':' + minute.value : '';
+        // 고른 Service 의 규칙 (ScheduleType 의 formOption). 고르지 않았으면 빈 객체
+        function rule() {
+            return rules.services[checked('service')] || {};
         }
 
-        // 확인 표의 [제목, 값] 목록. 값이 없는 항목은 뺀다
-        function confirmRows() {
-            const rows = [];
-
-            if (SHOW.long()) {
-                rows.push(['Start Date', val('startDate')]);
-                rows.push(['End Date', val('endDate')]);
-            } else {
-                rows.push(['Date', val('startDate')]);
-            }
-            rows.push(['Work Type', checkedLabel('workType')]);
-            rows.push(['Service', checkedLabel('service')]);
-            rows.push(['Location', val('location')]);
-            rows.push(['Standby', checkedLabel('standBy')]);
-            rows.push(['통화연결', checkedLabel('callAvailable')]);
-            [['travelTo', 'Travel to'], ['arrivalTo', 'Arrival'], ['startTime', 'Start Time'], ['endTime', 'End Time']].forEach(function (time) {
-                rows.push([time[1], timeText(time[0])]);
-            });
-
-            // 장비: Dummy 면 직접 입력한 값, 아니면 검색 결과에서 고른 줄
-            if (SHOW.equip() && isDummy()) {
-                rows.push(['Hospital Name', val('hospitalName')]);
-                rows.push(['Equipment Name', val('equipmentName')]);
-                rows.push(['Functional Location', 'Dummy']);
-            } else if (SHOW.equip() && pickedEquip()) {
-                const equip = pickedEquip();
-                const cells = equip.closest('tr').cells;
-                rows.push(['Hospital Name', cells[0].textContent.trim()]);
-                rows.push(['Equipment Name', cells[1].textContent.trim()]);
-                rows.push(['Functional Location', siemens.util.nvl(equip.dataset.funcLoc, '')]);
-                rows.push(['Contract Status', siemens.util.nvl(equip.dataset.contractStatus, '')]);
-            }
-            if (!csSales.hidden) rows.push(['Sales Approval', val('csSalesApprovalYn') === '2' ? '미승인' : val('csSalesName')]);
-            rows.push(['CCC 승인 메일', checkedLabel('emailSentYn')]);
-
-            // 노티
-            const release = checked('notiRelease');
-            rows.push(['Noti Release', siemens.util.nvl({ '1': '노티있음', '2': '노티요청' }[release], '')]);
-            const notiNo = !notiNoBox.hidden && notiUnknown.checked ? '확인불가' : val('notiNo');
-            rows.push(['Noti No.', [checkedLabel('notiCheckType'), notiNo].filter(Boolean).join(' / ')]);
-            rows.push(['BL', blSelect.disabled ? '' : blSelect.value]);
-            rows.push(['Noti Title', val('notiTitle')]);
-            rows.push(['Priority', val('notiPriority')]);
-            rows.push(['UI Number', val('uiNumber')]);
-            rows.push(['Project No', val('projectNo')]);
-            rows.push(['Customer Name', val('customerName')]);
-            rows.push(['Email', val('customerEmail')]);
-            rows.push(['Real-time Monitor', checkedLabel('status')]);
-
-            return rows.filter(function (row) { return row[1]; });
+        // Dummy 를 받는 Service 에서 Dummy 를 골랐는지
+        function isDummy() {
+            return !!rule().dummy && dummyRadio.checked;
         }
 
-        scheduleForm.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            sync();
-            if (!await checkNotiNo() || !await checkNotiTitle() || !await checkUiNumber()) return;
+        // 검색 결과에서 고른 장비
+        function pickedEquip() {
+            return equipList.querySelector('input[name="equipPick"]:checked');
+        }
 
-            // 표는 글자로만 채운다 (입력 값에 HTML 이 있어도 실행되지 않게)
-            confirmList.replaceChildren();
-            confirmRows().forEach(function (row) {
-                const tr = confirmList.insertRow();
-                const th = document.createElement('th');
-                th.textContent = row[0];
-                tr.appendChild(th);
-                tr.insertCell().textContent = row[1];
-            });
+        // RADIO CHANGE EVENT
+        scheduleForm.addEventListener('change', function (e) {
+            // if (e.target.name === 'workType' || e.target.name === 'service') resetEquip();
 
-            confirmSaved = false;
-            confirmModal.addEventListener('shown.bs.modal', () => document.getElementById('my-schedule-form-confirm-ok').focus(), { once: true });
-            await siemens.modal.stack(confirmModal);
-            if (!confirmSaved) return;
+            // Dummy 를 받지 않는 Service 로 바꾸면 검색 구분을 Functional Location 으로 되돌린다
+            if (e.target.name === 'service' && !rule().dummy && dummyRadio.checked) funcLocRadio.checked = true;
 
-            // 저장 호출: 컨트롤러의 insert / update 를 살리면 여기서 siemens.fetch.postJson 으로 보낸다 (아래 주석의 collect / 저장 처리)
+            // 체크 후 필드 갱신
+            fieldApplyShow();
+            fieldApplyText();
         });
 
-        document.getElementById('my-schedule-form-confirm-ok').addEventListener('click', function () {
-            confirmSaved = true;
-            bootstrap.Modal.getInstance(confirmModal).hide();
-        });
+        fieldApplyShow();
+        fieldApplyText();
 
-        /*
-        const modal = document.getElementById('my-schedule-form-modal');
-        const form = document.getElementById('my-schedule-form');
-
-        // 시 / 분 선택 → HHmm (둘 중 하나라도 비거나 꺼져 있으면 빈 값)
-        function time(key) {
-            const hour = form.querySelector('[data-time="' + key + '"][data-part="hour"]');
-            const minute = form.querySelector('[data-time="' + key + '"][data-part="minute"]');
-            return !hour.disabled && hour.value && minute.value ? hour.value + minute.value : '';
-        }
-
-        // 저장할 값: 폼 값(숨긴 항목은 꺼져 있어 빠진다) + 날짜는 yyyyMMdd, 시간은 HHmm.
-        // 노티 없음의 확인불가는 notiCheckType 3. 화면에서만 쓰는 값(customerYn, notiPick)은 뺀다
-        function collect() {
-            const data = siemens.converter.toJson(form);
-            data.startDate = (data.startDate || '').replace(/-/g, '');
-            data.endDate = (data.endDate || '').replace(/-/g, '');
-            ['travelTo', 'arrivalTo', 'startTime', 'endTime'].forEach(function (key) { data[key] = time(key); });
-            if (!notiNoBox.hidden && notiUnknown.checked) data.notiCheckType = '3';
-            delete data.customerYn;
-            delete data.notiPick;
-            return data;
-        }
-
-        // [저장]: 입력 확인 → 저장 전 확인 팝업 → 등록 / 수정 → 완료 알림 후 닫기 (화면은 onClose 의 결과 true 로 목록을 다시 조회한다)
-        form.addEventListener('submit', async function (e) {
-            e.preventDefault();
-
-            if (!siemens.form.validate(form)) {
-                await siemens.alert('입력하지 않은 항목이 있습니다.');
-                return;
-            }
-            if (!await siemens.confirm('저장하시겠습니까?')) return;
-
-            const data = collect();
-            await siemens.fetch.postJson(data.idx ? '/schedule/my/update' : '/schedule/my/insert', data);
-            await siemens.alert('저장되었습니다.');
-            siemens.modal.close(modal, true);
-        });
-        */
     })();
 </script>

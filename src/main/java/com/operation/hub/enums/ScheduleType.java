@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.operation.hub.interfaces.ValidCodeEnum;
 import com.operation.hub.model.ScheduleFormOption;
 import lombok.Getter;
@@ -205,31 +204,77 @@ public class ScheduleType {
     }
 
     // CSE 서비스. formOption 은 등록 화면에서 받는 항목 (요구사항 "3. My Schedule.xlsx" 의 CSE_* 시트).
-    // ScheduleFormOption 인자 순서: equip, dummy, noti, notiPrefix, newNoti, desc, mail, customer, travel
+    // 그 Service 가 받는 항목만 화면 순서대로 적는다 (항목의 뜻은 ScheduleFormOption)
     @Getter
     public enum CseService implements ServiceItem {
         REPAIR("C01", "Repair", NotiType.MS, NotiCode.RESR,
-                new ScheduleFormOption(ContractRule.SERVICE, false, NotiStep.FULL, "6", NewNoti.TITLE, null, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SERVICE).csSales(true)
+                        .noti(true).notiReq(true).notiTitle(true)
+                        .build()),
         INSTALLATION("C02", "Installation", NotiType.MI, NotiCode.SINT,
-                new ScheduleFormOption(ContractRule.INSTALL, true, NotiStep.FULL, "6", null, DescMode.PROJECT, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.INSTALL).dummy(true)
+                        .noti(true).notiReq(true)
+                        .projectNo(true)
+                        .build()),
         UI("C03", "UI", NotiType.MU, null,
-                new ScheduleFormOption(ContractRule.ON_CALL, false, NotiStep.FULL, "9", null, DescMode.UI, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY).csSales(true)
+                        .noti(true).notiReq(true)
+                        .uiNumber(true).notiPrefix("9")
+                        .build()),
         PM("C04", "PM", NotiType.MM, null,
-                new ScheduleFormOption(ContractRule.SERVICE, false, NotiStep.FULL, "6", NewNoti.TITLE, null, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SERVICE).csSales(true)
+                        .noti(true).notiReq(true).notiTitle(true)
+                        .build()),
         QM("C05", "QM", NotiType.MT, NotiCode.MPED,
-                new ScheduleFormOption(ContractRule.SERVICE, false, NotiStep.FULL, "6", NewNoti.TITLE, null, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SERVICE).csSales(true)
+                        .noti(true).notiReq(true).notiTitle(true)
+                        .build()),
         VIP_VISIT("C06", "VIP Visit", NotiType.MT, NotiCode.PAVI,
-                new ScheduleFormOption(ContractRule.VIP, false, NotiStep.FULL, "6", null, null, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.VIP)
+                        .noti(true).notiReq(true)
+                        .build()),
         SALES_SUPPORT("C07", "Sales Support", NotiType.MT, NotiCode.SLSU,
-                new ScheduleFormOption(null, false, NotiStep.FULL, "6", NewNoti.BL, null, "BLM", false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .mail("BLM")
+                        .noti(true).notiReq(true).notiBl(true)
+                        .build()),
         STANDBY_724("C08", "724 Standby", NotiType.MT, NotiCode.MENT,
-                new ScheduleFormOption(null, false, NotiStep.SIMPLE, "6", null, null, null, false, false)),
+                ScheduleFormOption.builder()
+                        .noti(true)
+                        .build()),
         RELOCATION("C09", "Relocation", NotiType.MI, null,
-                new ScheduleFormOption(ContractRule.ON_CALL, true, NotiStep.FULL, "6", null, DescMode.PROJECT, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY).dummy(true).csSales(true)
+                        .noti(true).notiReq(true)
+                        .projectNo(true)
+                        .build()),
         CDV_UPLIFT("C10", "CDV/Uplift", NotiType.MI, NotiCode.SINT,
-                new ScheduleFormOption(ContractRule.ON_CALL, true, NotiStep.FULL, "6", null, DescMode.PROJECT, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY).dummy(true).csSales(true)
+                        .noti(true).notiReq(true)
+                        .projectNo(true)
+                        .build()),
         ESCALATION("C11", "Escalation", NotiType.MS, NotiCode.RESR,
-                new ScheduleFormOption(ContractRule.ANY, false, null, "6", null, DescMode.ESCALATION, null, false, true));
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY)
+                        .escalation(true)
+                        .build());
 
         private final String code;
         private final String name;
@@ -247,25 +292,60 @@ public class ScheduleType {
     }
 
     // APP 서비스. formOption 은 등록 화면에서 받는 항목 (요구사항 "3. My Schedule.xlsx" 의 APP_* 시트).
-    // ScheduleFormOption 인자 순서: equip, dummy, noti, notiPrefix, newNoti, desc, mail, customer, travel
+    // 그 Service 가 받는 항목만 화면 순서대로 적는다 (항목의 뜻은 ScheduleFormOption)
     @Getter
     public enum AppService implements ServiceItem {
         SUPPORT("A01", "Support", NotiType.MA, null,
-                new ScheduleFormOption(ContractRule.SUPPORT, false, null, "6", null, null, null, true, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SUPPORT).csSales(true)
+                        .customer(true)
+                        .build()),
         TRAINING("A02", "Training", NotiType.MA, null,
-                new ScheduleFormOption(ContractRule.SUPPORT, false, null, "6", null, null, null, true, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SUPPORT).csSales(true)
+                        .customer(true)
+                        .build()),
         RM("A03", "RM", NotiType.MA, null,
-                new ScheduleFormOption(ContractRule.SUPPORT, false, null, "6", null, null, null, true, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.SUPPORT).csSales(true)
+                        .customer(true)
+                        .build()),
         INITIAL_TRAINING("A04", "Initial Training", NotiType.MI, NotiCode.IHOT,
-                new ScheduleFormOption(ContractRule.INSTALL_WARN, true, NotiStep.FULL, "6", null, DescMode.PROJECT, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.INSTALL_WARN).dummy(true).csSales(true)
+                        .noti(true).notiReq(true)
+                        .projectNo(true)
+                        .build()),
         SALES_SUPPORT("A05", "Sales Support", NotiType.MT, NotiCode.SLSU,
-                new ScheduleFormOption(null, false, NotiStep.FULL, "6", NewNoti.BL, null, "Sales Support", false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .mail("Sales Support")
+                        .noti(true).notiReq(true).notiBl(true)
+                        .build()),
         UI("A06", "UI", NotiType.MU, null,
-                new ScheduleFormOption(ContractRule.ON_CALL, false, NotiStep.FULL, "9", null, DescMode.UI, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY).csSales(true)
+                        .noti(true).notiReq(true)
+                        .uiNumber(true).notiPrefix("9")
+                        .build()),
         ESCALATION("A07", "Escalation", NotiType.MS, NotiCode.RESR,
-                new ScheduleFormOption(ContractRule.ANY, false, null, "6", null, DescMode.ESCALATION, null, false, true)),
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.ANY)
+                        .escalation(true)
+                        .build()),
         CDV_UPLIFT("A08", "CDV/Uplift", NotiType.MI, NotiCode.IHOT,
-                new ScheduleFormOption(ContractRule.INSTALL_WARN, true, NotiStep.FULL, "6", null, DescMode.PROJECT, null, false, true));
+                ScheduleFormOption.builder()
+                        .travel(true)
+                        .contractRule(ContractRule.INSTALL_WARN).dummy(true).csSales(true)
+                        .noti(true).notiReq(true)
+                        .projectNo(true)
+                        .build());
 
         private final String code;
         private final String name;
@@ -282,49 +362,8 @@ public class ScheduleType {
         }
     }
 
-    // 고른 장비의 Contract Status 규칙 (등록 화면에는 객체로 나간다: { block, notInstall, notInstallText, sales })
-    //   block: 진행할 수 없는 계약 상태 → 메시지, notInstall: 계약 상태가 Installation 이 아니면 BLOCK(진행 불가) / WARN(알리고 진행),
-    //   sales: On Call 장비면 CS Sales 승인을 받는다
-    @Getter
-    @JsonFormat(shape = JsonFormat.Shape.OBJECT)
-    public enum ContractRule {
-        SERVICE(Map.of("Installation", "아직 설치 중인 장비입니다.\nInstallation 노티로 요청해 주세요."), null, true),
-        INSTALL(Map.of(), NotInstall.BLOCK, false),
-        INSTALL_WARN(Map.of(), NotInstall.WARN, true),
-        ON_CALL(Map.of(), null, true),
-        VIP(Map.of("Installation", VIP_BLOCK_TEXT, "On Call", VIP_BLOCK_TEXT), null, false),
-        SUPPORT(Map.of("Installation", "해당 장비의 계약 상태는 \"Installation\" 이라 Support 노티를 요청할 수 없습니다."), null, true),
-        ANY(Map.of(), null, false);
-
-        private final Map<String, String> block;
-        private final NotInstall notInstall;
-        private final boolean sales;
-
-        ContractRule(Map<String, String> block, NotInstall notInstall, boolean sales) {
-            this.block = block;
-            this.notInstall = notInstall;
-            this.sales = sales;
-        }
-
-        // notInstall 일 때 보이는 메시지
-        public String getNotInstallText() {
-            return notInstall == null ? null : NOT_INSTALL_TEXT;
-        }
-    }
-
-    private static final String VIP_BLOCK_TEXT = "Installation 또는 On Call 상태의 장비는 VIP Visit 노티를 발행할 수 없습니다.\n계약 상태 확인해 주세요.";
-    private static final String NOT_INSTALL_TEXT = "해당 장비의 계약 상태는 \"Installation\" 이 아닙니다.";
-
-    public enum NotInstall { BLOCK, WARN }
-
-    // Notification Request 단계: FULL = 노티있음 / 노티요청 → 신규노티 / 기존노티, SIMPLE = 노티있음 / 노티요청만
-    public enum NotiStep { FULL, SIMPLE }
-
-    // 신규노티일 때 더 받는 값: TITLE = 노티 제목 + Priority, BL = BL
-    public enum NewNoti { TITLE, BL }
-
-    // Service 에 따라 더 받는 값: PROJECT = Project No, UI = UI Number, ESCALATION = 노티 제목(ESCA_) + Priority
-    public enum DescMode { PROJECT, UI, ESCALATION }
+    // 고른 장비의 계약 상태(Contract Status) 규칙의 이름. 막는 상태와 안내 문구는 my-schedule-form.jsp 의 contractRules 에 있다
+    public enum ContractRule { SERVICE, INSTALL, INSTALL_WARN, VIP, SUPPORT, ANY }
 
     // NOTI TYPE
     @Getter
