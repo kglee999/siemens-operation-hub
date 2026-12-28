@@ -4,6 +4,7 @@ import java.time.Year;
 import com.operation.hub.enums.HrType;
 import com.operation.hub.enums.PmtsType;
 import com.operation.hub.annotation.ValidEnum;
+import com.operation.hub.annotation.XssUnescape;
 import com.operation.hub.model.request.ListSearchRequest;
 
 import jakarta.validation.constraints.NotBlank;
@@ -27,6 +28,7 @@ public class PmtsCondition extends ListSearchRequest {
     private String year = String.valueOf(Year.now().getValue());
     // Modality (siemens_hr_data.main_modality)
     @ValidEnum(enumClass = HrType.MODALITY.class, message = "Modality 값이 올바르지 않습니다.")
+    @XssUnescape
     private String mainModality;
     // 지역 (siemens_hr_data.region)
     @ValidEnum(enumClass = HrType.REGION.class, message = "지역 값이 올바르지 않습니다.")

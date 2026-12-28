@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.enums.ScheduleType;
 import com.operation.hub.enums.ScheduleType.EventType;
 import com.operation.hub.domain.schedule.mapper.RealTimeMapper;
@@ -38,8 +37,6 @@ public class RealTimeService {
     @Transactional(readOnly = true)
     public RealTimeEvent.ListResponse findAll(RealTimeCondition search, boolean admin) {
         search.setDate(normalizeDate(search.getDate()));
-        // 저장된 조직 값은 이스케이프되지 않은 원래 글자다 (D&A)
-        search.setMainModality(XssEscaper.unescape(search.getMainModality()));
 
         List<RealTimeUser> userList = realTimeMapper.findUserList(search);
         List<RealTimeEvent> eventList = new ArrayList<>();

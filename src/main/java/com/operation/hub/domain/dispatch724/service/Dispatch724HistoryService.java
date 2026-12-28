@@ -76,13 +76,11 @@ public class Dispatch724HistoryService {
         }
     }
 
-    // 검색 조건 정리: 기간은 yyyyMMdd (비었거나 날짜가 아니면 이번 달 1일 / 말일), 장비 검색어는 저장된 것과 같은 원래 글자로
+    // 검색 조건 정리: 기간은 yyyyMMdd (비었거나 날짜가 아니면 이번 달 1일 / 말일)
     private static DispatchHistoryCondition normalize(DispatchHistoryCondition search) {
         LocalDate today = LocalDate.now();
         search.setFirstDate(toYmd(search.getFirstDate(), today.withDayOfMonth(1)));
         search.setLastDate(toYmd(search.getLastDate(), today.withDayOfMonth(today.lengthOfMonth())));
-        search.setFuncLoc(XssEscaper.unescape(search.getFuncLoc()));
-        search.setSerialNo(XssEscaper.unescape(search.getSerialNo()));
         return search;
     }
 

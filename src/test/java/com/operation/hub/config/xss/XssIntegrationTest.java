@@ -25,7 +25,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.operation.hub.model.search.DispatchHistoryCondition;
 import com.operation.hub.model.search.HrTableCondition;
+import com.operation.hub.model.search.PmtsCondition;
+import com.operation.hub.model.search.RealTimeCondition;
 
 /** 실제 애플리케이션 설정(Spring Security, Boot 의 JSON 설정 포함)에서 XSS 입력 필터가 동작하는지 확인 */
 @SpringBootTest
@@ -48,6 +51,17 @@ class XssIntegrationTest {
             return search.getKorName();
         }
 
+        // @XssUnescape 필드(funcLoc, serialNo)와 붙이지 않은 필드(cseName)
+        @GetMapping("/test/xss/unescape")
+        String unescape(DispatchHistoryCondition search) {
+            return search.getFuncLoc() + "|" + search.getSerialNo() + "|" + search.getCseName();
+        }
+
+        @GetMapping("/test/xss/unescape-modality")
+        String unescapeModality(PmtsCondition pmts, RealTimeCondition realTime) {
+            return pmts.getMainModality() + "|" + realTime.getMainModality();
+        }
+
         // 파일 업로드(multipart) 요청의 일반 값
         @PostMapping("/test/xss/multipart")
         String multipart(@RequestParam String title, @RequestParam MultipartFile file) {
@@ -68,6 +82,16 @@ class XssIntegrationTest {
         mockMvc.perform(get("/test/xss/param").param("q", "<b>A&B</b>"))
             .andExpect(status().isOk())
             .andExpect(content().string("&lt;b&gt;A&amp;B&lt;/b&gt;"));
+    }
+
+    @Test
+    void xssUnescapeFieldKeepsOriginalText() throws Exception {
+        mockMvc.perform(get("/test/xss/unescape").param("funcLoc", "A&B").param("serialNo", "").param("cseName", "A&B"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("A&B|null|A&amp;B"));
+        mockMvc.perform(get("/test/xss/unescape-modality").param("mainModality", "D&A"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("D&A|D&A"));
     }
 
     @Test

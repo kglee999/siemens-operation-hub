@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.format.FormatterRegistry;
 import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -37,6 +38,12 @@ public class XssConfig implements WebMvcConfigurer {
         registration.addUrlPatterns("/*");
         registration.setOrder(1);
         return registration;
+    }
+
+    // @XssUnescape 를 붙인 검색 조건 필드는 원래 글자로 되돌려 받는다
+    @Override
+    public void addFormatters(FormatterRegistry registry) {
+        registry.addFormatterForFieldAnnotation(new XssUnescapeFormatterFactory());
     }
 
     /** 요청 본문을 읽는 JSON 변환기: Boot 가 만든 JsonMapper 설정은 그대로 두고 문자열 치환만 더한다 */
