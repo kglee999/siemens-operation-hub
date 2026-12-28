@@ -33,7 +33,7 @@
                     <div class="collapse" id="menu-52h">
                         <ul class="child_menu">
                             <li><a href="<c:url value='/work-hours/weekly'/>">CSE/Apps 업무현황</a></li>
-                            <li><a href="<c:url value='/sample/egn/daily'/>">CSE/Apps 일별현황</a></li>
+                            <li><a href="<c:url value='/work-hours/daily'/>">CSE/Apps 일별현황</a></li>
                         </ul>
                     </div>
                 </li>

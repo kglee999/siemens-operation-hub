@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
+import java.util.Arrays;
+import org.apache.poi.ss.util.CellRangeAddress;
+import com.operation.hub.model.excel.ExcelHeader;
 import java.util.List;
 
 import org.apache.poi.ss.usermodel.CellType;
@@ -99,5 +103,37 @@ class ExcelHelperTest {
     void ExcelExport_가_없는_클래스는_내보낼_수_없다() {
         assertThatThrownBy(() -> excelHelper.export(new MockHttpServletResponse(), String.class, List.of()))
             .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void 열이_정해지지_않은_목록을_두_줄_제목으로_내려보낸다() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        List<ExcelHeader> headerList = List.of(new ExcelHeader("이름"), new ExcelHeader("1일", List.of("정상", "연장")), new ExcelHeader("2일", List.of("합계")));
+        excelHelper.export(response, "두 줄", "두 줄 제목", headerList, List.of(
+                List.of("A &amp; B", new BigDecimal("8.00"), 1, "x"), Arrays.asList("홍길동", null, 2.5, null)));
+
+        assertThat(response.getContentType()).isEqualTo(FileType.APPLICATION_XLSX);
+        try (XSSFWorkbook workbook = read(response)) {
+            XSSFSheet sheet = workbook.getSheet("두 줄");
+            assertThat(sheet.getRow(0).getCell(0).getStringCellValue()).isEqualTo("두 줄 제목");
+            assertThat((Object) sheet.getRow(1)).isNull();
+
+            assertThat(sheet.getRow(2).getCell(0).getStringCellValue()).isEqualTo("이름");
+            assertThat(sheet.getRow(2).getCell(1).getStringCellValue()).isEqualTo("1일");
+            assertThat(sheet.getRow(2).getCell(3).getStringCellValue()).isEqualTo("2일");
+            assertThat(sheet.getRow(3).getCell(1).getStringCellValue()).isEqualTo("정상");
+            assertThat(sheet.getRow(3).getCell(2).getStringCellValue()).isEqualTo("연장");
+            assertThat(sheet.getRow(3).getCell(3).getStringCellValue()).isEqualTo("합계");
+            // 아래 제목이 없으면 두 줄, 여러 개면 그 열 수만큼 병합한다. 하나면 병합하지 않는다
+            assertThat(sheet.getMergedRegions()).extracting(CellRangeAddress::formatAsString).containsExactlyInAnyOrder("A3:A4", "B3:C3");
+
+            assertThat(sheet.getRow(4).getCell(0).getStringCellValue()).isEqualTo("A & B");
+            assertThat(sheet.getRow(4).getCell(1).getNumericCellValue()).isEqualTo(8.0);
+            assertThat(sheet.getRow(4).getCell(2).getNumericCellValue()).isEqualTo(1.0);
+            // 값이 없는 칸은 비어 있고, 다음 열이 밀리지 않는다
+            assertThat(sheet.getRow(5).getCell(1).getCellType()).isEqualTo(CellType.BLANK);
+            assertThat(sheet.getRow(5).getCell(2).getNumericCellValue()).isEqualTo(2.5);
+            assertThat(sheet.getLastRowNum()).isEqualTo(5);
+        }
     }
 }

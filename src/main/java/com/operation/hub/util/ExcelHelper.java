@@ -22,6 +22,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFCell;
 import org.apache.poi.xssf.streaming.SXSSFRow;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
@@ -33,6 +34,7 @@ import com.operation.hub.annotation.ExcelColumn;
 import com.operation.hub.annotation.ExcelExport;
 import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.exception.ExcelUploadException;
+import com.operation.hub.model.excel.ExcelHeader;
 import com.operation.hub.model.excel.ExcelModel;
 import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.enums.FileType;
@@ -60,6 +62,8 @@ public class ExcelHelper {
 
     // 열 너비 (글자 수)
     private static final int COLUMN_WIDTH = 18;
+    // 두 줄 제목에서 아래 제목이 있는 열의 너비
+    private static final int SUB_COLUMN_WIDTH = 9;
 
     // 한 번에 업로드할 수 있는 행 수 (CS Webtool 과 같은 값)
     public static final int MAX_READ_ROWS = 2000;
@@ -131,6 +135,67 @@ public class ExcelHelper {
             log.error("excel export error", e);
             throw new IllegalStateException(e.getMessage(), e);
         }
+    }
+
+    // 열이 조회할 때마다 달라지는 목록 (예: 날짜마다 두 열). 열 제목이 두 줄이고, 행은 열 순서대로 넣은 값의 목록이다.
+    // 1행: 제목, 3 ~ 4행: 열 제목, 5행부터: 목록. 숫자는 숫자 칸, 나머지는 글자 칸 (원래 글자로 되돌려 넣는다)
+    // 예) WorkHoursDailyController.excel
+    public void export(HttpServletResponse response, String sheetName, String title, List<ExcelHeader> headerList, List<List<Object>> rowList) {
+        int rownum = 0;
+        int colnum = 0;
+
+        try (SXSSFWorkbook workbook = new SXSSFWorkbook()) {
+            workbook.setCompressTempFiles(true);
+            SXSSFSheet sheet = workbook.createSheet(sheetName);
+            sheet.setRandomAccessWindowSize(1000);
+
+            CellStyle headerStyle = headerStyle(workbook);
+            CellStyle bodyStyle = bodyStyle(workbook);
+
+            // 타이틀 영역
+            createCell(sheet.createRow(rownum++), 0, title, titleStyle(workbook));
+            rownum++;
+
+            // 헤더 영역: 아래 제목이 있으면 위 제목을 그 열 수만큼, 없으면 두 줄을 병합한다
+            SXSSFRow top = sheet.createRow(rownum++);
+            SXSSFRow bottom = sheet.createRow(rownum++);
+
+            for (ExcelHeader header : headerList) {
+                int first = colnum;
+                createCell(top, first, header.title(), headerStyle);
+
+                if (header.subTitleList().isEmpty()) {
+                    sheet.setColumnWidth(colnum++, COLUMN_WIDTH * 256);
+                    sheet.addMergedRegion(new CellRangeAddress(top.getRowNum(), bottom.getRowNum(), first, first));
+                    continue;
+                }
+                for (String subTitle : header.subTitleList()) {
+                    sheet.setColumnWidth(colnum, SUB_COLUMN_WIDTH * 256);
+                    createCell(bottom, colnum++, subTitle, headerStyle);
+                }
+                if (colnum - first > 1) sheet.addMergedRegion(new CellRangeAddress(top.getRowNum(), top.getRowNum(), first, colnum - 1));
+            }
+
+            // 본문 영역
+            for (List<Object> values : rowList) {
+                SXSSFRow row = sheet.createRow(rownum++);
+                for (int i = 0; i < values.size(); i++) {
+                    createCell(row, i, values.get(i), bodyStyle);
+                }
+            }
+            write(response, workbook, sheetName + "_" + DateUtil.now("yyyyMMddHHmmss") + ".xlsx");
+
+        } catch (Exception e) {
+            log.error("excel export error", e);
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private static void createCell(SXSSFRow row, int colnum, Object value, CellStyle style) {
+        SXSSFCell cell = row.createCell(colnum);
+        cell.setCellStyle(style);
+        if (value instanceof Number number) cell.setCellValue(number.doubleValue());
+        else if (value != null) cell.setCellValue(XssEscaper.unescape(value.toString()));
     }
 
     // 만든 엑셀을 내려받는 파일로 응답에 쓴다

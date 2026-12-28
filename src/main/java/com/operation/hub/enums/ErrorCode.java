@@ -56,6 +56,9 @@ public enum ErrorCode {
     // 운행기록통계
     SERVICE_CAR_STATS_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 1년까지 조회할 수 있습니다."),
 
+    // CSE/Apps 일별현황
+    WORK_HOURS_DAILY_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 2개월까지 조회할 수 있습니다."),
+
     // 수신 API (Snowflake 장비 / RPA CATSDB) 공통: 받은 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다
     // ("[2] Serial No is required", "[2] WORKDATE is invalid: 2026121")
     BATCH_PARAM_INVALID("Parameter Error");

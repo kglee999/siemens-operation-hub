@@ -1,4 +1,7 @@
-/* CSE/Apps 업무현황 (work-hours/weekly.jsp) */
+/* CSE/Apps 업무현황 (work-hours/weekly.jsp), 일별현황 (work-hours/daily.jsp) */
+
+/* 일별현황: 첫 열과 두 줄 제목 고정은 공통 .table-freeze 가 한다 */
+.table-freeze.freeze-daily { max-height: 600px; }
 
 /* 앞 3열(Team, Region, 엔지니어) 고정. 공통 .table-freeze 는 첫 열만 고정하므로 열 너비를 정해 left 를 누적한다.
    Team 열이 rowspan 으로 병합돼 있어 :first-child 대신 .fz-1 ~ .fz-3 으로 지정한다 */

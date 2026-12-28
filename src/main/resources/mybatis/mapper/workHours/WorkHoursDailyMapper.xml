@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- CSE/Apps 일별현황. 쿼리 구성은 CS Webtool EgnDailyMapper.xml 의 selectDailyData 와 같다 -->
+<mapper namespace="com.operation.hub.domain.workHours.mapper.WorkHoursDailyMapper">
+
+    <!-- 일별 근무시간: 사람마다 기간의 모든 날짜(b)를 붙인다. 근무시간이 없는 날과 사람도 0 으로 나온다.
+         가공정보의 시간은 문자열이라 소수로 바꾼다 -->
+    <select id="findAll" parameterType="map" resultType="WorkHoursDaily">
+        select a.idx as hr_idx
+             , a.pernr
+             , a.kor_name
+             , b.workdate
+             , cast(ifnull(c.bhour, '0') as decimal(10, 2)) as bhour
+             , cast(ifnull(c.ehour, '0') as decimal(10, 2)) as ehour
+          from siemens_hr_data a
+         cross join (
+                <foreach collection="dateList" item="date" separator=" union all ">
+                    select #{date} as workdate
+                </foreach>
+               ) b
+          left join siemens_catsdb_stats c on b.workdate = c.workdate and a.idx = c.hr_idx
+         where a.discarded = 0
+           and a.kor_name is not null
+           and a.kor_name != ''
+        <if test="search.team != null and search.team != ''">
+           and a.team = #{search.team}
+        </if>
+        <if test="search.region != null and search.region != ''">
+           and a.region = #{search.region}
+        </if>
+        <if test="search.mainModality != null and search.mainModality != ''">
+           and a.main_modality = #{search.mainModality}
+        </if>
+        <if test="search.korName != null and search.korName != ''">
+           and (a.kor_name like concat('%', #{search.korName}, '%') or a.name like concat('%', #{search.korName}, '%'))
+        </if>
+         order by a.pernr, a.idx, b.workdate
+    </select>
+</mapper>
