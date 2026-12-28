@@ -181,14 +181,17 @@
             columns: [
                 ['startDateInput', 'Start Date'],
                 ['endDateInput', 'End Date'],
-                ['startTime', 'Start Time', { render: function (v) { return hm(v); } }],
-                ['endTime', 'End Time', { render: function (v) { return hm(v); } }],
-                ['workTypeNm', 'Work Type', { render: function (v, type) { return type !== 'display' || !v ? (v || '') : '<span class="ms-badge ' + wsClass(v) + '">' + esc(v) + '</span>'; } }],
+                ['startTime', 'Start Time', { render: function (v, type) { return type !== 'display' ? hm(v) : esc(hm(v)); } }],
+                ['endTime', 'End Time', { render: function (v, type) { return type !== 'display' ? hm(v) : esc(hm(v)); } }],
+                ['workTypeNm', 'Work Type', { render: function (v, type) { return type !== 'display' || !v ? (v || '') : '<span class="ms-badge ' + esc(wsClass(v)) + '">' + esc(v) + '</span>'; } }],
                 ['serviceNm', 'Service'],
                 ['hospitalName', 'Hospital Name', { className: 'ms-ellipsis', ellipsis: true }],
                 ['equipmentName', 'Equipment Name'],
                 // 장비를 Functional Location 으로 찾은 경우의 검색 값
-                ['searchKey', 'Functional Location', { render: function (v, type, r) { return r.searchType === 'FUNC_LOC' ? esc(v || '') : ''; } }],
+                ['searchKey', 'Functional Location', { render: function (v, type, r) {
+                    const text = r.searchType === 'FUNC_LOC' ? (v || '') : '';
+                    return type !== 'display' ? text : esc(text);
+                } }],
                 ['contractStatus', 'Contract Status'],
                 ['notiReleaseNm', 'Noti Release'],
                 ['notiNo', 'Noti No.'],

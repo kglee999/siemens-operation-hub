@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.enums.ServiceCarType.Owner;
 import com.operation.hub.model.response.JsonResponse;
 import com.operation.hub.model.response.ListResponse;
@@ -79,7 +78,8 @@ public class ServiceCarManageController {
     public String form(@RequestParam(required = false) Long idx, Model model) {
 
         if (idx != null) {
-            model.addAttribute("car", XssEscaper.unescapeAll(serviceCarManageService.findByIdx(idx)));
+            ServiceCar car = serviceCarManageService.findByIdx(idx);
+            model.addAttribute("car", car);
         }
 
         model.addAttribute("ownerList", Owner.values());
@@ -124,7 +124,9 @@ public class ServiceCarManageController {
     @GetMapping("/member/form")
     @PreAuthorize("principal.isCarAdmin()")
     public String memberForm(@RequestParam Long idx, Model model) {
-        model.addAttribute("member", XssEscaper.unescapeAll(serviceCarManageService.findMemberByIdx(idx)));
+
+        ServiceCarMember member = serviceCarManageService.findMemberByIdx(idx);
+        model.addAttribute("member", member);
         return "service-car/manage-member-form";
     }
 

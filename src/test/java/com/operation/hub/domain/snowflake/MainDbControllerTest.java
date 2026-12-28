@@ -84,7 +84,7 @@ class MainDbControllerTest {
     }
 
     @Test
-    @DisplayName("목록: 한 페이지와 전체 건수. 이스케이프되어 들어온 검색어는 원래 글자로 비교한다 (장비 정보는 원래 글자로 저장)")
+    @DisplayName("목록: 한 페이지와 전체 건수. 검색어는 입력한 글자 그대로 비교한다")
     void listReturnsPage() throws Exception {
         given(equipmentMapper.findAll(any())).willReturn(List.of(equipment("1001"), equipment("1002")));
         given(equipmentMapper.countAll(any())).willReturn(250);

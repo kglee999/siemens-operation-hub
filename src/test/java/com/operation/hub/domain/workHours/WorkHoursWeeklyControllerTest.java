@@ -119,7 +119,7 @@ class WorkHoursWeeklyControllerTest {
     }
 
     @Test
-    @DisplayName("검색 조건: 고른 날짜가 속한 토 ~ 금으로 맞추고 (받은 endDate 는 쓰지 않는다), Modality 는 원래 글자로 찾는다")
+    @DisplayName("검색 조건: 고른 날짜가 속한 토 ~ 금으로 맞추고 (받은 endDate 는 쓰지 않는다), Modality 는 입력한 글자 그대로 찾는다")
     void condition() throws Exception {
         mockMvc.perform(get(URL + "/list").param("startDate", "20261224").param("endDate", "20991231")
             .param("team", "CSE").param("region", "SG").param("mainModality", "D&A")).andExpect(status().isOk()).andExpect(jsonPath("$.data", hasSize(0)));
@@ -141,7 +141,7 @@ class WorkHoursWeeklyControllerTest {
     @Test
     @DisplayName("엑셀: 화면과 같은 행 (팀평균 포함), 시간은 숫자")
     void excel() throws Exception {
-        given(mapper.findAll(any())).willReturn(List.of(row("D&amp;A", "가", "38", "1.5"), average("D&amp;A", "38", "1.5")));
+        given(mapper.findAll(any())).willReturn(List.of(row("D&A", "가", "38", "1.5"), average("D&A", "38", "1.5")));
 
         byte[] file = mockMvc.perform(get(URL + "/excel").param("startDate", "20261219")).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsByteArray();

@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.operation.hub.config.device.Device;
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.constants.Constant;
 import com.operation.hub.model.response.JsonResponse;
 import com.operation.hub.model.principal.LoginVO;
@@ -57,7 +56,7 @@ public class ServiceCarRecordController {
         boolean mobile = device.isMobile() || device.isTablet();
 
         model.addAttribute("mobile", mobile);
-        model.addAttribute("memberList", XssEscaper.unescapeAll(memberList));
+        model.addAttribute("memberList", memberList);
         model.addAttribute("firstDate", today.withDayOfMonth(1).toString());
         model.addAttribute("lastDate", today.toString());
         return "service-car/record";
@@ -87,8 +86,8 @@ public class ServiceCarRecordController {
         ServiceCarRecord record = serviceCarRecordService.findByUseDate(member, useDate);
         boolean isFirstDay = serviceCarRecordService.isFirstDay(member, useDate);
 
-        model.addAttribute("record", XssEscaper.unescapeAll(record));
-        model.addAttribute("member", XssEscaper.unescapeAll(member));
+        model.addAttribute("record", record);
+        model.addAttribute("member", member);
         model.addAttribute("useDateNm", DateUtil.format(useDate, "yyyy년 MM월 dd일 EEEE"));
         model.addAttribute("firstDay", isFirstDay);
         return "service-car/record-form";

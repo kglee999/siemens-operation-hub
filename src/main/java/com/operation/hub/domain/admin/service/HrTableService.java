@@ -107,7 +107,7 @@ public class HrTableService {
         if (p.getStandbyYn() == null) p.setStandbyYn(1);
         if (p.getStatus() == null) p.setStatus(1);
 
-        // 고르는 값은 enum 의 code 로 저장한다 (XSS 필터를 거친 D&amp;A → D&A)
+        // 고르는 값은 enum 의 code 로 저장한다
         HrType.REGION region = HrType.REGION.of(p.getRegion());
         p.setRegion(region == null ? null : region.getCode());
         // Sub Region 은 그 Region 에 속한 값만 저장한다 (지금은 RE 의 대구 / 부산). 아니면 비운다

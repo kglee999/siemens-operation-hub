@@ -138,10 +138,10 @@ class Dispatch724HistoryControllerTest {
     // ---------------------------------------------------------------- 조회
 
     @Test
-    @DisplayName("목록: 기간은 yyyyMMdd 로 바꾸고, 저장된 글자는 원래 글자로 돌려준다")
+    @DisplayName("목록: 기간은 yyyyMMdd 로 바꾸고, 저장된 글자를 그대로 돌려준다")
     void list() throws Exception {
         DispatchHistory row = history("완료", null);
-        row.setRemark("A &amp; B");
+        row.setRemark("A & B");
         row.setCreatedAt(LocalDateTime.of(2026, 12, 1, 9, 0));
         given(dispatch724HistoryMapper.findAll(any())).willReturn(List.of(row));
         given(dispatch724HistoryMapper.countAll(any())).willReturn(120);

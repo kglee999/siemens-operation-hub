@@ -54,7 +54,7 @@ class ExcelHelperTest {
     @Test
     void 목록을_엑셀로_내려보낸다() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        excelHelper.export(response, Sample.class, List.of(new Sample(1, "홍길동"), new Sample(2, "A &amp; B &lt;b&gt; &middot;"), new Sample(null, null)));
+        excelHelper.export(response, Sample.class, List.of(new Sample(1, "홍길동"), new Sample(2, "A & B <b> ·"), new Sample(null, null)));
 
         assertThat(response.getContentType()).isEqualTo(FileType.APPLICATION_XLSX);
         assertThat(response.getHeader("Content-Disposition")).startsWith("attachment; filename=\"%EC%83%98%ED%94%8C%20%EC%8B%9C%ED%8A%B8_").contains(".xlsx");
@@ -72,7 +72,7 @@ class ExcelHelperTest {
 
             assertThat(sheet.getRow(3).getCell(0).getNumericCellValue()).isEqualTo(1.0);
             assertThat(sheet.getRow(3).getCell(1).getStringCellValue()).isEqualTo("홍길동");
-            // 저장할 때 바뀐 글자는 원래 글자로 되돌려 넣는다
+            // HTML 특수문자도 저장된 그대로 넣는다
             assertThat(sheet.getRow(4).getCell(1).getStringCellValue()).isEqualTo("A & B <b> ·");
             // 값이 없는 칸은 비어 있다
             assertThat(sheet.getRow(5).getCell(1).getStringCellValue()).isEmpty();
@@ -110,7 +110,7 @@ class ExcelHelperTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         List<ExcelHeader> headerList = List.of(new ExcelHeader("이름"), new ExcelHeader("1일", List.of("정상", "연장")), new ExcelHeader("2일", List.of("합계")));
         excelHelper.export(response, "두 줄", "두 줄 제목", headerList, List.of(
-                List.of("A &amp; B", new BigDecimal("8.00"), 1, "x"), Arrays.asList("홍길동", null, 2.5, null)));
+                List.of("A & B", new BigDecimal("8.00"), 1, "x"), Arrays.asList("홍길동", null, 2.5, null)));
 
         assertThat(response.getContentType()).isEqualTo(FileType.APPLICATION_XLSX);
         try (XSSFWorkbook workbook = read(response)) {

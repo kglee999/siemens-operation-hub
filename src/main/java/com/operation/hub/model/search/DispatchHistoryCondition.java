@@ -1,6 +1,5 @@
 package com.operation.hub.model.search;
 
-import com.operation.hub.annotation.XssUnescape;
 import com.operation.hub.enums.MainDbType;
 import com.operation.hub.model.request.ListSearchRequest;
 
@@ -26,9 +25,7 @@ public class DispatchHistoryCondition extends ListSearchRequest {
     private String region;
 
     // 포함 검색 (like)
-    @XssUnescape
     private String funcLoc;
-    @XssUnescape
     private String serialNo;
     private String serviceNoti;
     private String cseName;

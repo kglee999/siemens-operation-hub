@@ -1,6 +1,5 @@
 package com.operation.hub.model.search;
 
-import com.operation.hub.annotation.XssUnescape;
 import com.operation.hub.model.request.ListSearchRequest;
 
 import lombok.Getter;
@@ -18,7 +17,6 @@ public class WorkHoursDailyCondition extends ListSearchRequest {
     private String lastDate;
     private String team;
     private String region;
-    @XssUnescape
     private String mainModality;
     // 엔지니어명 (한글 / 영문, 포함 검색)
     private String korName;

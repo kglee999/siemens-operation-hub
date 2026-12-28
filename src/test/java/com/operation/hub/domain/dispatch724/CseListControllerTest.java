@@ -289,7 +289,7 @@ class CseListControllerTest {
                 {"region":"SG","modality":"CT","dispatchType":"1st CSE"}""", "중복된 행이 있습니다. (SG / - / CT)");
         expectInvalid("{\"region\":\"XX\",\"modality\":\"CT\",\"dispatchType\":\"Rotation\"}", "존재하지 않는 Region 입니다. (XX)");
         expectInvalid("{\"region\":\"RE\",\"subRegion\":\"서울\",\"modality\":\"MR\",\"dispatchType\":\"Rotation\"}", "존재하지 않는 Sub Region 입니다. (서울)");
-        expectInvalid("{\"region\":\"RW\",\"modality\":\"D&A\",\"dispatchType\":\"Rotation\"}", "존재하지 않는 Modality 입니다. (D&amp;A)");
+        expectInvalid("{\"region\":\"RW\",\"modality\":\"D&A\",\"dispatchType\":\"Rotation\"}", "존재하지 않는 Modality 입니다. (D&A)");
         expectInvalid("{\"region\":\"RW\",\"modality\":\"CT\",\"dispatchType\":\"Other\"}", "DISPATCH 값이 올바르지 않습니다. (Other)");
 
         verify(cseListMapper, never()).deleteTypeExcept(anyString(), any());

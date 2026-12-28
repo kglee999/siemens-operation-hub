@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.domain.dispatch724.mapper.Dispatch724HistoryMapper;
 import com.operation.hub.enums.DispatchType;
 import com.operation.hub.enums.ErrorCode;
@@ -35,11 +34,9 @@ public class Dispatch724HistoryService {
         return dispatch724HistoryMapper.countAll(normalize(search));
     }
 
-    // 목록의 값은 화면의 입력 칸에 들어가 다시 저장되므로 원래 글자로 돌려준다 (이스케이프된 채로 저장하면 저장할 때마다 겹쳐 바뀐다)
     @Transactional(readOnly = true)
     public List<DispatchHistory> findAll(DispatchHistoryCondition search) {
-        List<DispatchHistory> list = dispatch724HistoryMapper.findAll(normalize(search));
-        return XssEscaper.unescapeAll(list);
+        return dispatch724HistoryMapper.findAll(normalize(search));
     }
 
     @Transactional(readOnly = true)

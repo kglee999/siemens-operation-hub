@@ -168,7 +168,7 @@ class Dispatch724CseControllerTest {
     // ---------------------------------------------------------------- 조회
 
     @Test
-    @DisplayName("장비 조회: 앞뒤 공백을 지우고 원래 글자로 비교한다")
+    @DisplayName("장비 조회: 앞뒤 공백을 지우고 비교한다")
     void equipmentList() throws Exception {
         given(dispatch724CseMapper.findEquipmentList("A&B", "")).willReturn(List.of(equipment("E1", "CT", "RE", "053")));
 

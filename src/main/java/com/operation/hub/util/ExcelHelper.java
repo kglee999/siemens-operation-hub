@@ -36,7 +36,6 @@ import com.operation.hub.annotation.ExcelRead;
 import com.operation.hub.exception.ExcelUploadException;
 import com.operation.hub.model.excel.ExcelHeader;
 import com.operation.hub.model.excel.ExcelModel;
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.enums.FileType;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,7 +53,6 @@ import lombok.extern.slf4j.Slf4j;
  *   }
  * </pre>
  * 원본과 다른 점: 목록이 비어도 제목 줄만 있는 파일을 내려보내도록 모델 클래스를 따로 받는다.
- * 글자 값은 XSS 입력 필터로 바뀌어 저장돼 있으므로 원래 글자로 되돌려 넣는다 (&amp;lt; → &lt;).
  */
 @Slf4j
 @Component
@@ -116,7 +114,7 @@ public class ExcelHelper {
                     Object value = getValue(t, model);
                     if (value != null) {
                         if (value instanceof String str) {
-                            cell.setCellValue(XssEscaper.unescape(str));
+                            cell.setCellValue(str);
                         } else if (value instanceof Number num && model.getCellType() == CellType.NUMERIC) {
                             cell.setCellValue(num.doubleValue());
                         } else if (value instanceof LocalDateTime dateTime) {
@@ -195,7 +193,7 @@ public class ExcelHelper {
         SXSSFCell cell = row.createCell(colnum);
         cell.setCellStyle(style);
         if (value instanceof Number number) cell.setCellValue(number.doubleValue());
-        else if (value != null) cell.setCellValue(XssEscaper.unescape(value.toString()));
+        else if (value != null) cell.setCellValue(value.toString());
     }
 
     // 만든 엑셀을 내려받는 파일로 응답에 쓴다
@@ -211,7 +209,6 @@ public class ExcelHelper {
     // 업로드한 엑셀을 목록으로 읽는다. @ExcelRead(order = 열 위치) 가 붙은 필드에 그 열의 값을 넣는다.
     // startRow: 데이터가 시작하는 행 (0 부터, 열 제목이 1행에 있으면 1). 첫 번째 시트만 읽는다.
     // - 칸의 값은 엑셀 화면에 보이는 글자 그대로 읽는다 (숫자 1 → "1", 날짜는 칸의 표시 형식, 수식은 계산 결과). 앞뒤 공백은 지운다
-    // - 글자 값은 XSS 입력 필터와 같이 HTML 특수문자를 바꿔서 넣는다 (화면 입력으로 저장한 값과 같은 모양이 되도록)
     // - 읽을 칸이 모두 빈 행은 건너뛴다
     // - 파일이 없거나 엑셀이 아니거나, 숫자 칸에 숫자가 아닌 값이 있으면 ExcelUploadException (화면에 보여 줄 문구)
     // 예) List<PmtsExcelUpload> list = excelHelper.read(excelFile, 1, PmtsExcelUpload.class);
@@ -273,14 +270,14 @@ public class ExcelHelper {
 
     // 글자를 필드 타입으로 바꾼다. label: 오류 문구에 쓰는 위치 ("3행 연도")
     private static Object convert(String text, Class<?> fieldType, String label) {
-        if (fieldType == String.class) return XssEscaper.escape(text);
+        if (fieldType == String.class) return text;
         try {
             String number = text.replace(",", "");
             if (fieldType == Integer.class || fieldType == int.class) return Integer.valueOf(number);
             if (fieldType == Long.class || fieldType == long.class) return Long.valueOf(number);
             if (fieldType == Double.class || fieldType == double.class) return Double.valueOf(number);
         } catch (NumberFormatException e) {
-            throw new ExcelUploadException(label + ": 숫자가 아닙니다 (" + XssEscaper.escape(text) + ").");
+            throw new ExcelUploadException(label + ": 숫자가 아닙니다 (" + text + ").");
         }
         throw new IllegalArgumentException("@ExcelRead 로 읽을 수 없는 필드 타입입니다: " + fieldType.getName());
     }

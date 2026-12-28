@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
 import com.operation.hub.model.Equipment;
 import com.operation.hub.model.search.EquipmentCondition;
@@ -22,17 +21,17 @@ public class EquipmentService {
 
     @Transactional(readOnly = true)
     public int countAll(EquipmentCondition search) {
-        return equipmentMapper.countAll(XssEscaper.unescapeAll(search));
+        return equipmentMapper.countAll(search);
     }
 
     @Transactional(readOnly = true)
     public List<Equipment> findAll(EquipmentCondition search) {
-        return equipmentMapper.findAll(XssEscaper.unescapeAll(search));
+        return equipmentMapper.findAll(search);
     }
 
     @Transactional(readOnly = true)
     public List<EquipmentExcelDownload> findExcelList(EquipmentCondition search) {
-        return equipmentMapper.findExcelList(XssEscaper.unescapeAll(search));
+        return equipmentMapper.findExcelList(search);
     }
 
     @Transactional(readOnly = true)

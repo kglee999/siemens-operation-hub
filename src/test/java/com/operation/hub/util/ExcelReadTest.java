@@ -87,7 +87,7 @@ class ExcelReadTest {
 
             Row r4 = sheet.createRow(5);                            // 중간에 행이 없어도 다음 행을 읽는다
             r4.createCell(0).setCellValue("2,027");                 // 글자로 된 숫자 (쉼표 포함)
-            r4.createCell(1).setCellValue("A & B <b>");             // 글자는 입력 필터와 같이 바꿔서 넣는다
+            r4.createCell(1).setCellValue("A & B <b>");             // HTML 특수문자도 그대로 읽는다
             r4.createCell(3).setCellValue(1500.0);
         });
 
@@ -103,7 +103,7 @@ class ExcelReadTest {
 
         Upload second = list.get(1);
         assertThat(second.getYear()).isEqualTo(2027);
-        assertThat(second.getKorName()).isEqualTo("A &amp; B &lt;b&gt;");
+        assertThat(second.getKorName()).isEqualTo("A & B <b>");
         assertThat(second.getAmount()).isEqualTo(1500L);
         assertThat(second.getDate()).isNull();
     }
@@ -135,7 +135,7 @@ class ExcelReadTest {
             r.createCell(3).setCellValue("<많음>");
         });
         assertThatThrownBy(() -> excelHelper.read(file, 1, Upload.class))
-            .isInstanceOf(ExcelUploadException.class).hasMessage("3행 금액: 숫자가 아닙니다 (&lt;많음&gt;).");
+            .isInstanceOf(ExcelUploadException.class).hasMessage("3행 금액: 숫자가 아닙니다 (<많음>).");
     }
 
     @Test

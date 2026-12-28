@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import com.operation.hub.config.xss.XssEscaper;
 import com.operation.hub.domain.dispatch724.mapper.CseListMapper;
 import com.operation.hub.domain.dispatch724.mapper.Dispatch724CseMapper;
 import com.operation.hub.enums.DispatchType;
@@ -47,11 +46,11 @@ public class Dispatch724CseService {
     private final Dispatch724CseMapper dispatch724CseMapper;
     private final CseListMapper cseListMapper;
 
-    // 장비 조회: 준 조건과 모두 일치하는 장비. 장비 정보는 원래 글자로 저장되어 있어 검색어도 원래 글자로 비교한다
+    // 장비 조회: 준 조건과 모두 일치하는 장비
     @Transactional(readOnly = true)
     public List<DispatchEquipment> findEquipmentList(String funcLoc, String serialNo) {
-        funcLoc = StringUtil.trim(XssEscaper.unescape(funcLoc));
-        serialNo = StringUtil.trim(XssEscaper.unescape(serialNo));
+        funcLoc = StringUtil.trim(funcLoc);
+        serialNo = StringUtil.trim(serialNo);
         if (funcLoc.isEmpty() && serialNo.isEmpty()) throw invalid("Functional Location 또는 Serial No 를 입력하세요.");
 
         return dispatch724CseMapper.findEquipmentList(funcLoc, serialNo);

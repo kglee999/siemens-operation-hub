@@ -97,7 +97,7 @@ class SnowflakeControllerTest {
         assertThat(saved.get(0).getWarrStartDate()).isEqualTo("20260101");
         assertThat(saved.get(0).getMaintStartDate()).isEqualTo("20250101");
         assertThat(saved.get(0).getCse1()).isEqualTo("홍길동");
-        // XSS 변환에서 뺀 주소라 원문 그대로 저장한다 (siemens.xss.exclude-paths: /api/snowflake/**)
+        // 보낸 글자 그대로 저장한다
         assertThat(saved.get(0).getBl()).isEqualTo("D&A");
 
         verify(batchJobMapper).insert("SNOW_FLAKE", null, null, "SNOWFLAKE");

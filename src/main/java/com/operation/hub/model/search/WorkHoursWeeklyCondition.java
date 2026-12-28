@@ -1,6 +1,5 @@
 package com.operation.hub.model.search;
 
-import com.operation.hub.annotation.XssUnescape;
 import com.operation.hub.model.request.ListSearchRequest;
 
 import lombok.Getter;
@@ -19,6 +18,5 @@ public class WorkHoursWeeklyCondition extends ListSearchRequest {
     private String endDate;
     private String team;
     private String region;
-    @XssUnescape
     private String mainModality;
 }

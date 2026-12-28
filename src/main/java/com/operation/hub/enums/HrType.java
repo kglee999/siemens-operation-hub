@@ -9,7 +9,6 @@ import java.util.Map;
 import org.springframework.util.StringUtils;
 
 import com.operation.hub.interfaces.ValidCodeEnum;
-import com.operation.hub.config.xss.XssEscaper;
 
 import lombok.Getter;
 
@@ -185,11 +184,11 @@ public final class HrType {
             this.subTeams = subTeams;
         }
 
-        // 텍스트 -> MODALITY (없으면 null). 입력 값은 XSS 필터를 거쳐 D&amp;A 로 들어오므로 되돌려서 비교한다
+        // 텍스트 -> MODALITY (없으면 null)
         public static MODALITY of(String code) {
             if (!StringUtils.hasText(code)) return null;
 
-            String value = XssEscaper.unescape(code.trim());
+            String value = code.trim();
             for (MODALITY v : values()) {
                 if (v.code.equalsIgnoreCase(value)) return v;
             }

@@ -77,7 +77,7 @@ public class MyScheduleController {
 
         if (idx != null) {
             Schedule schedule = scheduleService.findMyByIdx(idx, loginVO);
-            model.addAttribute("schedule", XssEscaper.unescapeAll(schedule));
+            model.addAttribute("schedule", schedule);
         }
 
         addFormAttributes(model, loginVO.getTeam());

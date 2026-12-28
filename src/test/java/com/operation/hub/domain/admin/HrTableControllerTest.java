@@ -175,11 +175,11 @@ class HrTableControllerTest {
     }
 
     @Test
-    @DisplayName("엑셀 다운로드: 열 제목과 목록, 이스케이프된 값은 원래 글자로")
+    @DisplayName("엑셀 다운로드: 열 제목과 목록, 저장된 글자 그대로")
     void excelDownload() throws Exception {
         HrTableExcelDownload row = new HrTableExcelDownload();
         row.setPernr("20250001");
-        row.setKorName("A&amp;B");
+        row.setKorName("A&B <b>");
         row.setTeam("CSE");
         given(hrTableMapper.findExcelList(any())).willReturn(List.of(row));
 
@@ -188,20 +188,20 @@ class HrTableControllerTest {
                 .andExpect(header().string("Content-Type", FileType.APPLICATION_XLSX))
                 .andReturn().getResponse().getContentAsByteArray();
 
-        // 1행 제목, 3행 열 제목, 4행부터 목록. 저장된 XSS 이스케이프 값은 원래 글자로
+        // 1행 제목, 3행 열 제목, 4행부터 목록
         try (Workbook workbook = new XSSFWorkbook(new java.io.ByteArrayInputStream(body))) {
             Sheet sheet = workbook.getSheetAt(0);
             assertThat(sheet.getRow(2).getCell(0).getStringCellValue()).isEqualTo("사번");
             assertThat(sheet.getRow(3).getCell(0).getStringCellValue()).isEqualTo("20250001");
-            assertThat(sheet.getRow(3).getCell(3).getStringCellValue()).isEqualTo("A&B");
+            assertThat(sheet.getRow(3).getCell(3).getStringCellValue()).isEqualTo("A&B <b>");
         }
     }
 
     @Test
-    @DisplayName("수정 팝업: 원래 글자로 되돌린 사용자 정보와 선택 목록")
-    void formForEditPutsUnescapedRow() throws Exception {
+    @DisplayName("수정 팝업: 저장된 글자 그대로의 사용자 정보와 선택 목록")
+    void formForEditPutsStoredRow() throws Exception {
         HrData row = stored(7, "CSE");
-        row.setKorName("A&amp;B");
+        row.setKorName("A&B <b>");
         given(hrTableMapper.findByIdx(7L)).willReturn(row);
         given(hrTableMapper.findManagerList()).willReturn(List.of());
 
@@ -210,7 +210,7 @@ class HrTableControllerTest {
                 .andExpect(view().name("admin/hr-table-form"))
                 .andExpect(model().attributeExists("teamList", "regionList", "managers", "companyCodes"));
 
-        assertThat(row.getKorName()).isEqualTo("A&B");
+        assertThat(row.getKorName()).isEqualTo("A&B <b>");
     }
 
     // ---------------------------------------------------------------- 등록

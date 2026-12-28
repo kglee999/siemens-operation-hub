@@ -74,7 +74,7 @@ class WorkHoursDailyControllerTest {
     private void givenTwoPeople() {
         given(mapper.findAll(any(), anyList())).willReturn(List.of(
             row(1, "가", "20261130", "8.00", "1.50"), row(1, "가", "20261201", "0.00", "0.00"),
-            row(2, "A&amp;B", "20261130", "7.00", "0.00"), row(2, "A&amp;B", "20261201", "8.00", "3.00")));
+            row(2, "A&B", "20261130", "7.00", "0.00"), row(2, "A&B", "20261201", "8.00", "3.00")));
     }
 
     @Test
@@ -135,7 +135,7 @@ class WorkHoursDailyControllerTest {
     }
 
     @Test
-    @DisplayName("검색 조건: Modality 는 원래 글자로, 이름은 저장된 모양(이스케이프)대로 찾는다")
+    @DisplayName("검색 조건: 입력한 글자 그대로 찾는다")
     void condition() throws Exception {
         mockMvc.perform(get(URL + "/list").param("firstDate", "2026-12-01").param("lastDate", "2026-12-02")
             .param("team", "APP").param("region", "SG").param("mainModality", "D&A").param("korName", "A&B")).andExpect(status().isOk());
@@ -144,7 +144,7 @@ class WorkHoursDailyControllerTest {
         verify(mapper).findAll(captor.capture(), anyList());
         WorkHoursDailyCondition search = captor.getValue();
         assertThat(List.of(search.getFirstDate(), search.getLastDate(), search.getTeam(), search.getRegion(), search.getMainModality(), search.getKorName()))
-            .containsExactly("20261201", "20261202", "APP", "SG", "D&A", "A&amp;B");
+            .containsExactly("20261201", "20261202", "APP", "SG", "D&A", "A&B");
     }
 
     @Test

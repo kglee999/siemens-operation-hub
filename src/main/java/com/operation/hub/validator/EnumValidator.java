@@ -7,7 +7,6 @@ import org.springframework.util.StringUtils;
 
 import com.operation.hub.annotation.ValidEnum;
 import com.operation.hub.interfaces.ValidCodeEnum;
-import com.operation.hub.config.xss.XssEscaper;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -40,8 +39,7 @@ public class EnumValidator implements ConstraintValidator<ValidEnum, CharSequenc
         // 빈 스트링도 true, 빈 값은 NotBlank 로 체크
         if (!StringUtils.hasLength(value)) return true;
 
-        // 입력 값은 XSS 필터를 거쳐 들어온다 (D&A → D&amp;A). 원래 글자로 되돌려서 비교한다 (showcle 원본에 없는 한 줄)
-        String text = XssEscaper.unescape(value.toString());
+        String text = value.toString();
         for (String str : acceptedValues) {
             if (ignoreCase && str.equalsIgnoreCase(text)) return true;
             if (!ignoreCase && str.equals(text)) return true;

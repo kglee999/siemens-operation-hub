@@ -294,7 +294,7 @@ class ServiceCarRecordControllerTest {
         assertThat(r.getCarIdx()).isEqualTo(3L);
         assertThat(r.getAssgnNo()).isEqualTo(12);
         assertThat(r.getPernr()).isEqualTo("2025000");
-        assertThat(r.getRemark()).isEqualTo("A&amp;B");
+        assertThat(r.getRemark()).isEqualTo("A&B");
         // 전기차가 아니면 충전량을 비워 보내고, 0 이 아니라 빈 값으로 저장한다
         assertThat(r.getChargeKwh()).isNull();
     }

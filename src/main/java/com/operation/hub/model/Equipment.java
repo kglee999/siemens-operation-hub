@@ -13,7 +13,7 @@ import lombok.ToString;
  * Main DB 화면의 한 행: siemens_main_db_cfrm 한 장비. 필드는 컬럼의 camelCase 다.
  * Snowflake 수신용 MainDb 는 JSON 키가 Snowflake 표시명(@JsonProperty)이라 화면에는 이 VO 를 쓴다.
  * 컬럼과 표시명의 짝은 수신 때와 같다: warr_* 컬럼에는 "Maint ..." 값이, maint_* 컬럼에는 "Warr ..." 값이 들어 있다 (MainDb 참고).
- * 값은 Snowflake 가 보낸 그대로 저장되어 있다 (XSS 필터 제외 경로). 화면은 <c:out> / DataTables 가 출력할 때 이스케이프한다.
+ * 값은 Snowflake 가 보낸 그대로 저장되어 있다. 화면은 <c:out> / DataTables 가 출력할 때 이스케이프한다.
  */
 @Getter
 @Setter

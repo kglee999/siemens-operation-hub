@@ -178,6 +178,12 @@
             else if (column.number) column.render = render.number();
             else if (column.ellipsis) column.render = render.ellipsis();
         }
+        // 검색 / 열 필터용 값(type: filter)도 이스케이프한다. DataTables 는 검색할 때, 열 필터는 값 목록을 만들 때 이 값을 innerHTML 로 넣는다
+        if (typeof column.render === 'function') {
+            const columnRender = column.render;
+            column.render = (value, type, row, meta) => (type === 'filter'
+                ? escapeHtml(columnRender(value, type, row, meta)) : columnRender(value, type, row, meta));
+        }
         OWN_COLUMN_OPTIONS.forEach(key => delete column[key]);
         return column;
     }

@@ -38,20 +38,7 @@
                 </div>
 
                 <div class="siemens-row">
-                    <div class="siemens-col siemens-col-2"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-team">조직설정</label></div><div class="siemens-fg-field"><div class="siemens-selects">
-                        <select class="form-select" id="search-team" name="team" aria-label="Team">
-                            <option value="">Team</option>
-                            <c:forEach var="item" items="${teamList}"><option value="<c:out value='${item.code}'/>"><c:out value="${item.code}"/></option></c:forEach>
-                        </select>
-                        <select class="form-select" id="search-region" name="region" aria-label="Region">
-                            <option value="">Region</option>
-                            <c:forEach var="item" items="${regionList}"><option value="<c:out value='${item.code}'/>"><c:out value="${item.code}"/></option></c:forEach>
-                        </select>
-                        <select class="form-select" id="search-main-modality" name="mainModality" aria-label="Main Modality">
-                            <option value="">Main Modality</option>
-                            <c:forEach var="item" items="${mainModalityList}"><option value="<c:out value='${item.code}'/>"><c:out value="${item.code}"/></option></c:forEach>
-                        </select>
-                    </div></div></div></div>
+                    <jsp:include page="/WEB-INF/views/include/org-search.jsp"/>
                 </div>
             </div>
             <div class="x_content">

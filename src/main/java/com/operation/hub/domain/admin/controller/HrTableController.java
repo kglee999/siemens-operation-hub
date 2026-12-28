@@ -24,7 +24,6 @@ import com.operation.hub.common.service.CodeService;
 import com.operation.hub.util.ExcelHelper;
 import com.operation.hub.validation.OnCreate;
 import com.operation.hub.validation.OnUpdate;
-import com.operation.hub.config.xss.XssEscaper;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -77,7 +76,7 @@ public class HrTableController {
 
         if (idx != null) {
             HrData hrData = hrTableService.findByIdx(idx);
-            model.addAttribute("hrData", XssEscaper.unescapeAll(hrData));
+            model.addAttribute("hrData", hrData);
         }
 
         List<HrData> managerList = hrTableService.findManagerList();
