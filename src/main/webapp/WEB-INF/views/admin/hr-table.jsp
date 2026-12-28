@@ -29,9 +29,15 @@
                     <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-kor-name">이름</label></div><div class="siemens-fg-field"><input type="text" class="form-control" id="search-kor-name" name="korName" placeholder="한글 이름 입력"></div></div></div>
                 </div>
                 <div class="siemens-row">
-                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-team">Team</label></div><div class="siemens-fg-field"><select class="form-select" id="search-team" name="team"><option value="">전체</option><option>APP</option><option>CCC</option><option>CSE</option><option>Others</option></select></div></div></div>
-                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-region">Region</label></div><div class="siemens-fg-field"><select class="form-select" id="search-region" name="region"><option value="">전체</option><option>RE</option><option>RW</option><option>SG</option></select></div></div></div>
-                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-main-modality">Main Modality</label></div><div class="siemens-fg-field"><select class="form-select" id="search-main-modality" name="mainModality"><option value="">전체</option><option>ATAX</option><option>CT</option><option>MI</option><option>MR</option></select></div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-team">Team</label></div><div class="siemens-fg-field">
+                        <jsp:include page="/WEB-INF/views/include/org-team.jsp"/>
+                    </div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-region">Region</label></div><div class="siemens-fg-field">
+                        <jsp:include page="/WEB-INF/views/include/org-region.jsp"/>
+                    </div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-main-modality">Main Modality</label></div><div class="siemens-fg-field">
+                        <jsp:include page="/WEB-INF/views/include/org-main-modality.jsp"/>
+                    </div></div></div>
                 </div>
                 <div class="siemens-row">
                     <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-mobile">Mobile</label></div><div class="siemens-fg-field"><input type="text" class="form-control" id="search-mobile" name="mobile" placeholder="연락처 입력"></div></div></div>

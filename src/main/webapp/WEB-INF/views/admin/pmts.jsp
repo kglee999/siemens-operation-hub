@@ -31,20 +31,10 @@
                             </select>
                         </div></div></div>
                         <div class="siemens-col siemens-col-4"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-main-modality">Modality</label></div><div class="siemens-fg-field">
-                            <select id="search-main-modality" name="mainModality" class="form-select">
-                                <option value="">전체</option>
-                                <c:forEach var="m" items="${modalityList}">
-                                    <option value="<c:out value='${m.code}'/>"><c:out value="${m.code}"/></option>
-                                </c:forEach>
-                            </select>
+                            <jsp:include page="/WEB-INF/views/include/org-main-modality.jsp"/>
                         </div></div></div>
                         <div class="siemens-col siemens-col-4"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-region">지역</label></div><div class="siemens-fg-field">
-                            <select id="search-region" name="region" class="form-select">
-                                <option value="">전체</option>
-                                <c:forEach var="r" items="${regionList}">
-                                    <option value="<c:out value='${r.code}'/>"><c:out value="${r.code}"/></option>
-                                </c:forEach>
-                            </select>
+                            <jsp:include page="/WEB-INF/views/include/org-region.jsp"/>
                         </div></div></div>
                         <div class="siemens-col siemens-col-4"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-pmts">그룹</label></div><div class="siemens-fg-field">
                             <%-- 이번 달 그룹이 이 값인 사람 --%>

@@ -34,10 +34,7 @@
                             </select>
                         </div></div></div>
                         <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-region">Region</label></div><div class="siemens-fg-field">
-                            <select class="form-select" id="search-region" name="region">
-                                <option value="">전체</option>
-                                <c:forEach var="item" items="${regionList}"><option value="<c:out value='${item.code}'/>"><c:out value="${item.code}"/></option></c:forEach>
-                            </select>
+                            <jsp:include page="/WEB-INF/views/include/org-region.jsp"/>
                         </div></div></div>
                     </div>
                     <div class="siemens-row">

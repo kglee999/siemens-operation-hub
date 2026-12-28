@@ -198,6 +198,15 @@ class HrTableControllerTest {
     }
 
     @Test
+    @DisplayName("화면: 검색 폼의 Team / Region / Main Modality 목록")
+    void page() throws Exception {
+        mockMvc.perform(get("/admin/hr-table"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/hr-table"))
+                .andExpect(model().attributeExists("teamList", "regionList", "mainModalityList"));
+    }
+
+    @Test
     @DisplayName("수정 팝업: 저장된 글자 그대로의 사용자 정보와 선택 목록")
     void formForEditPutsStoredRow() throws Exception {
         HrData row = stored(7, "CSE");

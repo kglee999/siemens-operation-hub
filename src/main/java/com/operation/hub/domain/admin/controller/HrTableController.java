@@ -44,7 +44,10 @@ public class HrTableController {
     // 화면
     @GetMapping
     @PreAuthorize("principal.isAdvanced()")
-    public String page() {
+    public String page(Model model) {
+        model.addAttribute("teamList", HrType.TEAM.values());
+        model.addAttribute("regionList", HrType.REGION.values());
+        model.addAttribute("mainModalityList", HrType.MODALITY.mainList());
         return "admin/hr-table";
     }
 

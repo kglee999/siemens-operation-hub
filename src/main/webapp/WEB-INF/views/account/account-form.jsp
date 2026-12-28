@@ -26,12 +26,11 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="account-form-team">Team</label></div>
                     <div class="col-8">
-                        <select class="form-select" id="account-form-team" name="team" required>
-                            <option value="">선택</option>
-                            <c:forEach var="v" items="${teamList}">
-                                <option value="<c:out value='${v.code}'/>"><c:out value="${v.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-team.jsp">
+                            <jsp:param name="id" value="account-form-team"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="required" value="true"/>
+                        </jsp:include>
                     </div>
                 </div>
                 <div class="row g-2 align-items-start mb-2">
@@ -85,12 +84,11 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="account-form-region">Region</label></div>
                     <div class="col-8">
-                        <select class="form-select" id="account-form-region" name="region" disabled>
-                            <option value="">선택</option>
-                            <c:forEach var="v" items="${regionList}">
-                                <option value="<c:out value='${v.code}'/>"><c:out value="${v.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-region.jsp">
+                            <jsp:param name="id" value="account-form-region"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="disabled" value="true"/>
+                        </jsp:include>
                     </div>
                 </div>
                 <div class="row g-2 align-items-start mb-2">
@@ -108,13 +106,11 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="account-form-main-modality">Main Modality</label></div>
                     <div class="col-8">
-                        <select class="form-select" id="account-form-main-modality" name="mainModality" disabled>
-                            <%-- data-team: 이 Modality 를 고를 수 있는 Team (공백으로 구분) --%>
-                            <option value="">선택</option>
-                            <c:forEach var="v" items="${mainModalityList}">
-                                <option value="<c:out value='${v.code}'/>" data-team="${v.mainTeamCodes}"><c:out value="${v.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-main-modality.jsp">
+                            <jsp:param name="id" value="account-form-main-modality"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="disabled" value="true"/>
+                        </jsp:include>
                     </div>
                 </div>
                 <div class="row g-2 align-items-start mb-2">

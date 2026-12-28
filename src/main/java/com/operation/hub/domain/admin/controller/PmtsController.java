@@ -53,7 +53,7 @@ public class PmtsController {
 
         model.addAttribute("years", IntStream.rangeClosed(MIN_YEAR, thisYear + 5).boxed().toList());
         model.addAttribute("thisYear", thisYear);
-        model.addAttribute("modalityList", HrType.MODALITY.subList());
+        model.addAttribute("mainModalityList", HrType.MODALITY.subList());
         model.addAttribute("regionList", HrType.REGION.values());
         model.addAttribute("pmtsList", PmtsType.values());
         return "admin/pmts";

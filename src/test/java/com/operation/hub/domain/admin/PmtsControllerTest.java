@@ -1,5 +1,6 @@
 package com.operation.hub.domain.admin;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -323,7 +324,8 @@ class PmtsControllerTest {
     @Test
     @DisplayName("화면과 목록: 검색 연도의 목록을 돌려준다")
     void pageAndList() throws Exception {
-        mockMvc.perform(get("/admin/pmts")).andExpect(status().isOk()).andExpect(view().name("admin/pmts"));
+        mockMvc.perform(get("/admin/pmts")).andExpect(status().isOk()).andExpect(view().name("admin/pmts"))
+                .andExpect(model().attributeExists("regionList", "mainModalityList"));
 
         PmtsData row = new PmtsData();
         row.setHrIdx(3L);

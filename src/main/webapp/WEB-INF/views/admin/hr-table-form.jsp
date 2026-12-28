@@ -31,12 +31,13 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="hr-form-team">Team</label></div>
                     <div class="col-8">
-                        <select class="form-select" id="hr-form-team" name="team" required ${isModify ? 'disabled' : ''}>
-                            <option value="">선택</option>
-                            <c:forEach var="t" items="${teamList}">
-                                <option value="<c:out value='${t.code}'/>" <c:if test="${t.code eq hrData.team}">selected</c:if>><c:out value="${t.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-team.jsp">
+                            <jsp:param name="id" value="hr-form-team"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="selected" value="${hrData.team}"/>
+                            <jsp:param name="required" value="true"/>
+                            <jsp:param name="disabled" value="${isModify}"/>
+                        </jsp:include>
                         <div class="invalid-feedback">Team 을 선택하세요.</div>
                     </div>
                 </div>
@@ -111,12 +112,11 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="hr-form-region">Region</label></div>
                     <div class="col-8">
-                        <select class="form-select" id="hr-form-region" name="region">
-                            <option value="">선택</option>
-                            <c:forEach var="r" items="${regionList}">
-                                <option value="<c:out value='${r.code}'/>" <c:if test="${r.code eq hrData.region}">selected</c:if>><c:out value="${r.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-region.jsp">
+                            <jsp:param name="id" value="hr-form-region"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="selected" value="${hrData.region}"/>
+                        </jsp:include>
                     </div>
                 </div>
                 <div class="row g-2 align-items-start mb-2">
@@ -134,13 +134,11 @@
                 <div class="row g-2 align-items-start mb-2">
                     <div class="col-4"><label class="col-form-label" for="hr-form-main-modality">Main Modality</label></div>
                     <div class="col-8">
-                        <%-- data-team: 이 Modality 를 고를 수 있는 Team (공백으로 구분) --%>
-                        <select class="form-select" id="hr-form-main-modality" name="mainModality">
-                            <option value="">선택</option>
-                            <c:forEach var="m" items="${mainModalityList}">
-                                <option value="<c:out value='${m.code}'/>" data-team="${m.mainTeamCodes}" <c:if test="${m.code eq hrData.mainModality}">selected</c:if>><c:out value="${m.code}"/></option>
-                            </c:forEach>
-                        </select>
+                        <jsp:include page="/WEB-INF/views/include/org-main-modality.jsp">
+                            <jsp:param name="id" value="hr-form-main-modality"/>
+                            <jsp:param name="blank" value="선택"/>
+                            <jsp:param name="selected" value="${hrData.mainModality}"/>
+                        </jsp:include>
                     </div>
                 </div>
                 <div class="row g-2 align-items-start mb-2">
