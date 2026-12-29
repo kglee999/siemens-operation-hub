@@ -16,7 +16,7 @@
             </div>
 
             <div class="modal-body">
-                <%-- 1) Schedule Period: One Day 는 Date 하나, Long-term 은 Start Date / End Date --%>
+                <%-- 1) Schedule Period: One Day 는 날짜를 고르지 않고, Long-term 만 Start Date / End Date 를 고른다 --%>
                 <div class="sched-row">
                     <div class="sched-label">Schedule Period</div>
                     <div class="sched-field">
@@ -33,7 +33,7 @@
                         <div class="sched-period mt-2">
                             <%-- Start Date / End Date: 한 줄에 하나씩 --%>
                             <div class="sched-period-item" data-show="long">
-                                <label for="my-schedule-form-start-date" id="my-schedule-form-start-date-label">Date</label>
+                                <label for="my-schedule-form-start-date">Start Date</label>
                                 <input type="date" class="form-control" id="my-schedule-form-start-date" name="startDate" value="<c:out value='${schedule.startDateInput}'/>" required>
                             </div>
                             <div class="sched-period-item" data-show="long">
@@ -82,7 +82,7 @@
                     </div>
                 </div>
 
-                <%-- Standby / 통화연결: CSE 팀만 --%>
+                <%-- Standby: Mobile Work 는 모든 팀, Service 는 CSE 팀의 Repair / Installation / UI / Escalation. 통화연결: Service 가 아니면 모든 팀, Service 는 CSE 팀만 --%>
                 <div class="sched-row" data-show="standBy">
                     <div class="sched-label">Standby</div>
                     <div class="sched-field">
@@ -226,17 +226,17 @@
                             <div class="scroll-box sched-equip-result mb-2">
                                 <table class="table jambo_table">
                                     <thead>
-                                    <tr><th>End User FLOC KR</th><th>Equipment Name</th><th>Location</th><th>Contract Status</th><th>Check</th></tr>
+                                    <tr><th>End User FLOC KR</th><th>Equipment Name</th><th>Location</th><th>Contract Status</th><th data-show="applicationType">Application Type</th><th>Check</th></tr>
                                     </thead>
                                     <tbody id="my-schedule-form-equip-list">
                                     <%-- 퍼블 확인용 샘플 7줄 (Search 조회를 붙이면 스크립트가 그린 결과로 바뀐다). On Call 장비는 data-ssm 에 CS Sales 이름 목록 --%>
-                                    <tr><td>서울샘플병원</td><td>SOMATOM Force</td><td>본관 B1 CT실</td><td>Full Service</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000001" data-func-loc="728-106381" data-contract-status="Full Service" aria-label="선택"></td></tr>
-                                    <tr><td>서울샘플병원</td><td>MAGNETOM Vida</td><td>본관 B1 MR실</td><td>On Call</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000002" data-func-loc="728-106382" data-contract-status="On Call" data-ssm='["김영업","이영업"]' aria-label="선택"></td></tr>
-                                    <tr><td>부산샘플의료원</td><td>SOMATOM go.Top</td><td>응급센터 1층</td><td>Installation</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000003" data-func-loc="728-106383" data-contract-status="Installation" aria-label="선택"></td></tr>
-                                    <tr><td>부산샘플의료원</td><td>Biograph Vision</td><td>핵의학과 2층</td><td>On Call</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000004" data-func-loc="728-106384" data-contract-status="On Call" data-ssm='["박영업"]' aria-label="선택"></td></tr>
-                                    <tr><td>대구샘플대학교병원</td><td>ARTIS icono</td><td>심혈관센터 3층</td><td>Full Service</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000005" data-func-loc="728-106385" data-contract-status="Full Service" aria-label="선택"></td></tr>
-                                    <tr><td>광주샘플병원</td><td>MAGNETOM Sola</td><td>영상의학과 1층</td><td>Warranty</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000006" data-func-loc="728-106386" data-contract-status="Warranty" aria-label="선택"></td></tr>
-                                    <tr><td>대전샘플병원</td><td>YSIO X.pree</td><td>외래동 2층</td><td>On Call</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000007" data-func-loc="728-106387" data-contract-status="On Call" data-ssm='["최영업","정영업","한영업"]' aria-label="선택"></td></tr>
+                                    <tr><td>서울샘플병원</td><td>SOMATOM Force</td><td>본관 B1 CT실</td><td>Full Service</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000001" data-func-loc="728-106381" data-contract-status="Full Service" aria-label="선택"></td></tr>
+                                    <tr><td>서울샘플병원</td><td>MAGNETOM Vida</td><td>본관 B1 MR실</td><td>On Call</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000002" data-func-loc="728-106382" data-contract-status="On Call" data-ssm='["김영업","이영업"]' aria-label="선택"></td></tr>
+                                    <tr><td>부산샘플의료원</td><td>SOMATOM go.Top</td><td>응급센터 1층</td><td>Installation</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000003" data-func-loc="728-106383" data-contract-status="Installation" aria-label="선택"></td></tr>
+                                    <tr><td>부산샘플의료원</td><td>Biograph Vision</td><td>핵의학과 2층</td><td>On Call</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000004" data-func-loc="728-106384" data-contract-status="On Call" data-ssm='["박영업"]' aria-label="선택"></td></tr>
+                                    <tr><td>대구샘플대학교병원</td><td>ARTIS icono</td><td>심혈관센터 3층</td><td>Full Service</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000005" data-func-loc="728-106385" data-contract-status="Full Service" aria-label="선택"></td></tr>
+                                    <tr><td>광주샘플병원</td><td>MAGNETOM Sola</td><td>영상의학과 1층</td><td>Warranty</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000006" data-func-loc="728-106386" data-contract-status="Warranty" aria-label="선택"></td></tr>
+                                    <tr><td>대전샘플병원</td><td>YSIO X.pree</td><td>외래동 2층</td><td>On Call</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000007" data-func-loc="728-106387" data-contract-status="On Call" data-ssm='["최영업","정영업","한영업"]' aria-label="선택"></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -287,8 +287,8 @@
 
                 <%-- Notification Request: 노티 규칙이 있는 Service, 또는 Escalation (노티 제목 / Priority 만)
                      네(노티있음): 노티 번호
-                     아니요(노티요청): 신규노티(Repair / PM / QM 은 노티 제목 + Priority, Sales Support 는 BL) / 기존노티(노티 목록, 노티 없음 → 번호 입력 또는 확인불가)
-                     724 Standby 는 노티있음 / 노티요청만 고른다 --%>
+                     아니요(노티요청): 신규노티(Repair 는 노티 제목 + Priority, Sales Support 는 BL) / 기존노티(노티 목록, 노티 없음 → 번호 입력. UI 와 APP 은 목록 없이 번호 입력 또는 확인불가)
+                     724 Standby 는 노티요청을 고르면 바로 노티 목록 --%>
                 <div class="sched-row" data-show="notiRow">
                     <div class="sched-label">Notification Request</div>
                     <div class="sched-field">
@@ -328,7 +328,7 @@
                             </div>
                         </div>
 
-                        <%-- 노티 제목 / Priority: 신규노티의 Repair / PM / QM, 그리고 Escalation (ESCA_ 로 시작). 둘 다 저장할 때 확인 --%>
+                        <%-- 노티 제목 / Priority: 신규노티의 Repair, 그리고 Escalation (ESCA_ 로 시작). 둘 다 저장할 때 확인 --%>
                         <div class="sched-sub" id="my-schedule-form-noti-title-box" data-show="notiTitle">
                             <p class="guide-text mb-1">노티 제목과 Priority 입력해 주세요.</p>
                             <div class="sched-inline">
@@ -351,7 +351,7 @@
                             </select>
                         </div>
 
-                        <%-- 기존노티: 장비의 최근 노티 목록 + 노티 없음. 퍼블 확인용 샘플 2줄 --%>
+                        <%-- 기존노티 (724 Standby 는 노티요청): 최근 노티 목록 + 노티 없음. 퍼블 확인용 샘플 2줄 --%>
                         <div data-show="notiOld">
                             <div class="scroll-box mt-2">
                                 <table class="table jambo_table">
@@ -366,16 +366,18 @@
                                 </table>
                             </div>
 
-                            <%-- 노티 없음: 노티 번호 직접 입력 (저장할 때 확인) 또는 확인불가 --%>
-                            <div class="sched-sub" id="my-schedule-form-noti-no-box" data-show="notiManual">
-                                <p class="guide-text mb-1">노티 번호를 적어주세요.</p>
-                                <div class="sched-inline">
-                                    <input type="text" class="form-control sched-noti-input" id="my-schedule-form-noti-no-input" maxlength="12" inputmode="numeric" autocomplete="off"
-                                           data-noti-no aria-label="노티 번호">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="my-schedule-form-noti-unknown" ${schedule.notiCheckType eq 3 ? 'checked' : ''}>
-                                        <label class="form-check-label" for="my-schedule-form-noti-unknown">확인불가</label>
-                                    </div>
+                        </div>
+
+                        <%-- 노티 번호 직접 입력 (저장할 때 확인): 목록에서 "노티 없음"을 골랐을 때, 목록을 받지 않는 Service 는 기존노티를 고르면 바로.
+                             확인불가는 UI 와 APP 의 Service 만 --%>
+                        <div class="sched-sub" id="my-schedule-form-noti-no-box" data-show="notiManual">
+                            <p class="guide-text mb-1">노티 번호를 적어주세요.<span data-show="notiUnknown"> (번호를 모른다면 "확인불가" 선택해 주세요.)</span></p>
+                            <div class="sched-inline">
+                                <input type="text" class="form-control sched-noti-input" id="my-schedule-form-noti-no-input" maxlength="12" inputmode="numeric" autocomplete="off"
+                                       data-noti-no aria-label="노티 번호">
+                                <div class="form-check" data-show="notiUnknown">
+                                    <input class="form-check-input" type="checkbox" id="my-schedule-form-noti-unknown" ${schedule.notiCheckType eq 3 ? 'checked' : ''}>
+                                    <label class="form-check-label" for="my-schedule-form-noti-unknown">확인불가</label>
                                 </div>
                             </div>
                         </div>
@@ -414,7 +416,7 @@
                             </div>
                         </div>
 
-                        <%-- Project No: Installation / Relocation / CDV/Uplift / Initial Training. 비워 두어도 저장 진행 --%>
+                        <%-- Project No: Installation / Relocation / CDV/Uplift / Initial Training 에서 신규노티이거나 노티 번호를 직접 입력할 때. 비워 두어도 저장 진행 --%>
                         <div class="sched-sub" data-show="projectNo">
                             <p class="guide-text mb-1">Project No 를 입력해 주세요.</p>
                             <input type="text" class="form-control sched-noti-input" id="my-schedule-form-project-no-input" name="projectNo" maxlength="50" autocomplete="off"
@@ -447,8 +449,9 @@
 
                 <div class="ln_solid"></div>
 
-                <%-- Real-time Monitor: 등록(표시) / 숨김 둘 중 하나. 처음은 등록 --%>
-                <div class="sched-row">
+                <%-- Real-time Monitor: 등록(표시) / 숨김 둘 중 하나. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
+                <input type="hidden" name="status" value="숨김" data-show="monitorHidden" disabled>
+                <div class="sched-row" data-show="monitor">
                     <div class="sched-label">Real-time Monitor</div>
                     <div class="sched-field">
                         <p class="guide-text mb-1">Real-time Monitor에 스케줄을 표시하시겠습니까?</p>
@@ -528,10 +531,13 @@
             service: function () { return checked('workType') === rules.workService; },
             // 하단 location 위치 입력 여부
             location: function () { return checked('workType') === rules.workMobileWork; },
-            // 하단 Stand by 입력 여부
-            standBy: function () { return rules.team === 'CSE'; },
-            // 하단 통화연결 입력 여부
-            callAvailable: function () { return rules.team === 'CSE'; },
+            // 하단 Stand by 입력 여부 (Mobile Work 는 모든 팀, Service 는 CSE 팀의 규칙에 있을 때)
+            standBy: function () {
+                if (checked('workType') === rules.workMobileWork) return true;
+                return rules.team === 'CSE' && !!rule().standBy;
+            },
+            // 하단 통화연결 입력 여부 (Service 가 아니면 모든 팀, Service 는 CSE 팀만)
+            callAvailable: function () { return rules.team === 'CSE' || checked('workType') !== rules.workService; },
             // 하단 Travel to, Arrival to 입력 여부
             travel: function () { return rules.team === 'CSE' && !!rules.services[checked('service')]?.travel; },
             // System Information (장비 검색): 계약 상태 규칙이 있는 Service
@@ -541,6 +547,8 @@
             // 장비 검색 / Dummy 직접 입력 중 하나
             equipSearch: function () { return !isDummy(); },
             dummy: function () { return isDummy(); },
+            // 장비 목록의 Application Type 열: Support / Training / RM
+            applicationType: function () { return rule().contractRule === 'SUPPORT'; },
             // CS Sales 승인: On Call 장비를 골랐을 때 (수정 화면은 다시 고르기 전까지 저장된 승인이 있으면)
             csSales: function () {
                 if (!rule().csSales || isDummy()) return false;
@@ -564,17 +572,31 @@
             },
             // 신규노티: BL
             notiBl: function () { return !!rule().notiBl && ruleItems.notiReq() && checked('notiCheckType') === '1'; },
-            // 기존노티: 노티 목록
-            notiOld: function () { return ruleItems.notiReq() && checked('notiCheckType') === '2'; },
-            // 노티 목록에서 "노티 없음": 노티 번호 직접 입력
-            notiManual: function () { return checked('notiPick') === 'NONE'; },
+            // 노티 목록: 기존노티를 골랐을 때. 신규 / 기존을 고르지 않는 724 Standby 는 노티요청이면 바로
+            notiOld: function () {
+                if (!rule().notiList || checked('notiRelease') !== '2') return false;
+                return !rule().notiReq || checked('notiCheckType') === '2';
+            },
+            // 노티 번호 직접 입력: 목록에서 "노티 없음"을 골랐을 때. 목록이 없는 Service 는 기존노티를 고르면 바로
+            notiManual: function () {
+                if (rule().notiList) return ruleItems.notiOld() && checked('notiPick') === 'NONE';
+                return ruleItems.notiReq() && checked('notiCheckType') === '2';
+            },
+            // 노티 번호를 모를 때의 확인불가
+            notiUnknown: function () { return !!rule().notiUnknown; },
             // UI Number
             uiNumber: function () { return !!rule().uiNumber; },
-            // Project No
-            projectNo: function () { return !!rule().projectNo; },
+            // Project No: 신규노티이거나 노티 번호를 직접 입력할 때
+            projectNo: function () {
+                if (!rule().projectNo) return false;
+                return (ruleItems.notiReq() && checked('notiCheckType') === '1') || ruleItems.notiManual();
+            },
             // Customer Information
             customer: function () { return !!rule().customer; },
-            customerInfo: function () { return checked('customerYn') === 'Y'; }
+            customerInfo: function () { return checked('customerYn') === 'Y'; },
+            // Real-time Monitor: Escalation 은 묻지 않고 숨김으로 보낸다
+            monitor: function () { return !rule().escalation; },
+            monitorHidden: function () { return !!rule().escalation; }
         };
 
         // 필드별 노출
@@ -595,7 +617,6 @@
         function fieldApplyText() {
             const mail = rule().mail;
             document.getElementById('my-schedule-form-mail-text').textContent = mail ? 'CCC로 ' + mail + ' 승인 메일을 전달했습니까?' : '';
-            document.getElementById('my-schedule-form-start-date-label').textContent = ruleItems.long() ? 'Start Date' : 'Date';
             // 728- 은 Functional Location 으로 찾을 때만
             document.getElementById('my-schedule-form-search-prefix').hidden = checked('searchType') !== 'FUNC_LOC';
         }

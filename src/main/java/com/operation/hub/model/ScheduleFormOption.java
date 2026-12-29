@@ -15,6 +15,10 @@ import lombok.ToString;
 @Builder
 public class ScheduleFormOption {
 
+    // ----- Standby -----
+    // Standby / Non-Standby 선택 (CSE 팀만)
+    private final boolean standBy;
+
     // ----- Time Selection -----
     // Travel to / Arrival 시간 (CSE 팀만)
     private final boolean travel;
@@ -34,8 +38,12 @@ public class ScheduleFormOption {
     // ----- Notification Request -----
     // 노티있음 / 노티요청 선택, 노티있음이면 노티 번호
     private final boolean noti;
-    // 노티요청이면 신규노티 / 기존노티 선택, 기존노티면 노티 목록
+    // 노티요청이면 신규노티 / 기존노티 선택
     private final boolean notiReq;
+    // 기존노티를 노티 목록에서 고른다 (notiReq 가 없으면 노티요청에서 바로 목록). 없으면 노티 번호를 바로 입력
+    private final boolean notiList;
+    // 노티 번호를 모르면 확인불가를 고를 수 있다
+    private final boolean notiUnknown;
     // 신규노티면 노티 제목 + Priority
     private final boolean notiTitle;
     // 신규노티면 BL

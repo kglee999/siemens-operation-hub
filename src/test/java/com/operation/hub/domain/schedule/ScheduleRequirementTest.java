@@ -20,12 +20,13 @@ import com.operation.hub.model.ScheduleFormOption;
 class ScheduleRequirementTest {
 
     // 문서에서 받는(ON) 항목: 팀, Work Type, Service, 항목들. 적지 않은 항목은 OFF
-    // notiList 는 노티요청에서 고르는 기존 노티 목록, equip 은 장비 검색
+    // notiList 는 노티요청에서 고르는 기존 노티 목록, notiUnknown 은 확인불가, equip 은 장비 검색,
+    // applicationType 은 장비 목록의 Application Type 열, monitorHidden 은 Real-time Monitor 를 묻지 않고 숨김
     private static final List<String> REQUIREMENTS = List.of(
             // 3. My Schedule.xlsx: CSE_* 시트. UI 는 "CSE 와 동일" 이라고 적힌 APP_Service_UI 시트 + CSE 공통 항목(통화연결, Travel)
             "CSE 01 C01 standBy callAvailable travel equip csSales noti notiReq notiList notiTitle",
             "CSE 01 C02 callAvailable travel equip dummy noti notiReq notiList projectNo",
-            "CSE 01 C03 callAvailable travel equip csSales noti notiReq notiList uiNumber",
+            "CSE 01 C03 callAvailable travel equip csSales noti notiReq notiUnknown uiNumber",
             "CSE 01 C04 callAvailable travel equip csSales noti notiReq notiList",
             "CSE 01 C05 callAvailable travel equip csSales noti notiReq notiList",
             "CSE 01 C06 callAvailable travel equip noti notiReq notiList",
@@ -33,16 +34,16 @@ class ScheduleRequirementTest {
             "CSE 01 C08 callAvailable noti notiList",
             "CSE 01 C09 callAvailable travel equip dummy csSales noti notiReq notiList projectNo",
             "CSE 01 C10 callAvailable travel equip dummy csSales noti notiReq notiList projectNo",
-            "CSE 01 C11 equip notiTitle",
+            "CSE 01 C11 equip notiTitle monitorHidden",
             // 3. My Schedule.xlsx: APP_* / Escalation 시트
-            "APP 01 A01 equip csSales customer",
-            "APP 01 A02 equip csSales customer",
-            "APP 01 A03 equip csSales customer",
-            "APP 01 A04 equip dummy csSales noti notiReq projectNo",
-            "APP 01 A05 mail noti notiReq notiBl",
-            "APP 01 A06 equip csSales noti notiReq uiNumber",
-            "APP 01 A07 equip notiTitle",
-            "APP 01 A08 equip dummy csSales noti notiReq projectNo",
+            "APP 01 A01 equip applicationType csSales customer",
+            "APP 01 A02 equip applicationType csSales customer",
+            "APP 01 A03 equip applicationType csSales customer",
+            "APP 01 A04 equip dummy csSales noti notiReq notiUnknown projectNo",
+            "APP 01 A05 mail noti notiReq notiUnknown notiBl",
+            "APP 01 A06 equip csSales noti notiReq notiUnknown uiNumber",
+            "APP 01 A07 equip notiTitle monitorHidden",
+            "APP 01 A08 equip dummy csSales noti notiReq notiUnknown projectNo",
             // 3. My Schedule.xlsx: CSE_Other Schedule Type / APP_Other Schedule Type 시트
             "CSE 02 - callAvailable",
             "CSE 03 - callAvailable",
@@ -55,39 +56,27 @@ class ScheduleRequirementTest {
             "APP 06 -",
             "APP 07 -",
             // Mobile Work.xlsx: CSE_Mobile Work 시트
-            "CSE 05 - location standBy callAvailable");
+            "CSE 05 - location standBy callAvailable",
+            // APP 의 Mobile Work 는 문서에 없어 CSE 와 같게 받는다
+            "APP 05 - location standBy callAvailable");
 
     // 지금 문서와 다른 곳
     private static final List<String> KNOWN_DIFFERENCES = List.of(
-            // Standby 는 문서에서 Repair 와 Mobile Work 에만 있다
+            // Standby 는 문서에서 Repair 와 Mobile Work 에만 있다 (화면은 CSE 의 Installation / UI / Escalation 에도 있다, 확인 필요)
             "C02 standBy: 문서 OFF, 화면 ON",
             "C03 standBy: 문서 OFF, 화면 ON",
-            // PM / QM 의 신규노티는 제목 / Priority 없이 Real-time Monitor 로 넘어간다
-            "C04 standBy: 문서 OFF, 화면 ON",
-            "C04 notiTitle: 문서 OFF, 화면 ON",
-            "C05 standBy: 문서 OFF, 화면 ON",
-            "C05 notiTitle: 문서 OFF, 화면 ON",
-            "C06 standBy: 문서 OFF, 화면 ON",
-            "C07 standBy: 문서 OFF, 화면 ON",
-            // 724 Standby 는 노티요청이면 바로 노티 목록에서 고른다
-            "C08 standBy: 문서 OFF, 화면 ON",
-            "C08 notiList: 문서 ON, 화면 OFF",
-            "C09 standBy: 문서 OFF, 화면 ON",
-            "C10 standBy: 문서 OFF, 화면 ON",
             // Escalation 시트는 장비 입력(9단계)부터 적혀 있어 앞 단계를 생략한 것인지 확인이 필요하다
             "C11 standBy: 문서 OFF, 화면 ON",
             "C11 callAvailable: 문서 OFF, 화면 ON",
             "C11 travel: 문서 OFF, 화면 ON",
-            // APP 의 기존노티는 목록 없이 노티 번호를 바로 입력한다
-            "A04 notiList: 문서 OFF, 화면 ON",
+            // APP Sales Support 는 본문(번호 입력)과 메모("CSE 와 동일" = 목록)가 달라 확인이 필요하다
             "A05 notiList: 문서 OFF, 화면 ON",
-            "A06 notiList: 문서 OFF, 화면 ON",
-            "A08 notiList: 문서 OFF, 화면 ON",
-            "CSE 02 standBy: 문서 OFF, 화면 ON",
-            "CSE 03 standBy: 문서 OFF, 화면 ON",
-            "CSE 04 standBy: 문서 OFF, 화면 ON",
-            "CSE 06 standBy: 문서 OFF, 화면 ON",
-            "CSE 07 standBy: 문서 OFF, 화면 ON");
+            // 통화연결은 Service 가 아니면 APP 도 받는다 (문서에는 CSE 만 있다)
+            "APP 02 callAvailable: 문서 OFF, 화면 ON",
+            "APP 03 callAvailable: 문서 OFF, 화면 ON",
+            "APP 04 callAvailable: 문서 OFF, 화면 ON",
+            "APP 06 callAvailable: 문서 OFF, 화면 ON",
+            "APP 07 callAvailable: 문서 OFF, 화면 ON");
 
     @Test
     void formItemsMatchRequirements() {
@@ -112,19 +101,25 @@ class ScheduleRequirementTest {
     private Set<String> shownItems(String team, String workType, String service) {
         Set<String> items = new LinkedHashSet<>();
         if (WorkType.MOBILE_WORK.getCode().equals(workType)) items.add("location");
-        if ("CSE".equals(team)) items.addAll(List.of("standBy", "callAvailable"));
+        if ("CSE".equals(team) || !WorkType.SERVICE.getCode().equals(workType)) items.add("callAvailable");
+        if (WorkType.MOBILE_WORK.getCode().equals(workType)) items.add("standBy");
         if (!WorkType.SERVICE.getCode().equals(workType)) return items;
 
         ScheduleFormOption option = ScheduleType.formRules(team).get(service);
         assertThat(option).as(service).isNotNull();
+        if ("CSE".equals(team) && option.isStandBy()) items.add("standBy");
         if ("CSE".equals(team) && option.isTravel()) items.add("travel");
         if (option.getContractRule() != null) items.add("equip");
+        if (option.getContractRule() == ScheduleType.ContractRule.SUPPORT) items.add("applicationType");
         if (option.isDummy()) items.add("dummy");
         if (option.isCsSales()) items.add("csSales");
         if (option.getMail() != null) items.add("mail");
         if (option.isNoti()) items.add("noti");
-        if (option.isNotiReq()) items.addAll(List.of("notiReq", "notiList"));
+        if (option.isNotiReq()) items.add("notiReq");
+        if (option.isNotiList()) items.add("notiList");
+        if (option.isNotiUnknown()) items.add("notiUnknown");
         if (option.isNotiTitle() || option.isEscalation()) items.add("notiTitle");
+        if (option.isEscalation()) items.add("monitorHidden");
         if (option.isNotiBl()) items.add("notiBl");
         if (option.isUiNumber()) items.add("uiNumber");
         if (option.isProjectNo()) items.add("projectNo");

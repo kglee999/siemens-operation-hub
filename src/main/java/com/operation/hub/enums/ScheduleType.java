@@ -209,68 +209,72 @@ public class ScheduleType {
     public enum CseService implements ServiceItem {
         REPAIR("C01", "Repair", NotiType.MS, NotiCode.RESR,
                 ScheduleFormOption.builder()
+                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.SERVICE).csSales(true)
-                        .noti(true).notiReq(true).notiTitle(true)
+                        .noti(true).notiReq(true).notiList(true).notiTitle(true)
                         .build()),
         INSTALLATION("C02", "Installation", NotiType.MI, NotiCode.SINT,
                 ScheduleFormOption.builder()
+                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.INSTALL).dummy(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .projectNo(true)
                         .build()),
         UI("C03", "UI", NotiType.MU, null,
                 ScheduleFormOption.builder()
+                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.ANY).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiUnknown(true)
                         .uiNumber(true).notiPrefix("9")
                         .build()),
         PM("C04", "PM", NotiType.MM, null,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.SERVICE).csSales(true)
-                        .noti(true).notiReq(true).notiTitle(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .build()),
         QM("C05", "QM", NotiType.MT, NotiCode.MPED,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.SERVICE).csSales(true)
-                        .noti(true).notiReq(true).notiTitle(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .build()),
         VIP_VISIT("C06", "VIP Visit", NotiType.MT, NotiCode.PAVI,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.VIP)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .build()),
         SALES_SUPPORT("C07", "Sales Support", NotiType.MT, NotiCode.SLSU,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .mail("BLM")
-                        .noti(true).notiReq(true).notiBl(true)
+                        .noti(true).notiReq(true).notiList(true).notiBl(true)
                         .build()),
         STANDBY_724("C08", "724 Standby", NotiType.MT, NotiCode.MENT,
                 ScheduleFormOption.builder()
-                        .noti(true)
+                        .noti(true).notiList(true)
                         .build()),
         RELOCATION("C09", "Relocation", NotiType.MI, null,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.ANY).dummy(true).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .projectNo(true)
                         .build()),
         CDV_UPLIFT("C10", "CDV/Uplift", NotiType.MI, NotiCode.SINT,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.ANY).dummy(true).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiList(true)
                         .projectNo(true)
                         .build()),
         ESCALATION("C11", "Escalation", NotiType.MS, NotiCode.RESR,
                 ScheduleFormOption.builder()
+                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.ANY)
                         .escalation(true)
@@ -317,20 +321,20 @@ public class ScheduleType {
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.INSTALL_WARN).dummy(true).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiUnknown(true)
                         .projectNo(true)
                         .build()),
         SALES_SUPPORT("A05", "Sales Support", NotiType.MT, NotiCode.SLSU,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .mail("Sales Support")
-                        .noti(true).notiReq(true).notiBl(true)
+                        .noti(true).notiReq(true).notiList(true).notiUnknown(true).notiBl(true)
                         .build()),
         UI("A06", "UI", NotiType.MU, null,
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.ANY).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiUnknown(true)
                         .uiNumber(true).notiPrefix("9")
                         .build()),
         ESCALATION("A07", "Escalation", NotiType.MS, NotiCode.RESR,
@@ -343,7 +347,7 @@ public class ScheduleType {
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.INSTALL_WARN).dummy(true).csSales(true)
-                        .noti(true).notiReq(true)
+                        .noti(true).notiReq(true).notiUnknown(true)
                         .projectNo(true)
                         .build());
 

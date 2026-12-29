@@ -65,25 +65,25 @@ class ScheduleTypeTest {
     // Service 마다 받는 항목 (화면 순서). 규칙을 바꾸면 여기도 같이 바꾼다
     @ParameterizedTest
     @CsvSource({
-            "C01, travel contractRule csSales noti notiReq notiTitle",
-            "C02, travel contractRule dummy noti notiReq projectNo",
-            "C03, travel contractRule csSales noti notiReq uiNumber",
-            "C04, travel contractRule csSales noti notiReq notiTitle",
-            "C05, travel contractRule csSales noti notiReq notiTitle",
-            "C06, travel contractRule noti notiReq",
-            "C07, travel mail noti notiReq notiBl",
-            "C08, noti",
-            "C09, travel contractRule dummy csSales noti notiReq projectNo",
-            "C10, travel contractRule dummy csSales noti notiReq projectNo",
-            "C11, travel contractRule escalation",
+            "C01, standBy travel contractRule csSales noti notiReq notiList notiTitle",
+            "C02, standBy travel contractRule dummy noti notiReq notiList projectNo",
+            "C03, standBy travel contractRule csSales noti notiReq notiUnknown uiNumber",
+            "C04, travel contractRule csSales noti notiReq notiList",
+            "C05, travel contractRule csSales noti notiReq notiList",
+            "C06, travel contractRule noti notiReq notiList",
+            "C07, travel mail noti notiReq notiList notiBl",
+            "C08, noti notiList",
+            "C09, travel contractRule dummy csSales noti notiReq notiList projectNo",
+            "C10, travel contractRule dummy csSales noti notiReq notiList projectNo",
+            "C11, standBy travel contractRule escalation",
             "A01, travel contractRule csSales customer",
             "A02, travel contractRule csSales customer",
             "A03, travel contractRule csSales customer",
-            "A04, travel contractRule dummy csSales noti notiReq projectNo",
-            "A05, travel mail noti notiReq notiBl",
-            "A06, travel contractRule csSales noti notiReq uiNumber",
+            "A04, travel contractRule dummy csSales noti notiReq notiUnknown projectNo",
+            "A05, travel mail noti notiReq notiList notiUnknown notiBl",
+            "A06, travel contractRule csSales noti notiReq notiUnknown uiNumber",
             "A07, travel contractRule escalation",
-            "A08, travel contractRule dummy csSales noti notiReq projectNo"
+            "A08, travel contractRule dummy csSales noti notiReq notiUnknown projectNo"
     })
     void formOptionByService(String code, String items) {
         JsonNode rule = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules(null))).get(code);
