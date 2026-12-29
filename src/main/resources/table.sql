@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS siemens_hr_data (
     KEY idx_hr_kor_name (kor_name),
     KEY idx_hr_org (region, sub_region, main_modality),
     KEY idx_hr_manager (manager)
-) COMMENT='사용자 관리';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='사용자 관리';
 
 -- 공통 코드
 CREATE TABLE IF NOT EXISTS siemens_code (
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS siemens_code (
     updated_by VARCHAR(100) NULL COMMENT '수정자',
     PRIMARY KEY (idx),
     KEY idx_code_code (code, use_yn)
-) COMMENT='공통 코드';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='공통 코드';
 
 -- PM/TS 관리
 CREATE TABLE IF NOT EXISTS siemens_pmts (
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS siemens_pmts (
     created_at DATETIME     NULL COMMENT '등록일',
     created_by VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (year, month, hr_idx)
-) COMMENT='PM/TS 관리';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='PM/TS 관리';
 
 -- 장비정보 SOURCE (Snowflake 수신 원본)
 CREATE TABLE IF NOT EXISTS siemens_main_db_source (
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_source (
     vip               CHAR(1)      NULL COMMENT 'VIP',
     created_at        DATETIME     NULL COMMENT '등록일',
     created_by        VARCHAR(100) NULL COMMENT '등록자'
-) COMMENT='장비정보';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='장비정보';
 
 -- 장비정보 CFRM (SOURCE 를 확정 반영한 장비정보)
 CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
     PRIMARY KEY (equipment_no),
     KEY idx_cfrm_serial (serial_no),
     KEY idx_cfrm_func_loc (func_loc)
-) COMMENT='장비정보 CFRM';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='장비정보 CFRM';
 
 -- 신규 작업 체크 (Snowflake 수신 -> 장비정보 CFRM 반영 작업의 수행 여부)
 CREATE TABLE IF NOT EXISTS siemens_batch_job (
@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS siemens_batch_job (
     created_by VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (idx),
     KEY idx_batch_job_type_processed (type, processed)
-) COMMENT='신규 작업 체크 테이블';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='신규 작업 체크 테이블';
 
 -- 변경 정보 확인 (siemens_main_db_cfrm 수정 내용을 컬럼 단위로 기록)
 CREATE TABLE IF NOT EXISTS siemens_main_db_change_log (
@@ -181,7 +181,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_change_log (
     created_by   VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (idx),
     KEY idx_change_log_equipment (equipment_no, created_at)
-) COMMENT='변경 정보 확인 테이블';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='변경 정보 확인 테이블';
 
 -- 삭제 장비 저장 (같은 장비가 여러 번 삭제될 수 있어 equipment_no 는 PK 가 아님)
 CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm_del (
@@ -226,7 +226,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm_del (
     deleted_by        VARCHAR(100) NULL COMMENT '삭제자',
     PRIMARY KEY (idx),
     KEY idx_cfrm_del_equipment (equipment_no)
-) COMMENT='삭제 장비 저장 테이블';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='삭제 장비 저장 테이블';
 
 -- 724 엔지니어 배정 타입 (날짜 / 지역 / 모달리티별 DISPATCH 타입)
 CREATE TABLE IF NOT EXISTS siemens_dispatch_type (
@@ -241,7 +241,7 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch_type (
     updated_at    DATETIME     NULL COMMENT '수정일',
     updated_by    VARCHAR(100) NULL COMMENT '수정자',
     PRIMARY KEY (date, region, sub_region, main_modality)
-) COMMENT='724 엔지니어 배정 타입';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='724 엔지니어 배정 타입';
 
 -- 724 엔지니어 배정 ROTATION TYPE (날짜별 담당 엔지니어)
 CREATE TABLE IF NOT EXISTS siemens_dispatch (
@@ -257,7 +257,7 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch (
     created_by    VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (date, region, sub_region, main_modality, pernr),
     KEY idx_dispatch_pernr (pernr)
-) COMMENT='724 엔지니어 배정 ROTATION TYPE';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='724 엔지니어 배정 ROTATION TYPE';
 
 -- 724 엔지니어 DISPATCH HISTORY
 CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
@@ -291,7 +291,7 @@ CREATE TABLE IF NOT EXISTS siemens_dispatch_history (
     KEY idx_dispatch_history_serial (serial_no),
     KEY idx_dispatch_history_noti (service_noti, seq),
     KEY idx_dispatch_history_equipment (equipment_no)
-) COMMENT='724 엔지니어 DISPATCH_HISTORY';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='724 엔지니어 DISPATCH_HISTORY';
 
 -- 724 엔지니어 당직 관리 (Responsible CSE): 날짜 / Region / Modality 별 당직 순번 (1 row = 순번 1명)
 CREATE TABLE IF NOT EXISTS siemens_duty (
@@ -306,7 +306,7 @@ CREATE TABLE IF NOT EXISTS siemens_duty (
     created_by    VARCHAR(100) NULL COMMENT '등록자',
     PRIMARY KEY (duty_date, region, main_modality, duty_seq, pernr),
     KEY idx_duty_pernr (pernr)
-) COMMENT='724 엔지니어 당직 관리 (Responsible CSE)';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='724 엔지니어 당직 관리 (Responsible CSE)';
 
 -- 배치 로그 (예: Snowflake 장비정보 수신)
 CREATE TABLE IF NOT EXISTS siemens_batch_log (
@@ -322,7 +322,7 @@ CREATE TABLE IF NOT EXISTS siemens_batch_log (
     created_by     VARCHAR(100)  NULL COMMENT '등록자 (수신 주체, 예: SNOWFLAKE)',
     PRIMARY KEY (idx),
     KEY idx_batch_log_type_started (batch_type, started_at)
-) COMMENT='배치 로그 테이블';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='배치 로그 테이블';
 
 -- 운행기록부 차량정보
 CREATE TABLE IF NOT EXISTS siemens_service_car (
@@ -343,7 +343,7 @@ CREATE TABLE IF NOT EXISTS siemens_service_car (
     PRIMARY KEY (idx),
     KEY idx_service_car_num (car_num, discarded),
     KEY idx_service_car_contract (discarded, contract_start_date, contract_end_date)
-) COMMENT='운행기록부 차량정보';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='운행기록부 차량정보';
 
 -- 운행기록부 맴버정보: 차량별 사용자 배정 이력 (assgn_no 는 전체에서 유일한 배정순번)
 CREATE TABLE IF NOT EXISTS siemens_service_car_member (
@@ -364,7 +364,7 @@ CREATE TABLE IF NOT EXISTS siemens_service_car_member (
     UNIQUE KEY uk_service_car_member_assgn_no (assgn_no),
     KEY idx_service_car_member_car (car_idx, discarded),
     KEY idx_service_car_member_pernr (pernr, discarded, start_date, end_date)
-) COMMENT='운행기록부 맴버정보';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='운행기록부 맴버정보';
 
 -- 운행기록부: 일자 / 차량 / 배정순번 별 주행 기록
 CREATE TABLE IF NOT EXISTS siemens_service_car_record (
@@ -392,7 +392,7 @@ CREATE TABLE IF NOT EXISTS siemens_service_car_record (
     KEY idx_service_car_record_car (car_idx, use_date),
     KEY idx_service_car_record_assgn (assgn_no, use_date),
     KEY idx_service_car_record_pernr (pernr, use_date)
-) COMMENT='운행기록부';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='운행기록부';
 
 -- 스케쥴 관리 (My Schedule / Team Schedule)
 -- 설계서에 타입이 없던 컬럼(equipment_no ~ create_type 중 일부)은 CS Webtool SIMENS_SCHEDULE / siemens_main_db_cfrm 기준으로 정함
@@ -454,7 +454,7 @@ CREATE TABLE IF NOT EXISTS siemens_schedule (
     KEY idx_schedule_hr_date (hr_idx, discarded, end_date, start_date),
     KEY idx_schedule_date (end_date, start_date),
     KEY idx_schedule_equipment (equipment_no)
-) COMMENT='스케쥴 관리';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='스케쥴 관리';
 
 -- 52시간 CATSDB 원천 데이터 (RPA 에서 등록하므로 컬럼명은 CS Webtool SIEMENS_CATSDB 그대로 유지)
 CREATE TABLE siemens_catsdb (
@@ -474,7 +474,7 @@ CREATE TABLE siemens_catsdb (
     updated_by VARCHAR(100) NULL COMMENT '수정자',
     PRIMARY KEY (COUNTER),
     KEY idx_catsdb_workdate (workdate, pernr)
-) COMMENT='52시간 CATSDB 원천 데이터';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='52시간 CATSDB 원천 데이터';
 
 -- 52시간 가공정보: 주 시작일 / 사람(siemens_hr_data.idx) 별 근무 시간 합계
 CREATE TABLE IF NOT EXISTS siemens_catsdb_stats (
@@ -499,4 +499,4 @@ CREATE TABLE IF NOT EXISTS siemens_catsdb_stats (
     created_at DATETIME     NULL COMMENT '등록일',
     created_by VARCHAR(100) NULL COMMENT '수정자',
     PRIMARY KEY (workdate, hr_idx)
-) COMMENT='52시간 가공정보';
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='52시간 가공정보';
