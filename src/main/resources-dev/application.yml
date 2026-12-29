@@ -5,15 +5,19 @@
 spring:
   application:
     name: siemens-operation-hub
+
+  # JSP SETTING
   mvc:
     view:
       prefix: /WEB-INF/views/
       suffix: .jsp
+
   # 파일 업로드 크기 제한 (파일 하나, 요청 전체)
   servlet:
     multipart:
       max-file-size: 1000MB
       max-request-size: 1000MB
+
   # MySQL (HikariCP)
   # 접속은 첫 쿼리 때 맺으므로 DB 가 없어도 앱은 뜬다 (쿼리를 쓰는 화면만 오류).
   datasource:
@@ -27,9 +31,27 @@ spring:
     hikari:
       maximum-pool-size: 100     # 최대 커넥션 수 (DB max_connections 171: B1ms)
       connection-timeout: 5000    # 접속 대기(ms). 넘으면 오류
+
+  # DEV MODE
   devtools:
     livereload:
       enabled: false
+
+  # JAVA MAIL
+  mail:
+    sender: kglee999.mail@gmail.com
+    host: smtp.gmail.com
+    port: 587
+    username: kglee999.mail
+    password: ENC(7NMQhmBYojOM7HNjFmZhrIruYzJqMaL+7lz1ivbzT4/CIYqXN9Y7x40g0TGBGUP6)
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+      debug: true
 
 # MyBatis: 매퍼 인터페이스에 @Mapper 를 붙이면 자동 등록된다. SQL 은 mybatis/mapper/<그룹>/<이름>Mapper.xml
 mybatis:
@@ -107,3 +129,11 @@ server:
       # 만료 뒤의 요청은 config/security/SessionExpiredHandler 가 처리한다 (화면: 로그인 화면으로 이동, ajax: 401)
       timeout: 7200
       tracking-modes: cookie
+
+# LOGGING
+logging:
+  level:
+    org.springframework: INFO
+    com.operation.hub: INFO
+    java.sql: INFO
+    com.zaxxer.hikari: INFO

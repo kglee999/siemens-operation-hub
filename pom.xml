@@ -135,10 +135,12 @@
         </dependency>
         <!-- Spring Security + OAuth2 / OpenID Connect 로그인.
              Boot 4 에서 spring-boot-starter-oauth2-client 는 이 이름으로 바뀌었다 (옛 이름은 deprecated). spring-boot-starter-security 를 포함한다 -->
-        <!--<dependency>
+        <!--
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
-        </dependency>-->
+        </dependency>
+        -->
         <!-- Microsoft Entra ID(Azure AD) 로그인. CS Webtool 의 azure-spring-boot-starter-active-directory(Boot 2 용, 4.0.0 에서 중단)의 후속 -->
         <dependency>
             <groupId>com.azure.spring</groupId>

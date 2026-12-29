@@ -65,7 +65,7 @@ class CatsDbStatsDbTest {
     void setUp() throws Exception {
         String ddl = new ClassPathResource("table.sql").getContentAsString(StandardCharsets.UTF_8);
         for (String table : TABLES) {
-            Matcher m = Pattern.compile("CREATE TABLE IF NOT EXISTS " + table + " (\\(.*?\\) ENGINE=[^;]*);", Pattern.DOTALL).matcher(ddl);
+            Matcher m = Pattern.compile("CREATE TABLE (?:IF NOT EXISTS )?" + table + " (\\(.*?\\n\\)[^;]*);", Pattern.DOTALL).matcher(ddl);
             assertThat(m.find()).as(table).isTrue();
             jdbcTemplate.execute("CREATE TEMPORARY TABLE " + table + " " + m.group(1));
         }
