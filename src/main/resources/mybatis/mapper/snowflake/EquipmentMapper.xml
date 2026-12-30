@@ -70,6 +70,32 @@
          limit #{limit} offset #{offset}
     </select>
 
+    <!-- 장비 검색 공통: 검색 구분(searchType)의 번호에 검색어가 들어 있는 장비 (최대 limit 건). 목록과 같이 Active 가 ACTV 이고 BL 이 US 가 아닌 것만. 병원명은 한글이 없으면 영문 -->
+    <select id="findSearchList" parameterType="EquipmentSearchCondition" resultType="Equipment">
+        select a.equipment_no
+             , a.equipment_name
+             , a.serial_no
+             , a.func_loc
+             , coalesce(nullif(a.end_user_floc_kr, ''), a.end_user_floc) as end_user_floc_kr
+             , a.bl
+             , a.contract_status
+             , a.application_type
+             , a.ssm
+          from siemens_main_db_cfrm a
+         where a.active = 'ACTV'
+           and (a.bl is null or upper(replace(a.bl, ' ', '')) != 'US')
+        <choose>
+            <when test="searchType == 'SERIAL_NO'">
+           and a.serial_no like concat('%', #{searchKey}, '%')
+            </when>
+            <otherwise>
+           and a.func_loc like concat('%', #{searchKey}, '%')
+            </otherwise>
+        </choose>
+         order by end_user_floc_kr, a.equipment_name, a.equipment_no
+         limit #{limit}
+    </select>
+
     <!-- 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음) -->
     <select id="findExcelList" parameterType="EquipmentCondition" resultType="EquipmentExcelDownload">
         select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country
@@ -87,6 +113,14 @@
     </select>
 
     <!-- 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값) -->
+    <!-- CS Sales 담당자 이름: 전체 장비의 SSM 을 중복 없이 -->
+    <select id="findSsmList" resultType="string">
+        select distinct a.ssm
+          from siemens_main_db_cfrm a
+         where a.ssm is not null and a.ssm != ''
+         order by a.ssm
+    </select>
+
     <select id="findCsRegionList" resultType="string">
         select distinct a.cs_region
           from siemens_main_db_cfrm a

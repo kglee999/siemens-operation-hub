@@ -35,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
+import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
 import com.operation.hub.model.ScheduleList;
 
 // My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 팝업.
@@ -53,6 +54,9 @@ class MyScheduleControllerTest {
 
     @MockitoBean
     private ScheduleMapper scheduleMapper;
+
+    @MockitoBean
+    private EquipmentMapper equipmentMapper;
 
     @MockitoBean
     private LoginMapper loginMapper;
@@ -92,6 +96,16 @@ class MyScheduleControllerTest {
                 .andExpect(view().name("schedule/my-schedule-form"))
                 .andExpect(model().attributeExists("workTypeList", "serviceList", "rulesJson"))
                 .andExpect(model().attribute("schedule", org.hamcrest.Matchers.hasProperty("workType", org.hamcrest.Matchers.is("01"))));
+    }
+
+    @Test
+    @DisplayName("등록 팝업: CS Sales 담당자 목록(Main DB 의 SSM)을 넘긴다")
+    void formCsSalesList() throws Exception {
+        given(equipmentMapper.findSsmList()).willReturn(List.of("김영업", "이영업"));
+
+        mockMvc.perform(get("/schedule/my/form"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("csSalesList", List.of("김영업", "이영업")));
     }
 
     @Test

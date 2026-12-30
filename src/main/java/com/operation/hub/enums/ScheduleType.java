@@ -209,14 +209,12 @@ public class ScheduleType {
     public enum CseService implements ServiceItem {
         REPAIR("C01", "Repair", NotiType.MS, NotiCode.RESR,
                 ScheduleFormOption.builder()
-                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.SERVICE).csSales(true)
                         .noti(true).notiReq(true).notiList(true).notiTitle(true)
                         .build()),
         INSTALLATION("C02", "Installation", NotiType.MI, NotiCode.SINT,
                 ScheduleFormOption.builder()
-                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.INSTALL).dummy(true)
                         .noti(true).notiReq(true).notiList(true)
@@ -224,7 +222,6 @@ public class ScheduleType {
                         .build()),
         UI("C03", "UI", NotiType.MU, null,
                 ScheduleFormOption.builder()
-                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.ANY).csSales(true)
                         .noti(true).notiReq(true).notiUnknown(true)
@@ -274,7 +271,6 @@ public class ScheduleType {
                         .build()),
         ESCALATION("C11", "Escalation", NotiType.MS, NotiCode.RESR,
                 ScheduleFormOption.builder()
-                        .standBy(true)
                         .travel(true)
                         .contractRule(ContractRule.ANY)
                         .escalation(true)

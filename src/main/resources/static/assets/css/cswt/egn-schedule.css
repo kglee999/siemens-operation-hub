@@ -14,6 +14,7 @@
 /* 장비 검색어 칸: 위 라디오의 Dummy 앞에서 끝나는 길이 */
 .sched-form .sched-inline > .sched-search-key { flex: 0 0 250px; width: 250px; flex-wrap: nowrap; }
 .sched-form .sched-search-key > .input-group-text[hidden] { display: none; }
+.sched-form .sched-search-key > .form-control::placeholder { text-align: center; }
 /* 장비 검색 결과: 제목 줄 + 3~4줄(한 줄 약 38px)까지 보이고 나머지는 스크롤. 스크롤해도 제목 줄은 위에 남는다 */
 .sched-form .sched-equip-result { max-height: 170px; }
 /* 등록 팝업 위에 뜨는 저장 확인 팝업 (siemens.modal.stack) */
@@ -31,7 +32,7 @@
 .sched-form .sched-ui-part .form-control { width: 110px; }
 /* CS Sales 승인 (On Call 장비, 장비 검색 결과 아래): 이름 칸 200px, 미승인과 조금 띄운다 */
 .sched-form .sched-cs-sales .sched-inline { gap: 6px 24px; }
-.sched-form .sched-cs-sales .sched-inline > .form-control { flex: 0 0 200px; }
+.sched-form .sched-cs-sales .sched-inline > .form-select { flex: 0 0 200px; }
 /* 줄 아무 곳이나 눌러 장비를 고른다 */
 .sched-form .sched-equip-result tbody tr { cursor: pointer; }
 /* jambo_table 제목 배경은 반투명이라 고정하면 아래 줄이 비친다 -> 흰 바탕 위의 같은 색(#e1e4e7)으로 채운다 */

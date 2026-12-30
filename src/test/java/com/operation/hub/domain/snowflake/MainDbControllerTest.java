@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -36,6 +37,7 @@ import com.operation.hub.enums.MainDbType;
 import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
 import com.operation.hub.model.Equipment;
 import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.search.EquipmentSearchCondition;
 import com.operation.hub.model.excel.EquipmentExcelDownload;
 
 // Main DB (MainDbController, /snowflake/mainDb): siemens_main_db_cfrm 조회 화면. 로그인한 사용자(Basic)는 모두 볼 수 있다.
@@ -112,6 +114,80 @@ class MainDbControllerTest {
                 .andExpect(status().isBadRequest());
 
         verify(equipmentMapper, never()).findAll(any());
+    }
+
+    @Test
+    @DisplayName("장비 검색: 검색어의 앞뒤 공백만 빼고 찾는다, 최대 100건")
+    void search() throws Exception {
+        given(equipmentMapper.findSearchList(any())).willReturn(List.of(equipment("1001")));
+
+        for (String[] param : List.of(new String[]{"FUNC_LOC", "106384", "106384"}, new String[]{"FUNC_LOC", "728-106384", "728-106384"},
+                new String[]{"SERIAL_NO", " 12207-0099 ", "12207-0099"})) {
+            clearInvocations(equipmentMapper);
+            mockMvc.perform(get("/snowflake/mainDb/search").param("searchType", param[0]).param("searchKey", param[1]))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data", hasSize(1)))
+                    .andExpect(jsonPath("$.data[0].equipmentNo").value("1001"));
+
+            ArgumentCaptor<EquipmentSearchCondition> search = ArgumentCaptor.forClass(EquipmentSearchCondition.class);
+            verify(equipmentMapper).findSearchList(search.capture());
+            assertThat(search.getValue().getSearchType()).isEqualTo(param[0]);
+            assertThat(search.getValue().getSearchKey()).isEqualTo(param[2]);
+            assertThat(search.getValue().getLimit()).isEqualTo(100);
+        }
+    }
+
+    @Test
+    @DisplayName("장비 검색: 구분이나 번호가 없거나, DUMMY 이거나, 번호가 20자를 넘으면 400")
+    void searchInvalid() throws Exception {
+        for (String[] param : List.of(new String[]{"", "106384"}, new String[]{"DUMMY", "106384"}, new String[]{"SERIAL_NO", " "},
+                new String[]{"SERIAL_NO", "1".repeat(21)})) {
+            mockMvc.perform(get("/snowflake/mainDb/search").param("searchType", param[0]).param("searchKey", param[1]))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("INVALID_PARAM"));
+        }
+        verify(equipmentMapper, never()).findSearchList(any());
+    }
+
+    @Test
+    @DisplayName("장비 검색: 화면(siemens-equipment.js)이 읽는 이름으로 값을 돌려준다")
+    void searchResponseKeys() throws Exception {
+        Equipment equipment = equipment("1001");
+        equipment.setEndUserFlocKr("서울병원");
+        equipment.setContractStatus("Installation");
+        equipment.setApplicationType("Apps Support");
+        equipment.setSsm("김영업");
+        given(equipmentMapper.findSearchList(any())).willReturn(List.of(equipment));
+
+        mockMvc.perform(get("/snowflake/mainDb/search").param("searchType", "SERIAL_NO").param("searchKey", "S1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].endUserFlocKr").value("서울병원"))
+                .andExpect(jsonPath("$.data[0].equipmentName").value("SOMATOM go.Up"))
+                .andExpect(jsonPath("$.data[0].serialNo").value("S1001"))
+                .andExpect(jsonPath("$.data[0].contractStatus").value("Installation"))
+                .andExpect(jsonPath("$.data[0].applicationType").value("Apps Support"))
+                .andExpect(jsonPath("$.data[0].ssm").value("김영업"));
+    }
+
+    @Test
+    @DisplayName("장비 검색: 결과가 없으면 오류가 아니라 빈 목록")
+    void searchEmpty() throws Exception {
+        given(equipmentMapper.findSearchList(any())).willReturn(List.of());
+
+        mockMvc.perform(get("/snowflake/mainDb/search").param("searchType", "FUNC_LOC").param("searchKey", "999999"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(true))
+                .andExpect(jsonPath("$.data", hasSize(0)));
+    }
+
+    @Test
+    @WithAnonymousUser
+    @DisplayName("장비 검색: 로그인하지 않은 ajax 요청은 401")
+    void searchNeedsLogin() throws Exception {
+        mockMvc.perform(get("/snowflake/mainDb/search").header("x-ajax-call", "true").param("searchType", "FUNC_LOC").param("searchKey", "106384"))
+                .andExpect(status().isUnauthorized());
+
+        verify(equipmentMapper, never()).findSearchList(any());
     }
 
     @Test

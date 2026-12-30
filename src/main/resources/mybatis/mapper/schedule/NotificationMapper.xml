@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.operation.hub.domain.schedule.mapper.NotificationMapper">
+
+    <!-- 장비의 기존 노티. P58 의 장비 번호는 앞을 0 으로 채운 18자리(000000001037558130)이고 Main DB 는 0 이 없어(1037558130) 두 형태로 찾는다 -->
+    <select id="findAllByEquipmentNo" parameterType="string" resultType="Notification">
+        select a.notification_no
+             , a.equipment_no
+             , a.serial_no
+             , a.description
+             , a.creation_date
+          from siemens_p58_viqmel a
+         where a.equipment_no in (#{equipmentNo}, lpad(#{equipmentNo}, 18, '0'))
+         order by a.creation_date desc, a.notification_no desc
+         limit 100
+    </select>
+</mapper>

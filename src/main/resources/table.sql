@@ -500,3 +500,24 @@ CREATE TABLE IF NOT EXISTS siemens_catsdb_stats (
     created_by VARCHAR(100) NULL COMMENT '수정자',
     PRIMARY KEY (workdate, hr_idx)
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='52시간 가공정보';
+
+-- RUH 관련 UI 정보
+CREATE TABLE IF NOT EXISTS siemens_ui_master (
+    ui_number       VARCHAR(20)  NOT NULL COMMENT 'UI Number / Project Info',
+    serial_no       VARCHAR(20)  NOT NULL COMMENT 'Serial Number',
+    equipment_no    VARCHAR(20)  NULL COMMENT 'CI Number',
+    ui_status       VARCHAR(50)  NULL COMMENT 'Descr of UI/CI Status',
+    notification_no VARCHAR(12)  NULL COMMENT 'Notification',
+    ui_title        VARCHAR(500) NULL COMMENT 'Project Title',
+    PRIMARY KEY (ui_number, serial_no)
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='RUH 관련 UI 정보';
+
+-- 기존에 생성된 노티정보 (컬럼 주석은 SAP P58 VIQMEL 의 필드명)
+CREATE TABLE IF NOT EXISTS siemens_p58_viqmel (
+    notification_no VARCHAR(12)  NOT NULL COMMENT 'QMNUM',
+    equipment_no    VARCHAR(20)  NULL COMMENT 'EQUNR',
+    serial_no       VARCHAR(20)  NULL COMMENT 'SERIALNR',
+    description     VARCHAR(500) NULL COMMENT 'QMTXT',
+    creation_date   VARCHAR(8)   NULL COMMENT 'AUSVN',
+    PRIMARY KEY (notification_no)
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='기존에 생성된 노티정보';

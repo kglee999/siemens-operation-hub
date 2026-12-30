@@ -41,14 +41,16 @@ public class MailService {
                 sb.append(line);
             }
             String content = sb.toString();
+            String subject = messageSource.getMessage(type.getSubjectKey(), null, Locale.KOREAN);
 
-            // 파라미터 REPLACE
+            // 파라미터 REPLACE (제목, 본문)
             for (Map.Entry<String, String> entry : param.entrySet()) {
-                content = content.replace("#{" + entry.getKey() + "}", entry.getValue());
+                String key = "#{" + entry.getKey() + "}";
+                subject = subject.replace(key, entry.getValue());
+                content = content.replace(key, entry.getValue());
             }
 
             // 메일 발송
-            String subject = messageSource.getMessage(type.getSubjectKey(), null, Locale.KOREAN);
             send(to, subject, content);
 
         } catch(Exception e) {

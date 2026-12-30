@@ -70,6 +70,21 @@ class MailServiceTest {
         assertThat(message.getRecipients(Message.RecipientType.TO)).extracting(Object::toString).containsExactly(TO);
     }
 
+    // 근무시간 메일: 제목에도 이름과 시간이 들어간다
+    @ParameterizedTest
+    @CsvSource({
+            "WORK_HOURS_OVER, 36, 홍길동님의 근무시간 36시간 초과, 이번 주 누적 근무시간이 36시간에 도달했습니다.",
+            "WORK_HOURS_EXTRA_OVER, 9, 홍길동님의 연장근무시간 9시간 초과, 이번 주 누적 연장근무시간이 9시간에 도달했습니다.",
+            "WORK_HOURS_LIMIT_OVER, 13, 홍길동님의 연장근무시간 13시간 초과, 업무시간이 52시간 초과되었습니다."
+    })
+    void workHoursSubjectAndText(MailType type, String hour, String subject, String text) throws Exception {
+        mailService.sendEmail(type, Map.of("korName", "홍길동", "hour", hour), TO);
+
+        verify(mailSender).send(message);
+        assertThat(message.getSubject()).isEqualTo(subject);
+        assertThat(readHtml()).contains("홍길동님, " + text);
+    }
+
     // 본문 HTML 의 #{이름} 이 모두 값으로 바뀐다
     @ParameterizedTest
     @EnumSource(MailType.class)

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.operation.hub.enums.MainDbType;
 import com.operation.hub.model.Equipment;
 import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.search.EquipmentSearchCondition;
 import com.operation.hub.model.excel.EquipmentExcelDownload;
 import com.operation.hub.domain.snowflake.service.EquipmentService;
 import com.operation.hub.model.response.JsonResponse;
@@ -48,6 +49,14 @@ public class MainDbController {
 
         ListResponse<Equipment> listResponse = new ListResponse<>(list, totalCount, search.getOffset(), search.getLimit());
         return ResponseEntity.ok(new JsonResponse<>(listResponse));
+    }
+
+    // 장비 검색 공통 (assets/js/siemens-equipment.js): Functional Location 또는 Serial No 에 검색어가 들어 있는 장비. 여러 메뉴의 입력 화면이 같이 쓴다
+    @GetMapping("/search")
+    public ResponseEntity<JsonResponse<List<Equipment>>> search(@Validated EquipmentSearchCondition search) {
+
+        List<Equipment> list = equipmentService.findSearchList(search);
+        return ResponseEntity.ok(new JsonResponse<>(list));
     }
 
     // 엑셀 다운로드: 검색 조건에 맞는 전체 목록, 모든 컬럼 (페이징 없음). 화면에서 siemens.excel.download 로 부른다

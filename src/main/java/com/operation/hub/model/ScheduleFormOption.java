@@ -15,10 +15,6 @@ import lombok.ToString;
 @Builder
 public class ScheduleFormOption {
 
-    // ----- Standby -----
-    // Standby / Non-Standby 선택 (CSE 팀만)
-    private final boolean standBy;
-
     // ----- Time Selection -----
     // Travel to / Arrival 시간 (CSE 팀만)
     private final boolean travel;

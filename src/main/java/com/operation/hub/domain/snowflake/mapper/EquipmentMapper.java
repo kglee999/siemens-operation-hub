@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 import com.operation.hub.model.Equipment;
 import com.operation.hub.model.search.EquipmentCondition;
+import com.operation.hub.model.search.EquipmentSearchCondition;
 import com.operation.hub.model.excel.EquipmentExcelDownload;
 
 // Main DB 화면 매퍼: siemens_main_db_cfrm 조회 (SQL: mybatis/mapper/snowflake/EquipmentMapper.xml)
@@ -18,8 +19,14 @@ public interface EquipmentMapper {
     // 목록 (한 페이지)
     List<Equipment> findAll(EquipmentCondition search);
 
+    // 장비 검색 공통: searchType (FUNC_LOC / SERIAL_NO) 의 번호에 searchKey 가 들어 있는 장비 (최대 limit 건)
+    List<Equipment> findSearchList(EquipmentSearchCondition search);
+
     // 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음)
     List<EquipmentExcelDownload> findExcelList(EquipmentCondition search);
+
+    // CS Sales 담당자 이름: 전체 장비의 SSM 을 중복 없이
+    List<String> findSsmList();
 
     // 검색 폼의 CS Region 선택값 (화면에 보이는 장비의 값 목록)
     List<String> findCsRegionList();

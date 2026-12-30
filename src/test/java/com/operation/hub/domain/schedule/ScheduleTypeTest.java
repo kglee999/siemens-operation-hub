@@ -65,9 +65,9 @@ class ScheduleTypeTest {
     // Service 마다 받는 항목 (화면 순서). 규칙을 바꾸면 여기도 같이 바꾼다
     @ParameterizedTest
     @CsvSource({
-            "C01, standBy travel contractRule csSales noti notiReq notiList notiTitle",
-            "C02, standBy travel contractRule dummy noti notiReq notiList projectNo",
-            "C03, standBy travel contractRule csSales noti notiReq notiUnknown uiNumber",
+            "C01, travel contractRule csSales noti notiReq notiList notiTitle",
+            "C02, travel contractRule dummy noti notiReq notiList projectNo",
+            "C03, travel contractRule csSales noti notiReq notiUnknown uiNumber",
             "C04, travel contractRule csSales noti notiReq notiList",
             "C05, travel contractRule csSales noti notiReq notiList",
             "C06, travel contractRule noti notiReq notiList",
@@ -75,7 +75,7 @@ class ScheduleTypeTest {
             "C08, noti notiList",
             "C09, travel contractRule dummy csSales noti notiReq notiList projectNo",
             "C10, travel contractRule dummy csSales noti notiReq notiList projectNo",
-            "C11, standBy travel contractRule escalation",
+            "C11, travel contractRule escalation",
             "A01, travel contractRule csSales customer",
             "A02, travel contractRule csSales customer",
             "A03, travel contractRule csSales customer",

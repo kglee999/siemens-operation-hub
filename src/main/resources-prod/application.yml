@@ -43,7 +43,7 @@ spring:
     host: smtp.gmail.com
     port: 587
     username: kglee999.mail
-    password: ENC(V0iHFq9yK4G4TSM9ygDv5DYvwDRMzbHwFD0sR2le62A66LE/UHbxOOUbX/T8ALEd)
+    password: ENC(ICfMIMfRFGwnDll1TOfcW876ve16OIyPUAh957/tljOAH1BsgCfEM5uCz6Ydmfkp5p5vacbrwbLv4W3chIpa1A==)
     default-encoding: UTF-8
     properties:
       mail:

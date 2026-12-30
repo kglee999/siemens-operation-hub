@@ -7,6 +7,7 @@ import com.operation.hub.model.principal.LoginVO;
 import com.operation.hub.model.ScheduleList;
 import com.operation.hub.model.search.MyScheduleCondition;
 import com.operation.hub.domain.schedule.service.ScheduleService;
+import com.operation.hub.domain.snowflake.service.EquipmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,6 +34,7 @@ import java.util.Map;
 public class MyScheduleController {
 
     private final ScheduleService scheduleService;
+    private final EquipmentService equipmentService;
     private final JsonMapper jsonMapper;
 
     // 목록 화면
@@ -64,6 +66,10 @@ public class MyScheduleController {
         model.addAttribute("workTypeList", ScheduleType.WorkType.values());
         model.addAttribute("serviceList", ScheduleType.serviceList(loginVO.getTeam()));
         model.addAttribute("rulesJson", jsonMapper.writeValueAsString(rules));
+
+        // On-Call 장비의 CS Sales 담당자 선택 목록
+        List<String> csSalesList = equipmentService.findSsmList();
+        model.addAttribute("csSalesList", csSalesList);
 
         // DEFAULT 값 셋팅
         Schedule schedule = new Schedule();

@@ -82,7 +82,7 @@
                     </div>
                 </div>
 
-                <%-- Standby: Mobile Work 는 모든 팀, Service 는 CSE 팀의 Repair / Installation / UI / Escalation. 통화연결: Service 가 아니면 모든 팀, Service 는 CSE 팀만 --%>
+                <%-- Standby / 통화연결: CSE 팀은 모든 스케쥴에서 묻는다. 그 밖의 팀은 Standby 는 Mobile Work, 통화연결은 Service 가 아닐 때만 --%>
                 <div class="sched-row" data-show="standBy">
                     <div class="sched-label">Standby</div>
                     <div class="sched-field">
@@ -195,7 +195,7 @@
 
                 <%-- System Information: 장비가 있는 Service 만. Functional Location / Serial No 로 검색해 장비를 고르고,
                      Dummy 를 허용하는 Service(Installation, Relocation, CDV/Uplift, Initial Training)는 병원명 / 장비명을 직접 입력할 수 있다 --%>
-                <div class="sched-row" data-show="equip">
+                <div class="sched-row" id="my-schedule-form-equip" data-show="equip">
                     <div class="sched-label">System Information</div>
                     <div class="sched-field">
                         <div class="siemens-radio sched-radio-compact mb-2">
@@ -218,26 +218,18 @@
                             <div class="sched-inline mb-3">
                                 <%-- Functional Location 은 앞에 728- 을 붙여 보여 준다 (화면 표시만, 값에는 넣지 않는다) --%>
                                 <div class="input-group sched-search-key">
-                                    <span class="input-group-text" id="my-schedule-form-search-prefix">728-</span>
-                                    <input type="text" class="form-control" id="my-schedule-form-search-key" name="searchKey" maxlength="20" aria-label="검색어" value="<c:out value='${schedule.searchKey}'/>">
+                                    <span class="input-group-text equip-prefix">728-</span>
+                                    <input type="text" class="form-control" id="my-schedule-form-search-key" name="searchKey" maxlength="20" autocomplete="off" placeholder="6자리 숫자" aria-label="검색어" value="<c:out value='${schedule.searchKey}'/>">
                                 </div>
-                                <button type="button" class="btn btn-success" id="my-schedule-form-search-btn">Search</button>
+                                <button type="button" class="btn btn-success equip-search">Search</button>
                             </div>
+                            <%-- 검색 결과: 검색하면 siemens-equipment.js 가 줄을 그린다. 없으면 안내 문구 --%>
                             <div class="scroll-box sched-equip-result mb-2">
                                 <table class="table jambo_table">
                                     <thead>
-                                    <tr><th>End User FLOC KR</th><th>Equipment Name</th><th>Location</th><th>Contract Status</th><th data-show="applicationType">Application Type</th><th>Check</th></tr>
+                                    <tr><th>End User FLOC KR</th><th>Equipment Name</th><th>Serial No</th><th>Contract Status</th><th>Application Type</th><th>Check</th></tr>
                                     </thead>
-                                    <tbody id="my-schedule-form-equip-list">
-                                    <%-- 퍼블 확인용 샘플 7줄 (Search 조회를 붙이면 스크립트가 그린 결과로 바뀐다). On Call 장비는 data-ssm 에 CS Sales 이름 목록 --%>
-                                    <tr><td>서울샘플병원</td><td>SOMATOM Force</td><td>본관 B1 CT실</td><td>Full Service</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000001" data-func-loc="728-106381" data-contract-status="Full Service" aria-label="선택"></td></tr>
-                                    <tr><td>서울샘플병원</td><td>MAGNETOM Vida</td><td>본관 B1 MR실</td><td>On Call</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000002" data-func-loc="728-106382" data-contract-status="On Call" data-ssm='["김영업","이영업"]' aria-label="선택"></td></tr>
-                                    <tr><td>부산샘플의료원</td><td>SOMATOM go.Top</td><td>응급센터 1층</td><td>Installation</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000003" data-func-loc="728-106383" data-contract-status="Installation" aria-label="선택"></td></tr>
-                                    <tr><td>부산샘플의료원</td><td>Biograph Vision</td><td>핵의학과 2층</td><td>On Call</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000004" data-func-loc="728-106384" data-contract-status="On Call" data-ssm='["박영업"]' aria-label="선택"></td></tr>
-                                    <tr><td>대구샘플대학교병원</td><td>ARTIS icono</td><td>심혈관센터 3층</td><td>Full Service</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000005" data-func-loc="728-106385" data-contract-status="Full Service" aria-label="선택"></td></tr>
-                                    <tr><td>광주샘플병원</td><td>MAGNETOM Sola</td><td>영상의학과 1층</td><td>Warranty</td><td data-show="applicationType">Apps Training</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000006" data-func-loc="728-106386" data-contract-status="Warranty" aria-label="선택"></td></tr>
-                                    <tr><td>대전샘플병원</td><td>YSIO X.pree</td><td>외래동 2층</td><td>On Call</td><td data-show="applicationType">Apps Support</td><td><input class="form-check-input" type="radio" name="equipPick" value="400000000007" data-func-loc="728-106387" data-contract-status="On Call" data-ssm='["최영업","정영업","한영업"]' aria-label="선택"></td></tr>
-                                    </tbody>
+                                    <tbody class="equip-list"><tr><td colspan="6">검색된 장비가 없습니다.</td></tr></tbody>
                                 </table>
                             </div>
                         </div>
@@ -249,15 +241,21 @@
                         </div>
 
                         <%-- CS Sales 승인: 승인을 받는 Service 에서 On Call 장비를 고르면 보인다.
-                             이름을 입력하면 승인(csSalesApprovalYn 1), 미승인을 고르면 2. 다른 장비를 고르면 값을 비운다 --%>
+                             이름을 고르면 승인(csSalesApprovalYn 1), 미승인을 고르면 2. 다른 장비를 고르면 값을 비운다 --%>
                         <div class="sched-sub sched-cs-sales" id="my-schedule-form-cs-sales" data-show="csSales">
-                            <p class="guide-text mb-1">해당 장비의 계약 상태는 "On Call"입니다.<br>CS Sales 승인을 받았다면 이름을 입력해 주세요.</p>
+                            <p class="guide-text mb-1">해당 장비의 계약 상태는 "On Call"입니다.<br>CS Sales 승인을 받았다면 담당자를 선택해 주세요.</p>
                             <input type="hidden" name="csSalesApprovalYn" value="<c:out value='${schedule.csSalesApprovalYn}'/>">
                             <div class="sched-inline">
-                                <%-- 이름은 직접 입력. 고른 장비의 Main DB(Snowflake) "SSM" 이름은 입력 칸의 추천 목록(datalist)으로 나온다 --%>
-                                <input type="text" class="form-control" id="my-schedule-form-cs-sales-name" name="csSalesName" list="my-schedule-form-cs-sales-ssm" maxlength="50"
-                                       placeholder="CS Sales 이름" aria-label="CS Sales 이름" autocomplete="off" value="<c:out value='${schedule.csSalesName}'/>">
-                                <datalist id="my-schedule-form-cs-sales-ssm"></datalist>
+                                <%-- 담당자 목록은 Main DB 전체 장비의 SSM (csSalesList). 저장된 이름이 목록에 없으면 맨 앞에 넣는다 --%>
+                                <select class="form-select" id="my-schedule-form-cs-sales-name" name="csSalesName" aria-label="CS Sales 담당자">
+                                    <option value="">CS Sales 선택</option>
+                                    <c:if test="${not empty schedule.csSalesName and not csSalesList.contains(schedule.csSalesName)}">
+                                        <option selected><c:out value="${schedule.csSalesName}"/></option>
+                                    </c:if>
+                                    <c:forEach var="name" items="${csSalesList}">
+                                        <option ${name eq schedule.csSalesName ? 'selected' : ''}><c:out value="${name}"/></option>
+                                    </c:forEach>
+                                </select>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" id="my-schedule-form-cs-sales-none" ${schedule.csSalesApprovalYn eq 2 ? 'checked' : ''}>
                                     <label class="form-check-label" for="my-schedule-form-cs-sales-none">미승인</label>
@@ -351,16 +349,15 @@
                             </select>
                         </div>
 
-                        <%-- 기존노티 (724 Standby 는 노티요청): 최근 노티 목록 + 노티 없음. 퍼블 확인용 샘플 2줄 --%>
-                        <div data-show="notiOld">
+                        <%-- 기존노티 (724 Standby 는 노티요청): 고른 장비의 노티 목록 + 노티 없음. 목록은 siemens-notification.js 가 그린다 --%>
+                        <div id="my-schedule-form-noti-old" data-show="notiOld">
                             <div class="scroll-box mt-2">
                                 <table class="table jambo_table">
                                     <thead>
                                     <tr><th>Notification No</th><th>Description</th><th>Creation Date</th><th>Check</th></tr>
                                     </thead>
-                                    <tbody id="my-schedule-form-noti-list">
-                                    <tr><td>600005817551</td><td>SVA_accessory replacement</td><td>2026-04-15</td><td><input class="form-check-input" type="radio" name="notiPick" value="600005817551" aria-label="600005817551 선택"></td></tr>
-                                    <tr><td>600005813990</td><td>Noise_Gantry speaker</td><td>2026-04-09</td><td><input class="form-check-input" type="radio" name="notiPick" value="600005813990" aria-label="600005813990 선택"></td></tr>
+                                    <tbody class="noti-list"><tr><td colspan="4">조회된 노티가 없습니다.</td></tr></tbody>
+                                    <tbody>
                                     <tr><td>노티 없음</td><td></td><td></td><td><input class="form-check-input" type="radio" name="notiPick" id="my-schedule-form-noti-pick-none" value="NONE" aria-label="노티 없음 선택" ${schedule.notiCheckType eq 3 ? 'checked' : ''}></td></tr>
                                     </tbody>
                                 </table>
@@ -499,29 +496,52 @@
     (function () {
         'use strict';
 
+        // 동적 폼 구성
         const scheduleForm = document.getElementById('my-schedule-form');
-
         // 01. WorkType, ServiceType 선택값에 따라 폼을 동적으로 변경
         const rules  = JSON.parse(scheduleForm.dataset.rules);
-        const funcLocRadio = document.getElementById('my-schedule-form-search-type-func-loc');
         const dummyRadio = document.getElementById('my-schedule-form-search-type-dummy');
-        const equipList = document.getElementById('my-schedule-form-equip-list');
-        // 수정 화면에서 저장된 CS Sales 승인이 있는지 (1: 승인, 2: 미승인)
-        const savedSales = ['1', '2'].includes(scheduleForm.elements.csSalesApprovalYn.value);
+        const salesNoneRadio = document.getElementById('my-schedule-form-cs-sales-none');
+        const statusDisplayRadio = document.getElementById('my-schedule-form-status-display');
+        // 수정 화면에서 저장된 CS Sales 승인이 있는지 (1: 승인, 2: 미승인). 초기화하면 없어진다
+        let savedSales = ['1', '2'].includes(scheduleForm.elements.csSalesApprovalYn.value);
 
-        // 고른 장비의 계약 상태(Contract Status) 규칙. 이름은 ScheduleType.ContractRule 과 같다
-        //   block: 진행할 수 없는 계약 상태 → 안내 문구
-        //   notInstall: 계약 상태가 Installation 이 아닐 때 BLOCK(진행 불가) / WARN(알리고 진행), notInstallText: 그때의 안내 문구
         const vipBlockText = 'Installation 또는 On Call 상태의 장비는 VIP Visit 노티를 발행할 수 없습니다.\n계약 상태 확인해 주세요.';
-        const notInstallText = '해당 장비의 계약 상태는 "Installation" 이 아닙니다.';
+        const notInstallText = '해당 장비의 계약 상태는 "Installation" 아닙니다.';
         const contractRules = {
             SERVICE: { block: { 'Installation': '아직 설치 중인 장비입니다.\nInstallation 노티로 요청해 주세요.' } },
             INSTALL: { block: {}, notInstall: 'BLOCK', notInstallText: notInstallText },
             INSTALL_WARN: { block: {}, notInstall: 'WARN', notInstallText: notInstallText },
-            VIP: { block: { 'Installation': vipBlockText, 'On Call': vipBlockText } },
+            VIP: { block: { 'Installation': vipBlockText, 'On-Call': vipBlockText } },
             SUPPORT: { block: { 'Installation': '해당 장비의 계약 상태는 "Installation" 이라 Support 노티를 요청할 수 없습니다.' } },
             ANY: { block: {} }
         };
+
+        // 기존노티 목록 (공통: siemens-notification.js)
+        const notification = siemens.notification.init('#my-schedule-form-noti-old', {
+            onLoad: function () { fieldApplyShow(); }
+        });
+
+        // 장비 검색 (공통: siemens-equipment.js). 장비가 바뀌면 CS Sales 승인을 비우고, 그 장비의 노티를 조회한다
+        const equip = siemens.equipment.init('#my-schedule-form-equip', {
+            // Repair(C01)는 설치 중(Installation)인 장비를 고를 수 없고, Installation(C02)은 설치 중인 장비만 고를 수 있다
+            blockText: function (equipment) {
+                const service = checked('service');
+                const isInstallation = equipment.contractStatus === 'Installation';
+
+                if (service === 'C01' && isInstallation) return contractRules.SERVICE.block['Installation'];
+                if (service === 'C02' && !isInstallation) return contractRules.INSTALL.notInstallText;
+                return '';
+            },
+            onSelect: function (equipment) {
+                savedSales = false;
+                scheduleForm.elements.csSalesName.value = '';
+                scheduleForm.elements.csSalesApprovalYn.value = '';
+                salesNoneRadio.checked = false;
+                fieldApplyShow();
+                notification.load(equipment ? equipment.equipmentNo : '');
+            }
+        });
 
         // 필드별 노출 조건
         const ruleItems = {
@@ -531,12 +551,9 @@
             service: function () { return checked('workType') === rules.workService; },
             // 하단 location 위치 입력 여부
             location: function () { return checked('workType') === rules.workMobileWork; },
-            // 하단 Stand by 입력 여부 (Mobile Work 는 모든 팀, Service 는 CSE 팀의 규칙에 있을 때)
-            standBy: function () {
-                if (checked('workType') === rules.workMobileWork) return true;
-                return rules.team === 'CSE' && !!rule().standBy;
-            },
-            // 하단 통화연결 입력 여부 (Service 가 아니면 모든 팀, Service 는 CSE 팀만)
+            // 하단 Stand by 입력 여부 (CSE 팀은 항상, 그 밖의 팀은 Mobile Work 만)
+            standBy: function () { return rules.team === 'CSE' || checked('workType') === rules.workMobileWork; },
+            // 하단 통화연결 입력 여부 (CSE 팀은 항상, 그 밖의 팀은 Service 가 아닐 때만)
             callAvailable: function () { return rules.team === 'CSE' || checked('workType') !== rules.workService; },
             // 하단 Travel to, Arrival to 입력 여부
             travel: function () { return rules.team === 'CSE' && !!rules.services[checked('service')]?.travel; },
@@ -552,8 +569,8 @@
             // CS Sales 승인: On Call 장비를 골랐을 때 (수정 화면은 다시 고르기 전까지 저장된 승인이 있으면)
             csSales: function () {
                 if (!rule().csSales || isDummy()) return false;
-                const pick = pickedEquip();
-                return pick ? pick.dataset.contractStatus === 'On Call' : savedSales;
+                const equipment = equip.value();
+                return equipment ? equipment.contractStatus === 'On-Call' : savedSales;
             },
             // Mail Check
             mail: function () { return !!rule().mail; },
@@ -617,8 +634,24 @@
         function fieldApplyText() {
             const mail = rule().mail;
             document.getElementById('my-schedule-form-mail-text').textContent = mail ? 'CCC로 ' + mail + ' 승인 메일을 전달했습니까?' : '';
-            // 728- 은 Functional Location 으로 찾을 때만
-            document.getElementById('my-schedule-form-search-prefix').hidden = checked('searchType') !== 'FUNC_LOC';
+        }
+
+        // 입력을 모두 비우고 기본값(Functional Location, Real-time Monitor 표시)으로 되돌린다.
+        function resetFields(keepNames) {
+            const keep = ['idx', 'dateType', 'startDate', 'endDate'].concat(keepNames);
+
+            scheduleForm.querySelectorAll('input, select, textarea').forEach(function (field) {
+                if (keep.includes(field.name)) return;
+                if (field.type === 'radio' || field.type === 'checkbox') {
+                    field.checked = false;
+                } else if (field.name !== 'status') {   // Escalation 의 숨김 값(hidden)은 고정이라 비우지 않는다
+                    field.value = '';
+                }
+            });
+
+            equip.reset();
+            statusDisplayRadio.checked = true;
+            savedSales = false;
         }
 
         // 체크값 체크
@@ -637,17 +670,21 @@
             return !!rule().dummy && dummyRadio.checked;
         }
 
-        // 검색 결과에서 고른 장비
-        function pickedEquip() {
-            return equipList.querySelector('input[name="equipPick"]:checked');
-        }
-
         // RADIO CHANGE EVENT
         scheduleForm.addEventListener('change', function (e) {
-            // if (e.target.name === 'workType' || e.target.name === 'service') resetEquip();
+            // Schedule Type / Service 를 다른 것으로 고르면 그 아래 항목을 모두 초기화한다
+            if (e.target.name === 'workType') resetFields(['workType']);
+            if (e.target.name === 'service') resetFields(['workType', 'service']);
 
-            // Dummy 를 받지 않는 Service 로 바꾸면 검색 구분을 Functional Location 으로 되돌린다
-            if (e.target.name === 'service' && !rule().dummy && dummyRadio.checked) funcLocRadio.checked = true;
+            // CS Sales: 담당자를 고르면 승인(1), 미승인을 고르면 담당자를 비우고 미승인(2)
+            if (e.target.name === 'csSalesName') {
+                salesNoneRadio.checked = false;
+                scheduleForm.elements.csSalesApprovalYn.value = e.target.value ? '1' : '';
+            }
+            if (e.target === salesNoneRadio) {
+                scheduleForm.elements.csSalesName.value = '';
+                scheduleForm.elements.csSalesApprovalYn.value = '2';
+            }
 
             // 체크 후 필드 갱신
             fieldApplyShow();
@@ -656,6 +693,5 @@
 
         fieldApplyShow();
         fieldApplyText();
-
     })();
 </script>

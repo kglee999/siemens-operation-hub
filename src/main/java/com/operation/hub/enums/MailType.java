@@ -17,8 +17,13 @@ public enum MailType {
     // RUH Triggering 완료
     RUH_TRIGGERING_COMPLETE("mail.ruh.triggering.complete.subject", "mail/mail-ruh-triggering-complete.html"),
     // Service Key 신청
-    SERVICE_KEY("mail.service.key.request.subject", "mail/mail-service-key-request.html");
-    // 근무현황 체크해서 메일 발송
+    SERVICE_KEY("mail.service.key.request.subject", "mail/mail-service-key-request.html"),
+    // 근무시간 초과 (발송 기준 1, 2: 이번 주 근무시간 36 / 38시간 도달)
+    WORK_HOURS_OVER("mail.work.hours.over.subject", "mail/mail-work-hours-over.html"),
+    // 연장근무시간 초과 (발송 기준 3, 4: 이번 주 연장근무시간 6 / 9시간 도달)
+    WORK_HOURS_EXTRA_OVER("mail.work.hours.extra.over.subject", "mail/mail-work-hours-extra-over.html"),
+    // 52시간 초과 (발송 기준 5, 6: 이전 주간 / 전월의 총근무시간 52시간 초과)
+    WORK_HOURS_LIMIT_OVER("mail.work.hours.limit.over.subject", "mail/mail-work-hours-limit-over.html");
 
     private final String subjectKey;
     private final String htmlPath;

@@ -34,6 +34,7 @@ import com.operation.hub.domain.dispatch724.mapper.Dispatch724CseMapper;
 import com.operation.hub.domain.dispatch724.mapper.Dispatch724HistoryMapper;
 import com.operation.hub.domain.dispatch724.mapper.DutyMapper;
 import com.operation.hub.domain.schedule.mapper.RealTimeMapper;
+import com.operation.hub.domain.schedule.mapper.NotificationMapper;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
 import com.operation.hub.domain.serviceCar.mapper.ServiceCarManageMapper;
 import com.operation.hub.domain.serviceCar.mapper.ServiceCarRecordMapper;
@@ -64,6 +65,7 @@ class MenuPermissionTest {
     @MockitoBean private DutyMapper dutyMapper;
     @MockitoBean private RealTimeMapper realTimeMapper;
     @MockitoBean private ScheduleMapper scheduleMapper;
+    @MockitoBean private NotificationMapper notificationMapper;
     @MockitoBean private ServiceCarManageMapper serviceCarManageMapper;
     @MockitoBean private ServiceCarRecordMapper serviceCarRecordMapper;
     @MockitoBean private ServiceCarStatsMapper serviceCarStatsMapper;
@@ -117,6 +119,8 @@ class MenuPermissionTest {
             "/dispatch724/history/excel,         true,  true,  true,  true",
             "/snowflake/mainDb,                  true,  true,  true,  true",
             "/snowflake/mainDb/list,             true,  true,  true,  true",
+            "/schedule/notification/list?equipmentNo=1, true, true, true, true",
+            "/snowflake/mainDb/search?searchType=SERIAL_NO&searchKey=1, true, true, true, true",
             "/admin/hr-table,                    false, true,  true,  false",
             "/admin/hr-table/list,               false, true,  true,  false",
             "/admin/hr-table/excel,              false, true,  true,  false",
