@@ -97,6 +97,16 @@ siemens:
     api:
       username: catsdb
       password: ENC(r7RxLsGIJjh5FiXjqWDGMclcM2Q74d8ds+DQdf2qjl3NQ5gONAaQUZ/bpU+27faMZ1RhhijfWaHZ5xSXg3dwVg==)
+  # RUH 관련 UI 정보 수신 API (POST /api/ui-master) 의 Basic 인증 계정
+  ui-master:
+    api:
+      username: ui-master
+      password: ENC(RKm692H1m4naxFcRr0FvofGSbc6o7uQeLEPRfXNpD68UYQeIdf/VjpXFs7w/swOE3eWr5ssADZ6JG5ySNhhSYA==)
+  # 기존 노티 정보(P58 VIQMEL) 수신 API (POST /api/p58-viqmel) 의 Basic 인증 계정
+  p58-viqmel:
+    api:
+      username: p58-viqmel
+      password: ENC(OO/UihlDjvIzl8+1GpsQVWQGg7ONzziN6ahJx3g5hwVR0xmYPTsKAsZ7W5WRW6fnWE5LBPIre0kA2SX70wxYXg==)
   # 장비 반영 배치 (scheduler/MainDbScheduler, 2시간마다 30분에 SOURCE → CFRM). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
   operation:
     # 724 CSE List 배정표 생성 배치 (scheduler/DispatchScheduler, 5분마다 오늘 배정표가 없으면 앞의 마지막 배정표를 복사). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y

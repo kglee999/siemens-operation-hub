@@ -3,7 +3,7 @@
 
 <!-- 52시간 CATSDB 원천 데이터 (siemens_catsdb): RPA 수신.
      CS Webtool TestRpaMapper.xml (deleteCatsDb, insertCatsDb) 을 옮긴 것 -->
-<mapper namespace="com.operation.hub.domain.workHours.mapper.CatsDbMapper">
+<mapper namespace="com.operation.hub.api.mapper.CatsDbMapper">
 
     <!-- 작업날짜가 기간 안인 행 삭제 -->
     <delete id="deleteByWorkdate" parameterType="map">

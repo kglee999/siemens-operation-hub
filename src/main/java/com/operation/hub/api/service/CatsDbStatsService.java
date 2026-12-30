@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours.service;
+package com.operation.hub.api.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.operation.hub.domain.workHours.mapper.CatsDbStatsMapper;
+import com.operation.hub.api.mapper.CatsDbStatsMapper;
 import com.operation.hub.enums.CatsDbType;
 import com.operation.hub.model.batch.CatsDb;
 import com.operation.hub.model.batch.CatsDbStats;

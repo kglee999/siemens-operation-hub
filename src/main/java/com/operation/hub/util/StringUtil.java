@@ -25,6 +25,14 @@ public final class StringUtil {
         return value != null && value.length() > max ? value.substring(0, max) : value;
     }
 
+    // 앞뒤 공백과 앞에 채운 0 제거 (SAP 번호: 000000001037558130 → 1037558130). 0 뿐이면 빈 문자열, null 은 그대로
+    public static String removeLeadingZeros(String value) {
+        if (value == null) return null;
+
+        String trimmed = value.trim();
+        return StringUtils.trimLeadingCharacter(trimmed, '0');
+    }
+
     // snake_case → camelCase (DB 컬럼명 → 필드명: cse1_no → cse1No)
     public static String toCamelCase(String value) {
         StringBuilder sb = new StringBuilder();

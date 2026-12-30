@@ -27,7 +27,7 @@ import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.common.service.BatchLogService;
 import com.operation.hub.enums.BatchType;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.domain.workHours.service.CatsDbStatsService;
+import com.operation.hub.api.service.CatsDbStatsService;
 import com.operation.hub.model.batch.BatchJob;
 import com.operation.hub.model.batch.BatchLog;
 

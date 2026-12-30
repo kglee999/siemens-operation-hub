@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours.mapper;
+package com.operation.hub.api.mapper;
 
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -7,7 +7,7 @@ import com.operation.hub.model.batch.CatsDb;
 import com.operation.hub.model.batch.CatsDbStats;
 
 /**
- * 52시간 가공정보 (siemens_catsdb_stats). SQL 은 mybatis/mapper/workHours/CatsDbStatsMapper.xml
+ * 52시간 가공정보 (siemens_catsdb_stats). SQL 은 mybatis/mapper/api/CatsDbStatsMapper.xml
  * CS Webtool 의 WorkingDao 중 근무시간 계산 부분.
  */
 @Mapper

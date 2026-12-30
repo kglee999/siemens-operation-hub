@@ -1,4 +1,4 @@
-package com.operation.hub.domain.snowflake;
+package com.operation.hub.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -20,9 +20,9 @@ import org.mockito.ArgumentCaptor;
 
 import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
+import com.operation.hub.api.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
-import com.operation.hub.domain.snowflake.service.MainDbService;
+import com.operation.hub.api.service.MainDbService;
 import com.operation.hub.exception.BusinessException;
 
 // 장비 수신 (MainDbService.insertSource): 건수 제한, 500 건씩 나눠 등록, 잘못된 목록이면 SOURCE 를 지우지 않는지 확인한다 (DB 없이)

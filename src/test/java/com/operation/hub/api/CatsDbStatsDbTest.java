@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours;
+package com.operation.hub.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.atLeastOnce;
@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.common.service.BatchLogService;
-import com.operation.hub.domain.workHours.service.CatsDbService;
+import com.operation.hub.api.service.CatsDbService;
 import com.operation.hub.model.batch.BatchLog;
 import com.operation.hub.model.batch.CatsDb;
 import com.operation.hub.model.batch.CatsDbSaveRequest;

@@ -1,4 +1,4 @@
-package com.operation.hub.domain.snowflake.service;
+package com.operation.hub.api.service;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import org.springframework.util.CollectionUtils;
 
 import com.operation.hub.util.StringUtil;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
+import com.operation.hub.api.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.MainDbChangeLog;
 

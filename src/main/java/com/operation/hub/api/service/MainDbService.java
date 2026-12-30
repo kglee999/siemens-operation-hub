@@ -1,4 +1,4 @@
-package com.operation.hub.domain.snowflake.service;
+package com.operation.hub.api.service;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,7 +12,7 @@ import org.springframework.util.StringUtils;
 import com.operation.hub.common.service.BatchJobService;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.JobType;
-import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
+import com.operation.hub.api.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.exception.BusinessException;
 

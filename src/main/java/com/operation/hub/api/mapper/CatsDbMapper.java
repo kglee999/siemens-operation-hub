@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours.mapper;
+package com.operation.hub.api.mapper;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import com.operation.hub.model.batch.CatsDb;
 
 /**
- * 52시간 CATSDB 원천 데이터 (siemens_catsdb). SQL 은 mybatis/mapper/workHours/CatsDbMapper.xml
+ * 52시간 CATSDB 원천 데이터 (siemens_catsdb). SQL 은 mybatis/mapper/api/CatsDbMapper.xml
  * CS Webtool 의 TestRpaDao (deleteCatsDb, insertCatsDb).
  */
 @Mapper

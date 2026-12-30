@@ -1,4 +1,4 @@
-package com.operation.hub.domain.snowflake.mapper;
+package com.operation.hub.api.mapper;
 
 import java.util.List;
 
@@ -9,7 +9,7 @@ import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.MainDbChangeLog;
 
 /**
- * 장비 정보. SQL 은 mybatis/mapper/snowflake/MainDbMapper.xml
+ * 장비 정보. SQL 은 mybatis/mapper/api/MainDbMapper.xml
  * SOURCE (siemens_main_db_source): Snowflake 가 보낸 전체 목록 그대로. CFRM (siemens_main_db_cfrm): SOURCE 를 배치가 반영한 확정 장비 정보.
  * CS Webtool 의 OpMainDbDao (수신 부분) + OpMainDbSyncDao.
  */

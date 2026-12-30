@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours;
+package com.operation.hub.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -20,8 +20,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.operation.hub.domain.workHours.mapper.CatsDbStatsMapper;
-import com.operation.hub.domain.workHours.service.CatsDbStatsService;
+import com.operation.hub.api.mapper.CatsDbStatsMapper;
+import com.operation.hub.api.service.CatsDbStatsService;
 import com.operation.hub.enums.CatsDbType;
 import com.operation.hub.model.batch.CatsDb;
 import com.operation.hub.model.batch.CatsDbStats;

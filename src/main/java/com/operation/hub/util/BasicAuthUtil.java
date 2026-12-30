@@ -8,7 +8,7 @@ import org.springframework.util.StringUtils;
 
 /**
  * 외부 시스템이 부르는 API (/api/**) 의 Basic 인증 확인.
- * 헤더 "Authorization: Basic base64(username:password)" 를 설정의 계정과 비교한다 (SnowflakeApiController, CatsDbApiController).
+ * 헤더 "Authorization: Basic base64(username:password)" 를 설정의 계정과 비교한다 (api/controller 의 수신 API 들).
  */
 public final class BasicAuthUtil {
 

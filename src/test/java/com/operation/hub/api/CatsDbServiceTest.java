@@ -1,4 +1,4 @@
-package com.operation.hub.domain.workHours;
+package com.operation.hub.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,8 +22,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 
 import com.operation.hub.common.service.BatchJobService;
-import com.operation.hub.domain.workHours.mapper.CatsDbMapper;
-import com.operation.hub.domain.workHours.service.CatsDbService;
+import com.operation.hub.api.mapper.CatsDbMapper;
+import com.operation.hub.api.service.CatsDbService;
 import com.operation.hub.enums.JobType;
 import com.operation.hub.exception.BusinessException;
 import com.operation.hub.model.batch.CatsDb;

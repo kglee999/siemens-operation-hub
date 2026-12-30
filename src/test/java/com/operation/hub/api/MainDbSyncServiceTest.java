@@ -1,4 +1,4 @@
-package com.operation.hub.domain.snowflake;
+package com.operation.hub.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,10 +15,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import com.operation.hub.domain.snowflake.mapper.MainDbMapper;
+import com.operation.hub.api.mapper.MainDbMapper;
 import com.operation.hub.model.batch.MainDb;
 import com.operation.hub.model.batch.MainDbChangeLog;
-import com.operation.hub.domain.snowflake.service.MainDbSyncService;
+import com.operation.hub.api.service.MainDbSyncService;
 
 // 장비 반영 배치 (MainDbSyncService): SOURCE 와 CFRM 을 비교해 추가 / 수정 / 삭제를 매퍼에 넘기는지 확인한다 (DB 없이)
 @DisplayName("장비 반영 배치")

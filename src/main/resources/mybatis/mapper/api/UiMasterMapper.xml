@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- RUH 관련 UI 정보 수신 (siemens_ui_master) -->
+<mapper namespace="com.operation.hub.api.mapper.UiMasterMapper">
+
+    <!-- 전체 삭제. truncate 는 롤백되지 않으므로 delete 를 쓴다 -->
+    <delete id="deleteAll">
+        delete from siemens_ui_master
+    </delete>
+
+    <!-- 여러 행 등록 -->
+    <insert id="insert" parameterType="map">
+        insert into siemens_ui_master
+            (ui_number, serial_no, equipment_no, ui_status, notification_no, ui_title)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.uiNumber}, #{item.serialNo}, #{item.equipmentNo}, #{item.uiStatus}, #{item.notificationNo}, #{item.uiTitle})
+        </foreach>
+    </insert>
+</mapper>

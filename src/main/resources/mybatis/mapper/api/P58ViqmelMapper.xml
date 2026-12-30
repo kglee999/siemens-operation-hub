@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 기존 노티 정보(P58 VIQMEL) 수신 (siemens_p58_viqmel) -->
+<mapper namespace="com.operation.hub.api.mapper.P58ViqmelMapper">
+
+    <!-- 전체 삭제. truncate 는 롤백되지 않으므로 delete 를 쓴다 -->
+    <delete id="deleteAll">
+        delete from siemens_p58_viqmel
+    </delete>
+
+    <!-- 여러 행 등록 -->
+    <insert id="insert" parameterType="map">
+        insert into siemens_p58_viqmel
+            (notification_no, equipment_no, serial_no, description, creation_date)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.notificationNo}, #{item.equipmentNo}, #{item.serialNo}, #{item.description}, #{item.creationDate})
+        </foreach>
+    </insert>
+</mapper>
