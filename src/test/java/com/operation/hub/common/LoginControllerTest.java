@@ -1,5 +1,6 @@
 package com.operation.hub.common;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
@@ -22,11 +23,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.FormLoginRequestBuilder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.config.SecurityConfig;
@@ -116,17 +119,34 @@ class LoginControllerTest {
 
     // 세션 목록은 테스트끼리 공유되므로 다른 테스트가 쓰지 않는 사번으로 확인한다
     @Test
-    @DisplayName("한 사번은 한 곳에서만 로그인된다: 이미 로그인 중이면 다음 로그인은 로그인 화면으로 (maxSessionsPreventsLogin)")
-    void secondLoginIsBlocked() throws Exception {
+    @DisplayName("한 사번은 한 곳에서만 로그인된다: 다른 곳에서 로그인하면 먼저 로그인한 세션이 끊긴다 (화면은 로그인 화면으로, ajax 는 401)")
+    void secondLoginExpiresFirst() throws Exception {
         given(loginMapper.findByPernr("2025009")).willReturn(user("2025009", "BAS"));
 
-        mockMvc.perform(loginForm("2025009", "any"))
-            .andExpect(redirectedUrl("/"))
-            .andExpect(authenticated());
+        MockHttpSession first = loginSession("2025009");
+        MockHttpSession second = loginSession("2025009");
 
-        mockMvc.perform(loginForm("2025009", "any"))
-            .andExpect(redirectedUrl("/user/login?error=LOGIN_NOT_MATCH"))
-            .andExpect(unauthenticated());
+        mockMvc.perform(get("/user/login").session(first))
+            .andExpect(redirectedUrl("/user/login"));
+        assertThat(first.isInvalid()).isTrue();
+
+        // 나중에 로그인한 세션은 그대로다 (로그인한 사용자가 로그인 화면을 열면 첫 화면으로 간다)
+        mockMvc.perform(get("/user/login").session(second))
+            .andExpect(redirectedUrl("/"));
+
+        loginSession("2025009");
+        mockMvc.perform(get("/admin/hr-table/list").header("x-ajax-call", "true").session(second))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.message").value("UNAUTHORIZED"));
+    }
+
+    // 로그인하고 그 세션을 돌려준다
+    private MockHttpSession loginSession(String pernr) throws Exception {
+        MvcResult result = mockMvc.perform(loginForm(pernr, "any"))
+            .andExpect(redirectedUrl("/"))
+            .andExpect(authenticated())
+            .andReturn();
+        return (MockHttpSession) result.getRequest().getSession(false);
     }
 
     @Test

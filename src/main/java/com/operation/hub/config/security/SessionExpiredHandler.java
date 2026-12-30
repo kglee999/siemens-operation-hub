@@ -15,6 +15,8 @@ import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.InvalidCsrfTokenException;
 import org.springframework.security.web.csrf.MissingCsrfTokenException;
+import org.springframework.security.web.session.SessionInformationExpiredEvent;
+import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -22,7 +24,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 // 세션 만료 처리
-public class SessionExpiredHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
+public class SessionExpiredHandler implements AuthenticationEntryPoint, AccessDeniedHandler, SessionInformationExpiredStrategy {
 
     public static final String AJAX_HEADER = "x-ajax-call";
 
@@ -32,10 +34,12 @@ public class SessionExpiredHandler implements AuthenticationEntryPoint, AccessDe
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    private final String loginUrl;
     private final AuthenticationEntryPoint loginRedirect;
     private final AccessDeniedHandler defaultDenied = new AccessDeniedHandlerImpl();
 
     public SessionExpiredHandler(String loginUrl) {
+        this.loginUrl = loginUrl;
         this.loginRedirect = new LoginUrlAuthenticationEntryPoint(loginUrl);
     }
 
@@ -62,6 +66,19 @@ public class SessionExpiredHandler implements AuthenticationEntryPoint, AccessDe
             write(response, HttpStatus.FORBIDDEN, ServiceResult.FORBIDDEN, INVALID_CSRF);
         } else {
             write(response, HttpStatus.FORBIDDEN, ServiceResult.FORBIDDEN, FORBIDDEN);
+        }
+    }
+
+    // 같은 사번이 다른 곳에서 로그인해 끊긴 세션으로 요청했을 때
+    @Override
+    public void onExpiredSessionDetected(SessionInformationExpiredEvent event) throws IOException {
+        HttpServletRequest request = event.getRequest();
+        HttpServletResponse response = event.getResponse();
+
+        if (isAjax(request)) {
+            write(response, HttpStatus.UNAUTHORIZED, ServiceResult.UNAUTHORIZED, SESSION_EXPIRED);
+        } else {
+            response.sendRedirect(request.getContextPath() + loginUrl);
         }
     }
 

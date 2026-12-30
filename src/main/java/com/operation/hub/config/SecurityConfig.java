@@ -71,11 +71,11 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(new SessionExpiredHandler(LOGIN_URL))
                 .accessDeniedHandler(new SessionExpiredHandler(LOGIN_URL)))
-            // SESSION MANAGEMENT
+            // SESSION MANAGEMENT: 한 사번은 한 곳에서만 로그인된다. 다른 곳에서 로그인하면 먼저 로그인한 세션이 끊긴다
             .sessionManagement(session -> session
                 .maximumSessions(1)
-                .maxSessionsPreventsLogin(true)
-                .expiredUrl(LOGIN_URL))
+                .maxSessionsPreventsLogin(false)
+                .expiredSessionStrategy(new SessionExpiredHandler(LOGIN_URL)))
             // HEADER 설정 ( CSP )
             .headers(headers -> {
                 headers

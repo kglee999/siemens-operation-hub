@@ -114,7 +114,7 @@ public class LoginVO implements UserDetails {
     }
 
     // 동시 세션 수 제한(SessionRegistry)은 principal 을 equals / hashCode 로 비교해 같은 사용자를 찾는다.
-    // 없으면 로그인할 때마다 다른 사용자로 보여 maximumSessions / maxSessionsPreventsLogin 이 동작하지 않는다
+    // 없으면 로그인할 때마다 다른 사용자로 보여 maximumSessions 가 동작하지 않는다
     @Override
     public boolean equals(Object o) {
         return o instanceof LoginVO other && Objects.equals(pernr, other.pernr);
