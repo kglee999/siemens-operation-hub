@@ -79,6 +79,24 @@ class MainDbSyncServiceTest {
     }
 
     @Test
+    @DisplayName("이미 등록된 장비에 SRS Connection Level 이 들어오면 CFRM 을 수정하고 이력을 남긴다")
+    @SuppressWarnings("unchecked")
+    void srsConnectionLevel() {
+        MainDb source = equipment("E1", "홍길동", "02");
+        source.setSrsConnectionLevel("Level 1");
+        given(mainDbMapper.findSourceList()).willReturn(List.of(source));
+        given(mainDbMapper.findCfrmList()).willReturn(List.of(equipment("E1", "홍길동", "02")));
+        given(mainDbMapper.updateCfrm(any())).willReturn(1);
+
+        assertThat(service.sync("BATCH")).isEqualTo("SOURCE: 1건, CFRM: 1건 → 추가: 0건, 수정: 1건(변경 컬럼 1개), 삭제: 0건");
+
+        ArgumentCaptor<List<MainDbChangeLog>> logs = ArgumentCaptor.forClass(List.class);
+        verify(mainDbMapper).insertChangeLog(logs.capture());
+        assertThat(logs.getValue().get(0).getColumnName()).isEqualTo("srs_connection_level");
+        assertThat(logs.getValue().get(0).getNewValue()).isEqualTo("Level 1");
+    }
+
+    @Test
     @DisplayName("첫 반영 (CFRM 비어 있음): 전부 추가만 하고 삭제 / 수정 / 이력은 없다")
     @SuppressWarnings("unchecked")
     void firstSync() {

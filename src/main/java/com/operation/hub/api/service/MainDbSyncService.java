@@ -35,7 +35,8 @@ public class MainDbSyncService {
     // 수정 체크 / 변경 이력 / 수정 반영 대상 컬럼 (equipment_no 는 키이므로 제외). 컬럼을 바꾸면 MainDbMapper.xml 의 updateCfrm 도 함께 수정한다.
     static final List<String> COLUMNS = List.of(
             "equipment_name", "serial_no", "material_no", "country", "cse1", "cse1_no", "cse2", "cse2_no", "end_user_no",
-            "active", "service_by", "area", "func_loc", "bl", "bl_sub", "cs_region", "contract_status");
+            "active", "service_by", "area", "func_loc", "bl", "bl_sub", "cs_region", "contract_status",
+            "srs_connection_level");
     // 변경 이력 변경 경로
     private static final String CHANGE_SOURCE = JobType.SNOW_FLAKE.getCode();
     // 비교 대상 필드 (COLUMNS 의 DB 컬럼명 → MainDb 의 camelCase 필드)

@@ -73,21 +73,24 @@ class MainDbSchedulerDbTest {
         assertThat(batchJobMapper.findJobListByType(JobType.SNOW_FLAKE.getCode())).isEmpty();
         Integer logBefore = jdbcTemplate.queryForObject("select count(*) from siemens_main_db_change_log", Integer.class);
 
-        // 2차 수신: T1 그대로, T2 cse1 변경, T3 없음(삭제), T4 추가
+        // 2차 수신: T1 SRS Connection Level 추가, T2 cse1 변경, T3 없음(삭제), T4 추가
+        MainDb srsChanged = equipment("ZZTEST-1", "홍길동");
+        srsChanged.setSrsConnectionLevel("Level 1");
         mainDbService.insertSource(new ArrayList<>(List.of(
-            equipment("ZZTEST-1", "홍길동"), equipment("ZZTEST-2", "이영희"), equipment("ZZTEST-4", "최민호"))), "SNOWFLAKE");
+            srsChanged, equipment("ZZTEST-2", "이영희"), equipment("ZZTEST-4", "최민호"))), "SNOWFLAKE");
         assertThat(batchJobMapper.findJobListByType(JobType.SNOW_FLAKE.getCode())).hasSize(1);
 
         scheduler.run();
 
         Map<String, MainDb> second = cfrmMap();
         assertThat(second).containsOnlyKeys("ZZTEST-1", "ZZTEST-2", "ZZTEST-4");
+        assertThat(second.get("ZZTEST-1").getSrsConnectionLevel()).isEqualTo("Level 1");
         assertThat(second.get("ZZTEST-2").getCse1()).isEqualTo("이영희");
         assertThat(second.get("ZZTEST-4").getCse1()).isEqualTo("최민호");
 
-        // 수정 이력: T2 의 cse1 한 건
+        // 수정 이력: T1 의 srs_connection_level, T2 의 cse1
         Integer logAfter = jdbcTemplate.queryForObject("select count(*) from siemens_main_db_change_log", Integer.class);
-        assertThat(logAfter - logBefore).isEqualTo(1);
+        assertThat(logAfter - logBefore).isEqualTo(2);
         Map<String, Object> changeLog = jdbcTemplate.queryForMap(
             "select * from siemens_main_db_change_log where equipment_no = 'ZZTEST-2' order by idx desc limit 1");
         System.out.println("change_log: " + changeLog);

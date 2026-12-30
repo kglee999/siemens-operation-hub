@@ -57,7 +57,8 @@ class SnowflakeControllerTest {
     private static String row(String equipmentNo, String serialNo) {
         return """
             { "Equipment No": "%s", "Equipment Name": "SOMATOM Force", "Serial No": "%s", "Material No": "10430000",
-              "1st CSE": "홍길동", "BL": "D&A", "Maint Start Date": "20260101", "Warr Start Date": "20250101" }
+              "1st CSE": "홍길동", "BL": "D&A", "Maint Start Date": "20260101", "Warr Start Date": "20250101",
+              "SRS Connection Level": "Level 1" }
             """.formatted(equipmentNo, serialNo);
     }
 
@@ -97,6 +98,7 @@ class SnowflakeControllerTest {
         assertThat(saved.get(0).getWarrStartDate()).isEqualTo("20260101");
         assertThat(saved.get(0).getMaintStartDate()).isEqualTo("20250101");
         assertThat(saved.get(0).getCse1()).isEqualTo("홍길동");
+        assertThat(saved.get(0).getSrsConnectionLevel()).isEqualTo("Level 1");
         // 보낸 글자 그대로 저장한다
         assertThat(saved.get(0).getBl()).isEqualTo("D&A");
 

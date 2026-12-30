@@ -133,6 +133,9 @@ public class MainDb {
     @JsonProperty("VIP")
     private String vip;
 
+    @JsonProperty("SRS Connection Level")
+    private String srsConnectionLevel;
+
     // 등록일
     private LocalDateTime createdAt;
     // 등록자

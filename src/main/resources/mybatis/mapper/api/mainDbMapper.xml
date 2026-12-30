@@ -13,7 +13,7 @@
       , application_by, application_type, area, func_loc, bl, bl_sub, cs_region
       , contract_status, contract_type1, end_user_floc, end_user_floc_kr, eos_date
       , iso_in_house_demo, inst_noti_ihot, inst_noti_sint, mc_pm_qm_freq
-      , maint_start_date, maint_end_date, project_no, ssm, vip
+      , maint_start_date, maint_end_date, project_no, ssm, vip, srs_connection_level
     </sql>
 
     <!-- foreach item 의 값 (columns 와 같은 순서) -->
@@ -24,7 +24,7 @@
       , #{item.applicationBy}, #{item.applicationType}, #{item.area}, #{item.funcLoc}, #{item.bl}, #{item.blSub}, #{item.csRegion}
       , #{item.contractStatus}, #{item.contractType1}, #{item.endUserFloc}, #{item.endUserFlocKr}, #{item.eosDate}
       , #{item.isoInHouseDemo}, #{item.instNotiIhot}, #{item.instNotiSint}, #{item.mcPmQmFreq}
-      , #{item.maintStartDate}, #{item.maintEndDate}, #{item.projectNo}, #{item.ssm}, #{item.vip}
+      , #{item.maintStartDate}, #{item.maintEndDate}, #{item.projectNo}, #{item.ssm}, #{item.vip}, #{item.srsConnectionLevel}
     </sql>
 
     <!-- SOURCE 전체 삭제 -->
@@ -84,6 +84,7 @@
              , bl_sub = #{blSub}
              , cs_region = #{csRegion}
              , contract_status = #{contractStatus}
+             , srs_connection_level = #{srsConnectionLevel}
              , updated_at = now()
              , updated_by = #{updatedBy}
          where equipment_no = #{equipmentNo}

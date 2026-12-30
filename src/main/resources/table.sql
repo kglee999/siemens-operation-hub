@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_source (
     project_no        VARCHAR(50)  NULL COMMENT 'Project No',
     ssm               VARCHAR(10)  NULL COMMENT 'SSM',
     vip               CHAR(1)      NULL COMMENT 'VIP',
+    srs_connection_level VARCHAR(50) NULL COMMENT 'SRS Connection Level',
     created_at        DATETIME     NULL COMMENT '등록일',
     created_by        VARCHAR(100) NULL COMMENT '등록자'
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='장비정보';
@@ -147,6 +148,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm (
     project_no        VARCHAR(50)  NULL COMMENT 'Project No',
     ssm               VARCHAR(10)  NULL COMMENT 'SSM',
     vip               CHAR(1)      NULL COMMENT 'VIP',
+    srs_connection_level VARCHAR(50) NULL COMMENT 'SRS Connection Level',
     created_at        DATETIME     NULL COMMENT '등록일',
     created_by        VARCHAR(100) NULL COMMENT '등록자',
     updated_at        DATETIME     NULL COMMENT '수정일',
@@ -222,6 +224,7 @@ CREATE TABLE IF NOT EXISTS siemens_main_db_cfrm_del (
     project_no        VARCHAR(50)  NULL COMMENT 'Project No',
     ssm               VARCHAR(10)  NULL COMMENT 'SSM',
     vip               CHAR(1)      NULL COMMENT 'VIP',
+    srs_connection_level VARCHAR(50) NULL COMMENT 'SRS Connection Level',
     deleted_at        DATETIME     NULL COMMENT '삭제일',
     deleted_by        VARCHAR(100) NULL COMMENT '삭제자',
     PRIMARY KEY (idx),
