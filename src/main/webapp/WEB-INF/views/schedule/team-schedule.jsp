@@ -1,9 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Team Schedule (팀 스케쥴 관리) 퍼블. 샘플 데이터만 표시하는 정적 화면.
-     - Manager / Admin 권한만 접근. Manager 는 조회만, Admin 은 CSE/APP 을 대신해 등록·수정 (New Schedule 버튼, 행 클릭).
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+<%-- Team Schedule (팀 스케쥴 관리). 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
+     - Basic 은 접근할 수 없고 Advanced 는 조회만, Admin 은 CSE/APP 을 대신해 등록·수정 (New Schedule 버튼, 행 클릭).
      - 목록은 My Schedule 에서 등록된 스케쥴이며, 여기서 대신 등록·수정한 내용도 My Schedule 에 그대로 보인다.
      - 모든 열 제목에 엑셀 자동 필터 모양의 열 필터(siemens.dataTable 의 filter 옵션)가 붙는다. --%>
+<sec:authorize access="principal.isAdmin()" var="editable"/>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -70,20 +72,23 @@
 
     <div class="btn-row end ts-list-bar">
         <span class="ts-count">총 <strong id="tsCount">0</strong>건</span>
-        <%-- Admin 권한에만 표시 --%>
-        <button type="button" class="btn btn-success" id="btnNew">New Schedule</button>
+        <c:if test="${editable}">
+            <button type="button" class="btn btn-success" id="btnNew">New Schedule</button>
+        </c:if>
     </div>
     <div class="x_panel">
         <div class="x_content">
             <div class="ts-table-wrap">
-                <table class="table table-striped jambo_table ts-table" id="tableList"></table>
+                <table class="table table-striped jambo_table ts-table" id="tableList" data-editable="${editable}"></table>
             </div>
         </div>
     </div>
 
-    <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp">
-        <jsp:param name="team" value="Y"/>
-    </jsp:include>
+    <c:if test="${editable}">
+        <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp">
+            <jsp:param name="team" value="Y"/>
+        </jsp:include>
+    </c:if>
     </main>
 </div>
 <script>
@@ -108,10 +113,12 @@
         }
 
         const form = document.getElementById('search-form');
+        // Admin 만 등록 / 수정할 수 있다
+        const editable = document.getElementById('tableList').dataset.editable === 'true';
 
         // ----- 목록: 페이징 없이 세로 스크롤. 모든 열에 열 필터 -----
         const table = siemens.dataTable('#tableList', {
-            url: '/sample/data/schedule-all',
+            url: '/schedule/team/list',
             count: '#tsCount',
             scroll: 560,
             filter: true,
@@ -120,7 +127,7 @@
                 return ELLIPSIS[c[0]] ? c.concat({ className: 'ms-ellipsis', ellipsis: true }) : c;
             }),
             // 행을 누르면 수정 (Admin)
-            onRowClick: function (r) { scheduleModal.open(r); }
+            onRowClick: editable ? function (r) { scheduleModal.open(r); } : null
         });
 
         // 최근 날짜부터 다시 그린다
@@ -164,6 +171,7 @@
         load();
 
         // ----- 등록 / 수정 / 삭제 (Admin) -----
+        if (!editable) return;
         document.getElementById('btnNew').addEventListener('click', function () { scheduleModal.open({ date: form.elements.dateTo.value || siemens.util.today('yyyy-MM-dd') }); });
         // 샘플은 화면의 목록만 바꾼다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
         scheduleModal.onSave = function (r, isNew) {

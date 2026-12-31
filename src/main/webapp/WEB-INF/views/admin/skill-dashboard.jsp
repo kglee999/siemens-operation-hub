@@ -1,11 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- Skill Dashboard 퍼블 (시안 기준): 필터 카드 8개(슬라이서) + Skill 목록. 샘플 데이터만 표시하는 정적 화면.
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+<%-- Skill Dashboard (시안 기준): 필터 카드 8개(슬라이서) + Skill 목록. 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
      - 대상: HR Table 의 Team 이 CSE / APP / RSC 인 직원 × 대상 장비(Material No) 전체. 하루 1번 갱신.
      - Factory Trained: 교육 이수 여부 (Yes / No, 자동 계산).
      - RBD: Advanced / Admin 만 입력. Factory Trained 가 No 인 행만 입력 가능 (YYY ~ NNN 8가지). Yes 가 되면 값이 지워진다.
      - Dispatch: Advanced / Admin 만 입력 (Yes / No).
      - Approver: HR Table 의 Manager. --%>
+<sec:authorize access="principal.isAdvanced()" var="editable"/>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -95,7 +97,7 @@
 
         <div class="x_panel">
             <div class="x_content">
-                <table class="table table-striped jambo_table text-nowrap" id="skillList"></table>
+                <table class="table table-striped jambo_table text-nowrap" id="skillList" data-editable="${editable}"></table>
             </div>
         </div>
     </main>
@@ -108,11 +110,13 @@
 
         const form = document.getElementById('searchForm');
 
+        // RBD / Dispatch 는 Advanced 이상만 입력한다. Basic 은 값만 보인다
+        const editable = document.getElementById('skillList').dataset.editable === 'true';
         const rbdSelect = siemens.dataTable.render.select(RBD, { label: 'RBD', field: 'rbd', blank: true });
 
         // 직원마다 대상 장비 전체가 한 줄씩 온다
         const table = siemens.dataTable('#skillList', {
-            url: '/sample/data/skill',
+            url: '/admin/skill-dashboard/list',
             columns: [
                 ['name', 'Name(KR)'],
                 ['pernr', 'Personnel No'],
@@ -123,8 +127,12 @@
                 ['matNo', 'Material No'],
                 ['trained', 'Factory Trained'],
                 // RBD 는 Factory Trained 가 No 인 행만 입력
-                ['rbd', 'RBD', { className: 'skill-edit', render: function (v, type, r) { return r.trained === 'No' ? rbdSelect(v, type, r) : ''; } }],
-                ['dispatch', 'Dispatch', { className: 'skill-edit', select: ['Yes', 'No'] }],
+                ['rbd', 'RBD', { className: 'skill-edit', render: function (v, type, r) {
+                    if (r.trained !== 'No') return '';
+                    if (editable) return rbdSelect(v, type, r);
+                    return type === 'display' ? siemens.util.escapeHtml(v) : v;
+                } }],
+                ['dispatch', 'Dispatch', editable ? { className: 'skill-edit', select: ['Yes', 'No'] } : { className: 'skill-edit' }],
                 ['approver', 'Approver']
             ],
             // RBD / Dispatch 입력 (Advanced, Admin)

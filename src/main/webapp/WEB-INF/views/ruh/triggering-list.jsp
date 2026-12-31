@@ -1,9 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- RUH Triggering List 퍼블. 샘플 데이터만 표시하는 정적 화면.
+<%-- RUH Triggering List. 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
      - Advanced / Admin 만 열람. RUH Triggering 에서 요청된 건이 모두 넘어온다 (최대 5년 보관).
      - 조회 월(접수일 기준) + 메인 필터: Team, Region, Modality (시안 기준). 나머지 열은 열 제목의 ▼ 필터.
-     - Admin 만 Admin Check(처리 전 / 확인중 / 완료)를 바꿀 수 있고, '완료'로 바꾸면 요청자에게 완료 메일이 발송된다 (서버 처리). --%>
+     - Advanced / Admin 이 Admin Check(처리 전 / 확인중 / 완료)를 바꿀 수 있고, '완료'로 바꾸면 요청자에게 완료 메일이 발송된다 (서버 처리). --%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -97,7 +97,7 @@
 
         // ----- 목록. Admin Check 만 Admin 이 바꿀 수 있다 -----
         const table = siemens.dataTable('#tableList', {
-            url: '/sample/data/ruh-triggering',
+            url: '/ruh/triggering-list/list',
             count: '#listCount',
             scroll: 560,
             filter: true,

@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- CSE Dispatch > Available CSE Search 퍼블. 샘플 데이터로만 동작하는 정적 화면. 화면 구성은 724 CSE Dispatch 와 같다.
+<%-- CSE Dispatch > Available CSE Search. 임시 데이터로 동작하고 저장은 아직 구현하지 않았다. 화면 구성은 724 CSE Dispatch 와 같다.
      순서: Visit Date + 장비(Functional Location 또는 Serial No) 검색 → 배정 가능한 CSE 목록 → Service (Noti) / Dispatch / 불가사유 입력 → 저장.
      - 배정 가능한 CSE: 장비의 Area 로 찾은 Region / Sub Region 과 Material No 가 같고, Skill Dashboard 의 Dispatch 가 Yes 이며, PM/TS 가 PM 또는 TS 인 사람.
      - 저장하면 입력한 줄만 Dispatch History 로 넘어간다 (서버 처리). --%>
@@ -114,7 +114,7 @@
 
         // ----- Available CSE List. Dispatch 는 Service (Noti) 를 입력해야, 불가사유는 Dispatch 가 '불가' 일 때만 입력 -----
         const table = siemens.dataTable('#cse-list', {
-            url: '/sample/data/dispatch-cse',
+            url: '/dispatch/cse/list',
             paging: false,
             empty: '장비를 검색하면 배정 가능한 CSE가 표시됩니다.',
             columns: [

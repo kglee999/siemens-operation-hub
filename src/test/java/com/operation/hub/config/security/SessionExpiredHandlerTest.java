@@ -73,7 +73,7 @@ class SessionExpiredHandlerTest {
 
     @Test
     void 세션은_있는데_CSRF_토큰이_틀린_ajax_는_403_이고_새로고침을_안내한다() throws Exception {
-        mvc.perform(post("/sample/data/home").header("x-ajax-call", "true").with(csrf().useInvalidToken()))
+        mvc.perform(post("/admin/pmts/list").header("x-ajax-call", "true").with(csrf().useInvalidToken()))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.result").value(false))
             .andExpect(jsonPath("$.message").value("FORBIDDEN"))
@@ -83,7 +83,7 @@ class SessionExpiredHandlerTest {
     /** 실제 필터 체인: 세션이 만료되어 CSRF 토큰이 없는 ajax POST 는 403 이 아니라 401 */
     @Test
     void 세션이_없는_ajax_POST_는_401_이다() throws Exception {
-        mvc.perform(post("/sample/data/home").header("x-ajax-call", "true"))
+        mvc.perform(post("/admin/pmts/list").header("x-ajax-call", "true"))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.result").value(false))
             .andExpect(jsonPath("$.message").value("UNAUTHORIZED"))
@@ -94,7 +94,7 @@ class SessionExpiredHandlerTest {
     @Test
     @WithMockUser(roles = "BASIC")
     void 세션이_있는_ajax_POST_는_막지_않는다() throws Exception {
-        int status = mvc.perform(post("/sample/data/home").header("x-ajax-call", "true").with(csrf()))
+        int status = mvc.perform(post("/admin/pmts/list").header("x-ajax-call", "true").with(csrf()))
             .andReturn().getResponse().getStatus();
 
         assertThat(status).isNotIn(401, 403);

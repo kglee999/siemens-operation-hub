@@ -1,10 +1,12 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- SK Request List (서비스키 요청 관리) 퍼블. 샘플 데이터만 표시하는 정적 화면.
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags" %>
+<%-- SK Request List (서비스키 요청 관리). 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
      - Advanced / Admin 만 열람. SK Request 에서 요청된 건이 모두 넘어온다 (월 단위 조회, 최대 5년 보관).
      - 메인 필터: Team, Company, Functional Location, Serial No, 발행여부. 나머지 열은 열 제목의 ▼ 필터.
      - Admin 만 발행여부를 바꿀 수 있고(그 외 항목은 수정 불가), 바꾼 값은 SK Request 에도 반영된다.
      - SK Request 보다 Service by / Application by / Warr End Date / Maint End Date 가 더 보인다. --%>
+<sec:authorize access="principal.isAdmin()" var="editable"/>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -89,7 +91,7 @@
     </div>
     <div class="x_panel">
         <div class="x_content">
-            <table class="table table-striped jambo_table" id="tableList"></table>
+            <table class="table table-striped jambo_table" id="tableList" data-editable="${editable}"></table>
         </div>
     </div>
     </main>
@@ -104,8 +106,9 @@
         const baseMonth = document.getElementById('baseMonth');
 
         // ----- 목록. 발행여부만 Admin 이 바꿀 수 있다 -----
+        const editable = document.getElementById('tableList').dataset.editable === 'true';
         const table = siemens.dataTable('#tableList', {
-            url: '/sample/data/sk-request',
+            url: '/service-key/request-list/list',
             count: '#listCount',
             scroll: 560,
             filter: true,
@@ -116,7 +119,7 @@
                 ['fl', 'Functional Location'], ['sn', 'Serial No'], ['active', 'Active'], ['serviceBy', 'Service by'],
                 ['appBy', 'Application by'], ['contract', 'Contract Status'], ['dongle', 'Dongle ID'],
                 ['warrEnd', 'Warr End Date'], ['maintEnd', 'Maint End Date'],
-                ['status', '발행여부', { className: 'req-state', select: STATUS }]
+                ['status', '발행여부', editable ? { className: 'req-state', select: STATUS } : { className: 'req-state' }]
             ],
             // 발행여부 변경 (샘플은 화면의 값만 바꾼다)
             onEdit: function () { siemens.alert('발행여부를 변경했습니다.'); }

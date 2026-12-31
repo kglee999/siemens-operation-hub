@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- SK Request (서비스키 요청) 퍼블. 샘플 데이터만 표시하는 정적 화면.
+<%-- SK Request (서비스키 요청). 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
      - 자신과 Team / Company / Modality 가 같은 직원의 요청 목록을 월 단위로 보여 준다 (최근 요청 순, 최대 5년 보관).
      - New Request: SK Type → Level → BL → 장비 선택 → Dongle ID → 최종 확인 → 저장 (발행여부는 '발행 전').
      - 발행여부는 SK Request List 에서 Admin 이 바꾸며 여기서는 조회만 한다.
@@ -132,7 +132,7 @@
 
         // ----- 목록: 조회 월의 요청, 최근 순 -----
         const table = siemens.dataTable('#tableList', {
-            url: '/sample/data/sk-request',
+            url: '/service-key/request/list',
             count: '#listCount',
             scroll: 560,
             filter: true,

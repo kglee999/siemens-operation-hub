@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- CSE Dispatch > Dispatch History 퍼블. 샘플 데이터만 표시하는 정적 화면.
+<%-- CSE Dispatch > Dispatch History. 목록은 임시 데이터이고 저장은 아직 구현하지 않았다.
      - Available CSE Search 에서 저장한 건이 쌓인다. 월 단위 조회, 모든 열은 열 제목의 ▼ 로 거른다.
      - 삭제는 없다. 행을 누르면 수정 팝업이 열린다 (Overtime / Working Hours / Office Hours 는 저장한 때의 값이라 고칠 수 없다). --%>
 <!DOCTYPE html>
@@ -102,7 +102,7 @@
         let valid = {};       // 팝업의 마지막으로 맞았던 장비 / CSE 값
 
         const table = siemens.dataTable('#history-list', {
-            url: '/sample/data/dispatch-cse-history',
+            url: '/dispatch/history/list',
             count: '#history-count',
             scroll: 560,
             filter: true,

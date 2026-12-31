@@ -99,7 +99,7 @@
 .sched-form .form-check:not(.form-check-inline) .form-check-label { line-height: 28px; }
 /* 퍼블 확인용 표시 조건 배지 (schedule/my-schedule-form.jsp): 줄바꿈되게 해서 제목칸(150px) 밖으로 넘치지 않게 */
 
-/* ===== Operation Hub: My Schedule (sample/egn/schedule.jsp) ===== */
+/* ===== Operation Hub: My Schedule (schedule/my-schedule.jsp) ===== */
 /* Work Type 색 (디자인 가이드 RGB). 달력 일정색은 화면 스크립트의 TYPES 와 같은 값 */
 .ws-service { background-color: #ec6602; }
 .ws-leave { background-color: #808080; }
@@ -176,7 +176,7 @@ td.ms-ellipsis { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .ms-table > tbody > tr > :first-child,
 .ts-table > tbody > tr > :first-child { min-width: 95px; }
 
-/* ===== Operation Hub: Team Schedule (sample/egn/schedule-all.jsp) ===== */
+/* ===== Operation Hub: Team Schedule (schedule/team-schedule.jsp) ===== */
 .ts-date-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
 .ts-date-btn { padding: 2px 6px; border: 0; background: none; color: #333; font-size: 16px; line-height: 1; }
 .ts-date-btn:hover { color: var(--siemens-success); }
@@ -189,7 +189,7 @@ td.ms-ellipsis { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .ts-filter .btn { margin-left: 8px; }
 .ts-count { align-self: center; margin-right: 8px; }
 .ts-table-wrap { margin-bottom: 0; }
-.ts-table tbody tr { cursor: pointer; }
+.ts-table[data-editable="true"] tbody tr { cursor: pointer; }
 
 /* Team Schedule, SK Request, SK Request List 목록 위 줄: 총 건수(왼쪽) / 버튼(오른쪽) */
 .ts-list-bar .ts-count { margin-right: auto; padding-left: 10px; }

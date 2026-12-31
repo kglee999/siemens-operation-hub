@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- RUH Triggering (요청) 퍼블. 샘플 데이터로만 동작하는 정적 화면.
+<%-- RUH Triggering (요청). 임시 데이터로 동작하고 저장은 아직 구현하지 않았다.
      순서: Triggering Date / Time → 장비 검색·선택 → UI Number 검색·선택 (UI Status 가 RTRA 여야 함) → 최종 확인 → 저장.
      저장하면 RUH Triggering List 로 넘어가고 CCC 로 메일이 발송된다 (서버 처리). --%>
 <!DOCTYPE html>

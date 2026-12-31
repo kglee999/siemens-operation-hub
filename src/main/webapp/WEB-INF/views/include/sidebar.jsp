@@ -19,7 +19,7 @@
                     <div class="collapse" id="menu-schedule">
                         <ul class="child_menu">
                             <li><a href="<c:url value='/schedule/my'/>">My Schedule</a></li>
-                            <li><a href="<c:url value='/sample/egn/schedule-all'/>">Team Schedule</a></li>
+                            <sec:authorize access="isAuthenticated() and principal.isAdvanced()"><li><a href="<c:url value='/schedule/team'/>">Team Schedule</a></li></sec:authorize>
                             <li><a href="<c:url value='/schedule/real-time'/>">Real-time Monitor</a></li>
                         </ul>
                     </div>
@@ -45,8 +45,8 @@
                     </a>
                     <div class="collapse" id="menu-sk">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/egn/sk-request'/>">SK Request</a></li>
-                            <li><a href="<c:url value='/sample/adm/sk-request-list'/>">SK Request List</a></li>
+                            <li><a href="<c:url value='/service-key/request'/>">SK Request</a></li>
+                            <sec:authorize access="isAuthenticated() and principal.isAdvanced()"><li><a href="<c:url value='/service-key/request-list'/>">SK Request List</a></li></sec:authorize>
                         </ul>
                     </div>
                 </li>
@@ -58,8 +58,8 @@
                     </a>
                     <div class="collapse" id="menu-ruh">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/egn/ruh-triggering'/>">RUH Triggering</a></li>
-                            <li><a href="<c:url value='/sample/adm/ruh-triggering-list'/>">RUH Triggering List</a></li>
+                            <li><a href="<c:url value='/ruh/triggering'/>">RUH Triggering</a></li>
+                            <sec:authorize access="isAuthenticated() and principal.isAdvanced()"><li><a href="<c:url value='/ruh/triggering-list'/>">RUH Triggering List</a></li></sec:authorize>
                         </ul>
                     </div>
                 </li>
@@ -85,8 +85,8 @@
                     </a>
                     <div class="collapse" id="menu-dispatch">
                         <ul class="child_menu">
-                            <li><a href="<c:url value='/sample/adm/cse-dispatch'/>">Available CSE Search</a></li>
-                            <li><a href="<c:url value='/sample/adm/cse-dispatch-history'/>">Dispatch History</a></li>
+                            <li><a href="<c:url value='/dispatch/cse'/>">Available CSE Search</a></li>
+                            <li><a href="<c:url value='/dispatch/history'/>">Dispatch History</a></li>
                         </ul>
                     </div>
                 </li>
@@ -121,7 +121,7 @@
                 </li>
 
                 <li>
-                    <a href="<c:url value='/sample/adm/skill-dashboard'/>">
+                    <a href="<c:url value='/admin/skill-dashboard'/>">
                         <i class="bi bi-ui-checks"></i><span class="menu-label">Skill Dashboard</span>
                     </a>
                 </li>

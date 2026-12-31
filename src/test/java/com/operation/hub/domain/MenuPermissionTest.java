@@ -95,6 +95,21 @@ class MenuPermissionTest {
             "/schedule/my,                       true,  true,  true,  true",
             "/schedule/real-time,                true,  true,  true,  true",
             "/schedule/real-time/popup?pernrList=P1, true, true, true, true",
+            "/schedule/team,                      false, true,  true,  false",
+            "/schedule/team/list,                 false, true,  true,  false",
+            "/service-key/request,                true,  true,  true,  true",
+            "/service-key/request/list,           true,  true,  true,  true",
+            "/service-key/request-list,           false, true,  true,  false",
+            "/service-key/request-list/list,      false, true,  true,  false",
+            "/ruh/triggering,                     true,  true,  true,  true",
+            "/ruh/triggering-list,                false, true,  true,  false",
+            "/ruh/triggering-list/list,           false, true,  true,  false",
+            "/dispatch/cse,                       true,  true,  true,  true",
+            "/dispatch/cse/list,                  true,  true,  true,  true",
+            "/dispatch/history,                   true,  true,  true,  true",
+            "/dispatch/history/list,              true,  true,  true,  true",
+            "/admin/skill-dashboard,              true,  true,  true,  true",
+            "/admin/skill-dashboard/list,         true,  true,  true,  true",
             "/work-hours/weekly,                 true,  true,  true,  true",
             "/work-hours/weekly/list,            true,  true,  true,  true",
             "/work-hours/weekly/excel,           true,  true,  true,  true",
@@ -159,7 +174,9 @@ class MenuPermissionTest {
     @ParameterizedTest
     @ValueSource(strings = {"/schedule/my", "/schedule/real-time", "/schedule/real-time/popup?pernrList=P1", "/work-hours/weekly", "/work-hours/daily", "/service-car/record", "/service-car/manage",
             "/service-car/stats", "/dispatch724/cse-list", "/dispatch724/duty/ct/sg", "/dispatch724/cse", "/dispatch724/history",
-            "/snowflake/mainDb", "/admin/hr-table", "/admin/pmts"})
+            "/snowflake/mainDb", "/admin/hr-table", "/admin/pmts",
+            "/schedule/team", "/service-key/request", "/service-key/request-list", "/ruh/triggering",
+            "/ruh/triggering-list", "/dispatch/cse", "/dispatch/history", "/admin/skill-dashboard"})
     @DisplayName("로그인하지 않으면 로그인 화면으로")
     void needsLogin(String url) throws Exception {
         mockMvc.perform(get(url)).andExpect(status().isFound()).andExpect(redirectedUrl("/user/login"));
