@@ -37,11 +37,19 @@ class ScheduleTypeTest {
         assertThat(ScheduleType.serviceName("A06")).isEqualTo("UI");
     }
 
-    // APP 가 아닌 팀은 모두 CSE 와 같은 화면 (팀이 없거나 모르는 값도)
+    // CCC / Others / 팀이 없거나 모르는 값은 스케쥴을 등록하지 않는다
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = { "CSE", "RSC", "CCC", "Others", "XXX" })
-    void otherTeamsAreCse(String team) {
+    @ValueSource(strings = { "CCC", "Others", "XXX" })
+    void otherTeamsCannotRegister(String team) {
+        assertThat(ScheduleType.formTeam(team)).isNull();
+        assertThat(ScheduleType.serviceList(team)).isEmpty();
+        assertThat(ScheduleType.formRules(team)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "CSE", "RSC" })
+    void rscIsCse(String team) {
         assertThat(ScheduleType.formTeam(team)).isEqualTo(HrType.TEAM.CSE);
         assertThat(ScheduleType.serviceList(team)).containsExactly(ScheduleType.CseService.values());
         assertThat(ScheduleType.formRules(team)).containsOnlyKeys(ScheduleType.formRules("CSE").keySet());

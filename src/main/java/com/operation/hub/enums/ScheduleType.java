@@ -238,15 +238,21 @@ public class ScheduleType {
         }
     }
 
-    // 등록 화면의 기준 팀: APP 가 아니면 (RSC, CCC, Others, 팀 없음) 모두 CSE 화면으로 본다. 저장하는 team 값은 바꾸지 않는다
+    // 등록 화면의 기준 팀: CSE / RSC 는 CSE, APP 는 APP. 그 밖의 팀(CCC, Others, 팀 없음)은 스케쥴을 등록하지 않으므로 null.
+    // 저장하는 team 값은 바꾸지 않는다
     public static TEAM formTeam(String team) {
-        return TEAM.of(team) == TEAM.APP ? TEAM.APP : TEAM.CSE;
+        TEAM myTeam = TEAM.of(team);
+        if (myTeam == TEAM.CSE || myTeam == TEAM.RSC) return TEAM.CSE;
+        if (myTeam == TEAM.APP) return TEAM.APP;
+        return null;
     }
 
-    // 팀이 고를 수 있는 Service: APP 는 AppService, 그 밖의 팀은 CseService
+    // 팀이 고를 수 있는 Service: CSE / RSC 는 CseService, APP 는 AppService, 그 밖의 팀은 없음
     public static List<ServiceItem> serviceList(String team) {
-        if (formTeam(team) == TEAM.APP) return List.of(AppService.values());
-        return List.of(CseService.values());
+        TEAM formTeam = formTeam(team);
+        if (formTeam == TEAM.CSE) return List.of(CseService.values());
+        if (formTeam == TEAM.APP) return List.of(AppService.values());
+        return List.of();
     }
 
     // Service 코드가 그 팀이 고를 수 있는 서비스인지

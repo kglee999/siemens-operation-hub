@@ -29,7 +29,10 @@
             <div class="ms-head">
                 <div class="ms-toolbar">
                     <div class="ms-toolbar-left">
-                        <button type="button" class="btn btn-success" id="btnNew"><i class="bi bi-plus-lg"></i>New Schedule</button>
+                        <%-- 스케쥴을 등록하는 팀(CSE, RSC, APP)만 --%>
+                        <c:if test="${registrable}">
+                            <button type="button" class="btn btn-success" id="btnNew"><i class="bi bi-plus-lg"></i>New Schedule</button>
+                        </c:if>
                     </div>
                     <div class="ms-nav">
                         <button type="button" class="ms-nav-btn" id="btnPrev" aria-label="이전 달"><i class="bi bi-chevron-left"></i></button>
@@ -89,6 +92,9 @@
         // Work Type 별 색상 (디자인 가이드 RGB)
         const COLORS = { Service: '#ec6602', Leave: '#808080', Compen: '#3abfed', Office: '#009a38', Training: '#009999', OJT: '#e7001d', 'Mobile Work': '#ffd200' };
 
+        // 등록 버튼 (등록하지 않는 팀이면 없다)
+        const btnNew = document.getElementById('btnNew');
+
         // 현재 조회한 달
         let loadedYm = null;
         let table, cal;
@@ -108,8 +114,9 @@
             dayCellClass: function (info) { return 'ms-day ' + siemens.util.weekendClass(info.date.getDay()) + (info.isOther ? ' ms-other' : ''); },
             dayCellTopContent: function (info) { return info.dayNumberText.replace('일', ''); },   // '17일' → '17'
             events: toEvents(),
-            eventClick: function (info) { scheduleModal.open(info.event.extendedProps.row); },
-            dateClick: function (info) { scheduleModal.open({ date: info.dateStr.substring(0, 10) }); },
+            // 일정을 누르면 수정
+            eventClick: function (info) { openForm(info.event.extendedProps.row.idx); },
+            dateClick: function (info) { if (btnNew) scheduleModal.open({ date: info.dateStr.substring(0, 10) }); },
             datesSet: function () { if (cal) onMonthChange(); }   // 첫 렌더 때는 cal 이 아직 없음 (아래에서 직접 호출)
         });
 
@@ -146,7 +153,7 @@
             createdRow: function (tr, r) { tr.classList.toggle('ms-cancel', r.statusNm === '취소'); },
             onLoad: function () { refresh(); },
             // 행을 누르면 수정
-            onRowClick: function (r) { scheduleModal.open(r); }
+            onRowClick: function (r) { openForm(r.idx); }
         });
 
         // XSS 필터 처리
@@ -243,13 +250,16 @@
         document.getElementById('btnYearPrev').addEventListener('click', function () { menuYear--; renderMonths(); });
         document.getElementById('btnYearNext').addEventListener('click', function () { menuYear++; renderMonths(); });
 
-        // 스케쥴 등록
-        document.getElementById('btnNew').addEventListener('click', async function () {
-            await siemens.modal.open('/schedule/my/form', null, {
+        // 등록 / 수정 팝업. idx 가 있으면 수정
+        async function openForm(idx) {
+            await siemens.modal.open('/schedule/my/form', idx ? { idx: idx } : null, {
                 // 저장했으면 목록과 달력을 다시 조회한다
                 onClose: function (saved) { if (saved) table.reload(); }
             });
-        });
+        }
+
+        // 스케쥴 등록
+        if (btnNew) btnNew.addEventListener('click', function () { openForm(); });
 
         // 상단 달력 변경
         monthsBox.addEventListener('click', function (e) {

@@ -60,6 +60,8 @@ public enum ErrorCode {
     WORK_HOURS_DAILY_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 2개월까지 조회할 수 있습니다."),
 
     // 스케쥴 관리 (My Schedule)
+    SCHEDULE_TEAM_NOT_ALLOWED("스케쥴은 CSE / RSC / APP 팀만 등록할 수 있습니다."),
+    SCHEDULE_LOCKED("관리자가 잠근 스케쥴은 수정하거나 삭제할 수 없습니다."),
     SCHEDULE_DATE_INVALID("날짜가 올바르지 않습니다."),
     SCHEDULE_PERIOD_INVALID("End Date 는 Start Date 보다 빠를 수 없습니다."),
     SCHEDULE_TIME_INVALID("시작 / 종료 시간이 없거나 올바르지 않습니다."),

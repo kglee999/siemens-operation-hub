@@ -8,7 +8,7 @@
 <c:set var="isModify" value="${not empty schedule.idx}"/>
 <div class="modal" id="my-schedule-form-modal" tabindex="-1" aria-labelledby="my-schedule-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <form class="modal-content sched-form" id="my-schedule-form" data-rules="<c:out value='${rulesJson}'/>" novalidate>
+        <form class="modal-content sched-form" id="my-schedule-form" data-rules="<c:out value='${rulesJson}'/>" data-schedule="<c:out value='${scheduleJson}'/>" novalidate>
             <input type="hidden" name="idx" value="<c:out value='${schedule.idx}'/>">
             <div class="modal-header">
                 <h5 class="modal-title" id="my-schedule-form-title">${isModify ? 'Edit Schedule' : 'New Schedule'}</h5>
@@ -444,17 +444,21 @@
                     </div>
                 </div>
 
-                <%-- Real-time Monitor: 등록(표시) / 숨김 둘 중 하나. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
-                <input type="hidden" name="status" value="1" data-show="monitorHidden" disabled>
+                <%-- Real-time Monitor: 등록(표시) / 숨김 중 하나, 수정할 때는 취소도. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
+                <input type="hidden" name="status" value="${schedule.status eq 2 ? 2 : 1}" data-show="monitorHidden" disabled>
                 <div class="sched-row" data-show="monitor">
                     <div class="sched-label">Real-time Monitor</div>
                     <div class="sched-field">
                         <p class="guide-text mb-1">Real-time Monitor에 스케줄을 표시하시겠습니까?</p>
                         <div class="btn-group sched-monitor" role="group" aria-label="Real-time Monitor 표시">
-                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-display" value="0" autocomplete="off" ${schedule.status ne 1 ? 'checked' : ''}>
+                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-display" value="0" autocomplete="off" ${schedule.status ne 1 and schedule.status ne 2 ? 'checked' : ''}>
                             <label class="btn btn-default" for="my-schedule-form-status-display">네(Display)</label>
                             <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-hidden" value="1" autocomplete="off" ${schedule.status eq 1 ? 'checked' : ''}>
                             <label class="btn btn-default" for="my-schedule-form-status-hidden">아니요(Hidden)</label>
+                            <c:if test="${isModify}">
+                                <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-cancel" value="2" autocomplete="off" ${schedule.status eq 2 ? 'checked' : ''}>
+                                <label class="btn btn-default" for="my-schedule-form-status-cancel">취소</label>
+                            </c:if>
                         </div>
                     </div>
                 </div>
@@ -462,6 +466,7 @@
 
             <div class="modal-footer">
                 <button type="submit" class="btn btn-success" id="my-schedule-form-save">저장</button>
+                <c:if test="${isModify}"><button type="button" class="btn btn-danger" id="my-schedule-form-delete">삭제</button></c:if>
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal">닫기</button>
             </div>
         </form>
@@ -502,14 +507,16 @@
         const salesNoneRadio = document.getElementById('my-schedule-form-cs-sales-none');
         const notiHasInput = document.getElementById('my-schedule-form-noti-has-input');
         const notiNoInput = document.getElementById('my-schedule-form-noti-no-input');
+        const notiPickNoneRadio = document.getElementById('my-schedule-form-noti-pick-none');
         const notiUnknownRadio = document.getElementById('my-schedule-form-noti-unknown');
         const statusDisplayRadio = document.getElementById('my-schedule-form-status-display');
         const uiModality = document.getElementById('my-schedule-form-ui-modality');
         const uiProject = document.getElementById('my-schedule-form-ui-project');
         const uiYear = document.getElementById('my-schedule-form-ui-year');
         const uiType = document.getElementById('my-schedule-form-ui-type');
-        // 수정 화면에서 저장된 CS Sales 승인이 있는지 (1: 승인, 2: 미승인). 초기화하면 없어진다
-        let savedSales = ['1', '2'].includes(scheduleForm.elements.csSalesApprovalYn.value);
+        // 저장된 스케쥴 (등록이면 idx 가 없다). 시간, 장비, 노티는 이 값으로 채운다 (fillSaved)
+        const saved = JSON.parse(scheduleForm.dataset.schedule);
+        const isModify = !!saved.idx;
 
         const vipBlockText = 'Installation 또는 On Call 상태의 장비는 VIP Visit 노티를 발행할 수 없습니다.\n계약 상태 확인해 주세요.';
         const notInstallText = '해당 장비의 계약 상태는 "Installation" 아닙니다.';
@@ -539,7 +546,6 @@
                 return '';
             },
             onSelect: function (equipment) {
-                savedSales = false;
                 scheduleForm.elements.csSalesName.value = '';
                 scheduleForm.elements.csSalesApprovalYn.value = '';
                 salesNoneRadio.checked = false;
@@ -571,11 +577,11 @@
             dummy: function () { return isDummy(); },
             // 장비 목록의 Application Type 열: Support / Training / RM
             applicationType: function () { return rule().contractRule === 'SUPPORT'; },
-            // CS Sales 승인: On Call 장비를 골랐을 때 (수정 화면은 다시 고르기 전까지 저장된 승인이 있으면)
+            // CS Sales 승인: On Call 장비를 골랐을 때
             csSales: function () {
                 if (!rule().csSales || isDummy()) return false;
                 const equipment = equip.value();
-                return equipment ? equipment.contractStatus === 'On-Call' : savedSales;
+                return !!equipment && equipment.contractStatus === 'On-Call';
             },
             // Mail Check
             mail: function () { return !!rule().mail; },
@@ -662,7 +668,6 @@
 
             equip.reset();
             statusDisplayRadio.checked = true;
-            savedSales = false;
         }
 
         // 체크값 체크
@@ -696,6 +701,55 @@
             uiProject.value = parts[2];
             uiYear.value = parts[3];
             uiType.value = parts[4];
+        }
+
+        // 수정 화면: 시 / 분 선택을 저장된 시간(HHmm)으로. 시간이 없으면 그대로 둔다
+        function setTime(name) {
+            if (!saved[name]) return;
+            scheduleForm.querySelector('[data-time="' + name + '"][data-part="hour"]').value = saved[name].substring(0, 2);
+            scheduleForm.querySelector('[data-time="' + name + '"][data-part="minute"]').value = saved[name].substring(2, 4);
+        }
+
+        // 수정 화면: 저장된 장비를 고른 상태로 보여 준다. Dummy 는 병원명 / 장비명 칸에 이미 들어 있다
+        function setEquipment() {
+            if (!saved.equipmentNo) return;
+            const isSerialNo = saved.searchType === 'SERIAL_NO';
+            equip.set({
+                equipmentNo: saved.equipmentNo,
+                equipmentName: saved.equipmentName,
+                endUserFlocKr: saved.hospitalName,
+                serialNo: isSerialNo ? saved.searchKey : saved.serialNo,
+                funcLoc: isSerialNo ? '' : saved.searchKey,
+                contractStatus: saved.contractStatus,
+                applicationType: saved.applicationType,
+                ssm: saved.ssm
+            });
+        }
+
+        // 수정 화면: 저장된 노티. 그 장비의 노티 목록을 조회해서 목록에 있으면 고르고, 없으면 "노티 없음"의 직접 입력으로 보여 준다
+        async function setNoti() {
+            if (saved.notiRelease === 1) notiHasInput.value = siemens.util.nvl(saved.notiNo, '');
+            if (saved.equipmentNo) {
+                await notification.load(saved.equipmentNo, saved);
+                // 조회하는 동안 장비를 바꿨으면 저장된 노티를 넣지 않는다
+                if (!equip.value() || equip.value().equipmentNo !== saved.equipmentNo) return;
+            }
+
+            if (saved.notiRelease === 2 && saved.notiNo && !notification.value()) {
+                notiPickNoneRadio.checked = true;
+                notiNoInput.value = saved.notiNo;
+            }
+            fieldApplyShow();
+        }
+
+        // 수정 화면: 화면이 바로 넣을 수 없는 값(시간, UI Number, 장비, 노티)을 저장된 값으로 채운다
+        async function fillSaved() {
+            ['travelTo', 'arrivalTo', 'startTime', 'endTime'].forEach(setTime);
+            splitUiNumber();
+            setEquipment();
+            fieldApplyShow();
+            fieldApplyText();
+            await setNoti();
         }
 
         // Project Number, Update Year 는 숫자만 입력
@@ -791,9 +845,9 @@
         function toData() {
             const data = siemens.converter.toJson(scheduleForm);
 
-            // One Day 는 날짜를 고르지 않고 오늘로 등록한다. 종료일은 서버가 시작일로 채운다
+            // One Day 는 날짜를 고르지 않는다: 등록은 오늘, 수정은 저장된 시작일 그대로. 종료일은 서버가 시작일로 채운다
             if (data.dateType === '0') {
-                data.startDate = siemens.util.today('yyyyMMdd');
+                data.startDate = isModify ? saved.startDate : siemens.util.today('yyyyMMdd');
             } else {
                 data.startDate = data.startDate.replace(/-/g, '');
                 data.endDate = data.endDate.replace(/-/g, '');
@@ -906,7 +960,7 @@
                 ['Project No', data.projectNo],
                 ['Customer Name', data.customerName],
                 ['Email', data.customerEmail],
-                ['Real-time Monitor', data.status === '1' ? 'Hidden' : 'Display']
+                ['Real-time Monitor', { 0: 'Display', 1: 'Hidden', 2: '취소' }[data.status]]
             ];
             document.getElementById('my-schedule-form-confirm-list').innerHTML = rows
                 .filter(function (row) { return row[1]; })
@@ -940,13 +994,25 @@
             if (!isConfirmed) return;
 
             // 실패하면 siemens.fetch 가 알림을 띄우고 아래 줄은 실행되지 않는다 (등록 팝업은 그대로 남는다)
-            await siemens.fetch.postJson('/schedule/my/insert', data);
-            await siemens.alert('스케쥴이 저장되었습니다.');
+            await siemens.fetch.postJson(isModify ? '/schedule/my/update' : '/schedule/my/insert', data);
+            await siemens.alert(isModify ? '스케쥴이 수정되었습니다.' : '스케쥴이 저장되었습니다.');
             siemens.modal.close('#my-schedule-form-modal', true);
         });
 
-        splitUiNumber();
+        // 삭제 버튼은 수정 화면에만 있다
+        const btnDelete = document.getElementById('my-schedule-form-delete');
+        if (btnDelete) {
+            btnDelete.addEventListener('click', async function () {
+                if (!await siemens.confirm('스케쥴을 삭제하시겠습니까?')) return;
+
+                await siemens.fetch.postJson('/schedule/my/delete', { idx: saved.idx });
+                await siemens.alert('스케쥴이 삭제되었습니다.');
+                siemens.modal.close('#my-schedule-form-modal', true);
+            });
+        }
+
         fieldApplyShow();
         fieldApplyText();
+        if (isModify) fillSaved();
     })();
 </script>

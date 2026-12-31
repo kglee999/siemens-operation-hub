@@ -155,6 +155,9 @@ public class Schedule {
     private String korName;
     private String region;
     private String mainModality;
+    // 수정 팝업의 장비 목록에 보여 줄 지금의 Main DB 값 (siemens_main_db_cfrm 조인)
+    private String serialNo;
+    private String applicationType;
 
     // 시작일 / 종료일을 날짜 입력 칸(input type=date)에 넣는 yyyy-MM-dd 로
     public String getStartDateInput() {
@@ -174,6 +177,7 @@ public class Schedule {
     public void validate() {
         boolean isOneDay = DateType.ONE_DAY.is(dateType);
 
+        if (ScheduleType.formTeam(team) == null) throw new BusinessException(ErrorCode.SCHEDULE_TEAM_NOT_ALLOWED);
         if (!DateUtil.isDate(startDate)) throw new BusinessException(ErrorCode.SCHEDULE_DATE_INVALID);
         if (!isOneDay && !DateUtil.isDate(endDate)) throw new BusinessException(ErrorCode.SCHEDULE_DATE_INVALID);
         if (!isOneDay && startDate.compareTo(endDate) > 0) throw new BusinessException(ErrorCode.SCHEDULE_PERIOD_INVALID);
@@ -208,8 +212,8 @@ public class Schedule {
 
         if (DateType.ONE_DAY.is(dateType)) endDate = startDate;
         if (workType != WorkType.MOBILE_WORK) location = null;
-        // Escalation 은 Real-time Monitor 를 묻지 않고 숨긴다
-        if (option.isEscalation()) status = Status.HIDDEN.getCode();
+        // Escalation 은 Real-time Monitor 를 묻지 않고 숨긴다 (이미 취소한 것은 취소 그대로)
+        if (option.isEscalation() && !Status.CANCELED.is(status)) status = Status.HIDDEN.getCode();
 
         if (ScheduleType.formTeam(team) != TEAM.CSE || !option.isTravel()) {
             travelTo = null;

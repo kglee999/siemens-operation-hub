@@ -44,8 +44,8 @@ import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
 import com.operation.hub.model.Schedule;
 import com.operation.hub.model.ScheduleList;
 
-// My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 팝업, 등록.
-// DB 없이 돌도록 매퍼를 가짜로 바꾼다. 수정 팝업 / 수정 테스트는 컨트롤러의 해당 기능과 같이 아래에 주석으로 남겨 둔다.
+// My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 / 수정 팝업, 등록, 수정.
+// DB 없이 돌도록 매퍼를 가짜로 바꾼다.
 // 로그인 사용자는 Basic 의 CSE 사용자 (사번 2025001, siemens_hr_data.idx 10)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -82,7 +82,8 @@ class MyScheduleControllerTest {
     void page() throws Exception {
         mockMvc.perform(get("/schedule/my"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("schedule/my-schedule"));
+                .andExpect(view().name("schedule/my-schedule"))
+                .andExpect(model().attribute("registrable", true));
     }
 
     @Test
@@ -115,8 +116,8 @@ class MyScheduleControllerTest {
     }
 
     @Test
-    @DisplayName("APP 가 아닌 팀은 CSE 화면으로 등록하고, 저장하는 팀은 본인 팀 그대로다")
-    void otherTeamIsCseForm() throws Exception {
+    @DisplayName("RSC 는 CSE 화면으로 등록하고, 저장하는 팀은 본인 팀 그대로다")
+    void rscIsCseForm() throws Exception {
         LoginVO rsc = new LoginVO();
         rsc.setIdx(MY_IDX);
         rsc.setPernr("2025001");
@@ -140,6 +141,28 @@ class MyScheduleControllerTest {
         verify(scheduleMapper).insert(captor.capture());
         assertThat(captor.getValue().getTeam()).isEqualTo("RSC");
         assertThat(captor.getValue().getTravelTo()).isEqualTo("0800");
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "CCC", "Others", "''" })
+    @DisplayName("CSE / RSC / APP 가 아닌 팀은 등록할 수 없다")
+    void otherTeamCannotRegister(String team) throws Exception {
+        LoginVO other = new LoginVO();
+        other.setIdx(MY_IDX);
+        other.setPernr("2025001");
+        other.setTeam(team);
+        other.setAccessLevel("BAS");
+
+        mockMvc.perform(get("/schedule/my").with(user(other)))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("registrable", false));
+        mockMvc.perform(get("/schedule/my/form").with(user(other)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SCHEDULE_TEAM_NOT_ALLOWED"));
+        mockMvc.perform(post("/schedule/my/insert").with(user(other)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body("")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SCHEDULE_TEAM_NOT_ALLOWED"));
+        verify(scheduleMapper, never()).insert(any());
     }
 
     @Test
@@ -468,8 +491,6 @@ class MyScheduleControllerTest {
         verify(scheduleMapper, never()).insert(any());
     }
 
-    /* 수정 팝업 / 수정: MyScheduleController 의 주석 처리된 기능을 살릴 때 같이 살린다.
-
     // 저장된 스케쥴 한 건
     private static Schedule saved(long idx, long hrIdx, int adminCheckYn) {
         Schedule s = new Schedule();
@@ -493,7 +514,26 @@ class MyScheduleControllerTest {
 
         mockMvc.perform(get("/schedule/my/form").param("idx", "5"))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeExists("schedule"));
+                .andExpect(view().name("schedule/my-schedule-form"))
+                .andExpect(model().attributeExists("schedule", "scheduleJson", "rulesJson"));
+    }
+
+    @Test
+    @DisplayName("수정 팝업: 없거나 삭제된 스케쥴은 열 수 없다")
+    void formNotFound() throws Exception {
+        mockMvc.perform(get("/schedule/my/form").param("idx", "5"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("DATA_NOT_FOUND"));
+    }
+
+    @Test
+    @DisplayName("수정 팝업: 잠금 처리된 스케쥴은 열 수 없다")
+    void formLocked() throws Exception {
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, MY_IDX, 1));
+
+        mockMvc.perform(get("/schedule/my/form").param("idx", "5"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SCHEDULE_LOCKED"));
     }
 
     @Test
@@ -513,13 +553,42 @@ class MyScheduleControllerTest {
         given(scheduleMapper.update(any())).willReturn(1);
 
         mockMvc.perform(post("/schedule/my/update").with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content(body(",\"idx\":5")))
+                        .contentType(MediaType.APPLICATION_JSON).content(body(",\"idx\":5,\"hrIdx\":99,\"team\":\"APP\"")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.idx").value(5));
 
         ArgumentCaptor<Schedule> captor = ArgumentCaptor.forClass(Schedule.class);
         verify(scheduleMapper).update(captor.capture());
         assertThat(captor.getValue().getUpdatedBy()).isEqualTo("2025001");
+        // 담당자 / 팀은 저장된 값 그대로, One Day 는 종료일 = 시작일, 노티 타입은 Service 로
+        assertThat(captor.getValue().getHrIdx()).isEqualTo(MY_IDX);
+        assertThat(captor.getValue().getTeam()).isEqualTo("CSE");
+        assertThat(captor.getValue().getEndDate()).isEqualTo("20261215");
+        assertThat(captor.getValue().getNotiType()).isEqualTo("MS");
+        verify(scheduleMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("수정: 입력값은 등록과 같이 확인한다")
+    void updateInvalid() throws Exception {
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, MY_IDX, 0));
+
+        mockMvc.perform(post("/schedule/my/update").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body(",\"idx\":5").replace("1800", "0900")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SCHEDULE_TIME_PERIOD_INVALID"));
+        verify(scheduleMapper, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("수정: 그 사이 잠기거나 삭제되어 바뀐 행이 없으면 SERVER_DB_UPDATE_ERROR")
+    void updateNoRow() throws Exception {
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, MY_IDX, 0));
+
+        mockMvc.perform(post("/schedule/my/update").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body(",\"idx\":5")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SERVER_DB_UPDATE_ERROR"));
     }
 
     @Test
@@ -555,5 +624,34 @@ class MyScheduleControllerTest {
                 .andExpect(jsonPath("$.message").value("SCHEDULE_LOCKED"));
         verify(scheduleMapper, never()).update(any());
     }
-    */
+
+    @Test
+    @DisplayName("삭제: 본인의 스케쥴")
+    void deleteMine() throws Exception {
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, MY_IDX, 0));
+        given(scheduleMapper.delete(5L, MY_IDX, "2025001")).willReturn(1);
+
+        mockMvc.perform(post("/schedule/my/delete").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"idx\":5}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value(true));
+        verify(scheduleMapper).delete(5L, MY_IDX, "2025001");
+    }
+
+    // 담당자, 잠금 여부, 보낸 본문, 오류 코드
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "99 | 0 | {\"idx\":5} | DATA_NOT_FOUND",
+            "10 | 1 | {\"idx\":5} | SCHEDULE_LOCKED",
+            "10 | 0 | {\"idx\":6} | DATA_NOT_FOUND",
+            "10 | 0 | {} | DATA_NOT_FOUND"
+    })
+    @DisplayName("삭제: 다른 사람의 것, 잠긴 것, 없는 것은 삭제할 수 없다")
+    void deleteNotAllowed(long hrIdx, int adminCheckYn, String content, String errorCode) throws Exception {
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, hrIdx, adminCheckYn));
+
+        mockMvc.perform(post("/schedule/my/delete").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(content))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(errorCode));
+        verify(scheduleMapper, never()).delete(any(), any(), any());
+    }
 }

@@ -62,6 +62,58 @@
     ]]>
     </select>
 
+    <!-- 한 건 (수정 팝업). serial_no / application_type 은 저장하지 않으므로 지금의 Main DB 에서 가져온다 -->
+    <select id="findByIdx" parameterType="long" resultType="Schedule">
+        select s.idx
+             , s.hr_idx
+             , s.admin_hr_idx
+             , s.team
+             , s.date_type
+             , s.start_date
+             , s.end_date
+             , s.start_time
+             , s.end_time
+             , s.travel_to
+             , s.arrival_to
+             , s.work_type
+             , s.service
+             , s.stand_by
+             , s.call_available
+             , s.search_type
+             , s.search_key
+             , s.equipment_no
+             , s.equipment_name
+             , s.hospital_name
+             , s.location
+             , s.contract_status
+             , s.cs_sales_approval_yn
+             , s.cs_sales_name
+             , s.ssm
+             , s.email_sent_yn
+             , s.noti_release
+             , s.noti_check_type
+             , s.noti_no
+             , s.description
+             , s.noti_creation_date
+             , s.noti_title
+             , s.noti_priority
+             , s.noti_type
+             , s.code
+             , s.project_no
+             , s.ui_number
+             , s.customer_name
+             , s.customer_email
+             , s.status
+             , s.admin_check_yn
+             , s.create_type
+             , e.serial_no
+             , e.application_type
+          from siemens_schedule s
+          left join siemens_main_db_cfrm e on e.equipment_no = s.equipment_no
+         where s.idx = #{idx}
+           and s.discarded = 0
+    </select>
+
     <!-- 등록. 잠금(admin_check_yn)은 풀린 상태로 시작한다 -->
     <insert id="insert" parameterType="Schedule" useGeneratedKeys="true" keyProperty="idx">
         insert into siemens_schedule
@@ -163,4 +215,63 @@
               , #{updatedBy}
             )
     </insert>
+
+    <!-- 수정. 담당자 / 팀 / 등록 타입 / 잠금은 바꾸지 않는다. 그 사이 관리자가 잠갔으면 0건 -->
+    <update id="update" parameterType="Schedule">
+        update siemens_schedule
+           set date_type = #{dateType}
+             , start_date = #{startDate}
+             , end_date = #{endDate}
+             , start_time = #{startTime}
+             , end_time = #{endTime}
+             , travel_to = #{travelTo}
+             , arrival_to = #{arrivalTo}
+             , work_type = #{workType}
+             , service = #{service}
+             , stand_by = #{standBy}
+             , call_available = #{callAvailable}
+             , search_type = #{searchType}
+             , search_key = #{searchKey}
+             , equipment_no = #{equipmentNo}
+             , equipment_name = #{equipmentName}
+             , hospital_name = #{hospitalName}
+             , location = #{location}
+             , contract_status = #{contractStatus}
+             , cs_sales_approval_yn = #{csSalesApprovalYn}
+             , cs_sales_name = #{csSalesName}
+             , ssm = #{ssm}
+             , email_sent_yn = #{emailSentYn}
+             , noti_release = #{notiRelease}
+             , noti_check_type = #{notiCheckType}
+             , noti_no = #{notiNo}
+             , description = #{description}
+             , noti_creation_date = #{notiCreationDate}
+             , noti_title = #{notiTitle}
+             , noti_priority = #{notiPriority}
+             , noti_type = #{notiType}
+             , code = #{code}
+             , project_no = #{projectNo}
+             , ui_number = #{uiNumber}
+             , customer_name = #{customerName}
+             , customer_email = #{customerEmail}
+             , status = #{status}
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and hr_idx = #{hrIdx}
+           and discarded = 0
+           and coalesce(admin_check_yn, 0) = 0
+    </update>
+
+    <!-- 삭제. 그 사이 관리자가 잠갔으면 0건 -->
+    <update id="delete" parameterType="map">
+        update siemens_schedule
+           set discarded = 1
+             , updated_at = now()
+             , updated_by = #{updatedBy}
+         where idx = #{idx}
+           and hr_idx = #{hrIdx}
+           and discarded = 0
+           and coalesce(admin_check_yn, 0) = 0
+    </update>
 </mapper>

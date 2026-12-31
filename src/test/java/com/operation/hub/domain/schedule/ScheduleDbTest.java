@@ -20,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.operation.hub.domain.schedule.mapper.RealTimeMapper;
+import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
 import com.operation.hub.domain.schedule.service.ScheduleService;
 import com.operation.hub.model.Schedule;
 import com.operation.hub.model.ScheduleList;
@@ -40,6 +41,7 @@ class ScheduleDbTest {
     private static final String TABLE = "siemens_schedule";
 
     @Autowired private ScheduleService service;
+    @Autowired private ScheduleMapper scheduleMapper;
     @Autowired private RealTimeMapper realTimeMapper;
     @Autowired private JdbcTemplate jdbcTemplate;
 
@@ -106,6 +108,72 @@ class ScheduleDbTest {
         assertThat(list).hasSize(1);
         assertThat(list.get(0).getServiceNm()).isEqualTo("Repair");
         assertThat(list.get(0).getHospitalName()).isEqualTo("성남시의료원");
+    }
+
+    @Test
+    @DisplayName("수정한 값이 컬럼에 맞게 바뀌고, 담당자 / 팀 / 등록 정보와 다른 스케쥴은 그대로다")
+    void updateMy() {
+        Schedule other = schedule("02", null);
+        service.insertMy(other, loginUser());
+        Schedule first = schedule("01", "C01");
+        first.setSearchType("SERIAL_NO");
+        first.setSearchKey("106399");
+        first.setEquipmentNo("1000325649");
+        first.setNotiRelease(1);
+        first.setNotiNo("600005817551");
+        service.insertMy(first, loginUser());
+
+        Schedule param = schedule("05", null);
+        param.setIdx(first.getIdx());
+        param.setDateType(1);
+        param.setStartDate("20261201");
+        param.setEndDate("20261203");
+        param.setLocation("판교");
+        param.setStatus(2);
+        param.setHrIdx(99L);
+        param.setTeam("APP");
+        service.updateMy(param, loginUser());
+
+        Schedule saved = service.findMyByIdx(first.getIdx(), loginUser());
+        assertThat(saved).extracting(Schedule::getHrIdx, Schedule::getTeam, Schedule::getCreateType, Schedule::getWorkType, Schedule::getService)
+                .containsExactly(10L, "CSE", 1, "05", "");
+        assertThat(saved).extracting(Schedule::getDateType, Schedule::getStartDate, Schedule::getEndDate, Schedule::getLocation, Schedule::getStatus)
+                .containsExactly(1, "20261201", "20261203", "판교", 2);
+        // Service 의 항목은 비워진다
+        assertThat(saved).extracting(Schedule::getEquipmentNo, Schedule::getNotiNo, Schedule::getNotiType).containsOnlyNulls();
+        assertThat(service.findMyByIdx(other.getIdx(), loginUser()).getWorkType()).isEqualTo("02");
+
+        // 잠그면 UPDATE 도 0건
+        jdbcTemplate.update("update " + TABLE + " set admin_check_yn = 1 where idx = ?", first.getIdx());
+        assertThat(scheduleMapper.update(saved)).isZero();
+    }
+
+    @Test
+    @DisplayName("삭제한 것만 목록과 Real-time 모니터링에서 빠지고, 행은 discarded = 1 로 남는다")
+    void deleteMy() {
+        Long hrIdx = jdbcTemplate.queryForObject("select min(idx) from siemens_hr_data where discarded = 0", Long.class);
+        LoginVO user = loginUser();
+        user.setIdx(hrIdx);
+        Schedule deleted = schedule("02", null);
+        deleted.setStatus(0);
+        service.insertMy(deleted, user);
+        Schedule kept = schedule("02", null);
+        kept.setStatus(0);
+        service.insertMy(kept, user);
+
+        service.deleteMy(deleted.getIdx(), user);
+
+        assertThat(service.findAllByMonth("2026", "12", user)).extracting(ScheduleList::getIdx).containsExactly(kept.getIdx());
+        assertThat(scheduleMapper.findByIdx(deleted.getIdx())).isNull();
+        RealTimeCondition search = new RealTimeCondition();
+        search.setDate("20261231");
+        assertThat(realTimeMapper.findScheduleList(search)).extracting(RealTimeSchedule::getIdx).containsExactly(kept.getIdx());
+        Integer discarded = jdbcTemplate.queryForObject("select discarded from " + TABLE + " where idx = ?", Integer.class, deleted.getIdx());
+        assertThat(discarded).isEqualTo(1);
+
+        // 잠긴 것은 DELETE 도 0건
+        jdbcTemplate.update("update " + TABLE + " set admin_check_yn = 1 where idx = ?", kept.getIdx());
+        assertThat(scheduleMapper.delete(kept.getIdx(), hrIdx, "2025001")).isZero();
     }
 
     @Test
