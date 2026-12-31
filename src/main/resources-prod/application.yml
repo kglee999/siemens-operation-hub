@@ -117,6 +117,9 @@ siemens:
     # 52시간 근무시간 계산 배치 (scheduler/CatsDbScheduler, 10분마다 CATSDB 수신 작업이 있으면 siemens_catsdb_stats 에 반영). Y 인 서버에서만 돈다. 서버가 여러 대면 한 대만 Y
     catsdb:
       yn: Y
+    # 근무시간 체크 메일 발송 여부. Y 인 서버에서만 보낸다. 서버가 여러 대면 한 대만 Y
+    working-send:
+      yn: N
 
 server:
   port: 8090

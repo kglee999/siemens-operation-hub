@@ -21,7 +21,7 @@
             <h3>724 당직 관리 (<c:out value="${modality}"/>-<c:out value="${region}"/>)</h3>
         </div>
 
-        <div class="btn-row end mb-1">
+        <div class="btn-row end">
             <button class="btn btn-success" type="button">저장하기</button>
             <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#dutyExcelModal">엑셀업로드</button>
         </div>

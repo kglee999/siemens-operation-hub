@@ -30,13 +30,13 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit" id="btnSearch">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btnExcel">다운로드</button>
+                    <button class="btn btn-success" type="button" id="btnExcel">엑셀 다운로드</button>
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end">
         <button class="btn btn-success" type="button" id="btnExcelUpload" data-bs-toggle="modal" data-bs-target="#svcRecordExcelModal">엑셀 업로드</button>
     </div>
     <div class="x_panel">

@@ -17,3 +17,7 @@
 .right_col .dispatch-history .history-dispatch { min-width: 130px; }
 .right_col .dispatch-history .history-reason { min-width: 200px; }
 .right_col .dispatch-history .history-remark { width: 160px; }
+
+/* CSE Dispatch > Dispatch History: 행을 누르면 수정 팝업. 팝업은 두 칸씩 */
+.cse-history-list > tbody > tr { cursor: pointer; }
+@media (min-width: 768px) { .modal .cse-history-form .siemens-col { flex-basis: 50%; max-width: 50%; } }

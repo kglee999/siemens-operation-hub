@@ -7,8 +7,6 @@
 .req-form .req-label label { margin: 0; font-weight: 700; }
 .req-form .req-field { flex: 1 1 auto; min-width: 0; }
 .req-form .guide-text { margin-top: 4px; }
-.req-page { max-width: 760px; }
-.req-form .req-date { width: 180px; }
 
 /* 장비 / UI 검색: 입력 + Search 버튼, 결과 목록 */
 .equip-search-input { max-width: 320px; }
@@ -32,3 +30,20 @@ td.req-state .form-select[data-state="승인불가"] { border-color: #f1c1bf; ba
 /* Skill Dashboard 의 입력 열 (RBD, Dispatch) */
 td.skill-edit { padding-top: 3px !important; padding-bottom: 3px !important; }
 td.skill-edit .form-select { width: 84px; margin: 0 auto; }
+
+/* RUH Triggering: 장비 검색의 구분(FL / Serial No)과 입력칸을 한 줄에, 검색 결과는 그 아래 */
+/* 항목(줄) 사이 간격 */
+.ruh-form > .siemens-row + .siemens-row { margin-top: 14px; }
+.ruh-form .equip-search { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.ruh-form .equip-search > .siemens-radio { margin-bottom: 0 !important; }
+.ruh-form .equip-search-input { flex: 1 1 260px; }
+.ruh-form .scroll-box .form-check-input { margin: 0; float: none; }
+/* 장비 / UI 검색 결과: 테두리와 배경 없이 표만 보인다 */
+.ruh-form .scroll-box { flex: 0 0 100%; border: 0; }
+.ruh-form .scroll-box > .table { margin-bottom: 0; border-width: 0; border-color: #ddd; }
+/* 표의 바깥 선은 없애고 행 사이의 선만 둔다 */
+.ruh-form .scroll-box > .table > * > tr > :first-child { border-left: 0; }
+.ruh-form .scroll-box > .table > * > tr > :last-child { border-right: 0; }
+.ruh-form .scroll-box > .table > thead > tr:first-child > th { border-top: 0; }
+.ruh-form .scroll-box > .table > tbody > tr:last-child > td { border-bottom: 0; }
+.ruh-form .equip-empty { padding: 14px 8px; color: #8794a1; }

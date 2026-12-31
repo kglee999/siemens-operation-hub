@@ -27,7 +27,7 @@
             <div>※ 현재 날짜의 설정값 및 순번 변경 시, 변경 내용은 이후 날짜에도 동일하게 적용됩니다.</div>
         </div>
 
-        <div class="btn-row end mb-1">
+        <div class="btn-row end">
             <button class="btn btn-success" type="button">저장하기</button>
         </div>
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 근무시간 체크 -->
+<mapper namespace="com.operation.hub.common.mapper.WorkingMapper">
+
+    <!-- 주간 근무시간 주의 메일 발송 대상 (CS Webtool WorkingMapper.xml 의 getWorkingSendSmsList).
+         한 사람은 먼저 맞는 기준 하나만 나온다. 가공정보의 시간은 문자열이라 소수로 바꿔 더한다 -->
+    <select id="findWorkingSendList" parameterType="map" resultType="WorkingOver">
+    <![CDATA[
+        select c.idx as hr_idx
+             , c.pernr
+             , c.kor_name
+             , c.email
+             , c.team
+             , c.region
+             , c.main_modality
+             , b.bhour
+             , b.ehour
+             , b.status
+          from (select a.hr_idx
+                     , a.bhour
+                     , a.ehour
+                     , case when a.bhour > 38 then 'W1'
+                            when a.ehour > 9 then 'W2'
+                            when a.bhour > 36 then 'EW1'
+                            when a.ehour > 6 then 'EW2'
+                        end as status
+                  from (select hr_idx
+                             , sum(cast(bhour as decimal(10, 2))) as bhour
+                             , sum(cast(ehour as decimal(10, 2))) as ehour
+                          from siemens_catsdb_stats
+                         where workdate >= #{startDate}
+                           and workdate <= #{endDate}
+                         group by hr_idx
+                       ) a
+               ) b
+          join siemens_hr_data c on b.hr_idx = c.idx
+         where b.status in ('W1', 'EW1', 'W2', 'EW2')
+           and c.discarded = 0
+           and c.kor_name != ''
+         order by c.kor_name, c.idx
+    ]]>
+    </select>
+
+    <!-- 한 주의 총근무시간이 52시간을 넘은 사람 (CS Webtool EgnWeeklyMapper.xml 의 selectWeeklyDataOverEmplNum).
+         문자 대신 메일로 보내므로 전화번호 대신 메일 주소가 있는 사람만 찾는다. 가공정보의 시간은 문자열이라 소수로 바꿔 더한다 -->
+    <select id="findWeeklyOverList" parameterType="map" resultType="WorkingOver">
+    <![CDATA[
+        select b.idx as hr_idx
+             , b.pernr
+             , b.kor_name
+             , b.email
+             , b.team
+             , b.region
+             , b.main_modality
+             , a.bhour
+             , a.ehour
+          from (select hr_idx
+                     , sum(cast(bhour as decimal(10, 2))) as bhour
+                     , sum(cast(ehour as decimal(10, 2))) as ehour
+                  from siemens_catsdb_stats
+                 where workdate >= #{startDate}
+                   and workdate <= #{endDate}
+                 group by hr_idx
+               ) a
+          join siemens_hr_data b on a.hr_idx = b.idx
+         where b.discarded = 0
+           and b.kor_name != ''
+           and b.email != ''
+           and (a.bhour + a.ehour) > 52
+         order by b.kor_name, b.idx
+    ]]>
+    </select>
+</mapper>

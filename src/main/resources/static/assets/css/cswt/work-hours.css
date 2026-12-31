@@ -15,3 +15,10 @@
 .table-freeze.freeze-3 > .table.jambo_table > tbody > tr > td.fz.cell-warning { background-color: #ffff80; }
 .table-freeze.freeze-3 > .table.jambo_table > tbody > tr > td.fz.cell-delay { background-color: #ffa7a7; }
 .table-freeze.freeze-3 > .table.jambo_table > tbody > tr.row-total > td.fz { background-color: #eee; }
+
+/* 업무현황 안내 문구: CS Webtool(font-guide-red)처럼 상자 없이 검은 글자 */
+.weekly-guide { margin-bottom: 10px; color: #000; }
+/* 업무현황 팀평균 행: CS Webtool 처럼 총근무시간, 근무시간, 연장근무시간만 굵게 */
+.table-freeze.freeze-3 > .table.jambo_table > tbody > tr.row-total > td:not(.a-bold) { font-weight: 400; }
+/* 업무현황 연 / 월 / 주 선택 상자: 공통 .well 보다 안쪽 여백을 넓게 */
+.well.weekly-period { padding: 24px 20px; margin-bottom: 14px; }

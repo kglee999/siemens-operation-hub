@@ -7,6 +7,8 @@
 <html lang="ko">
 <head>
     <%@ include file="/WEB-INF/views/include/head.jsp" %>
+    <%-- 저장 확인 팝업(sched-confirm-*)은 My Schedule 등록 팝업과 같은 스타일을 쓴다 --%>
+    <link rel="stylesheet" href="<c:url value='/assets/css/cswt/egn-schedule.css'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/cswt/request.css'/>">
     <title>RUH Triggering | Operation Hub</title>
 </head>
@@ -23,16 +25,15 @@
 
     <form id="ruhForm" onsubmit="return false;">
         <div class="x_panel">
-            <div class="x_content req-form req-page">
-                <div class="req-row">
-                    <div class="req-label"><label for="trigDate">Triggering Date</label></div>
-                    <div class="req-field">
-                        <input type="date" class="form-control req-date" id="trigDate" name="trigDate">
-                    </div>
+            <%-- 라벨 + 입력칸 배치는 다른 메뉴의 검색 영역과 같고, 항목마다 한 줄씩 놓는다 --%>
+            <div class="x_content ruh-form">
+                <div class="siemens-row">
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="trigDate">Triggering Date</label></div><div class="siemens-fg-field">
+                        <input type="date" class="form-control" id="trigDate" name="trigDate">
+                    </div></div></div>
                 </div>
-                <div class="req-row">
-                    <div class="req-label">Triggering Time</div>
-                    <div class="req-field siemens-radio">
+                <div class="siemens-row">
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="trigAm">Triggering Time</label></div><div class="siemens-fg-field"><div class="siemens-radio">
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio" name="trigTime" id="trigAm" value="오전">
                             <label class="form-check-label" for="trigAm">오전</label>
@@ -41,27 +42,28 @@
                             <input class="form-check-input" type="radio" name="trigTime" id="trigPm" value="오후">
                             <label class="form-check-label" for="trigPm">오후</label>
                         </div>
-                    </div>
+                    </div></div></div></div>
                 </div>
-                <div class="req-row">
-                    <div class="req-label">장비 선택</div>
-                    <div class="req-field">
+                <div class="siemens-row">
+                    <div class="siemens-col siemens-col-2"><div class="siemens-fg"><div class="siemens-fg-label"><label>System Information</label></div><div class="siemens-fg-field">
                         <jsp:include page="/WEB-INF/views/sample/com/_equip-search.jsp">
                             <jsp:param name="id" value="ruhEquip"/>
-                            <jsp:param name="extra" value="RUH Ready"/>
+                            <jsp:param name="extra" value="Srs Connection Level"/>
                             <jsp:param name="extraKey" value="ruhReady"/>
+                            <jsp:param name="box" value="Y"/>
                             <jsp:param name="notFound" value="찾을 수 없는 번호입니다. 다시 확인해 주세요."/>
                         </jsp:include>
-                    </div>
+                    </div></div></div>
                 </div>
-                <div class="req-row">
-                    <div class="req-label"><label for="uiNumber">UI Number</label></div>
-                    <div class="req-field">
+                <div class="siemens-row">
+                    <div class="siemens-col siemens-col-2"><div class="siemens-fg"><div class="siemens-fg-label"><label for="uiNumber">UI Selection</label></div><div class="siemens-fg-field">
                         <div class="input-group equip-search-input">
+                            <span class="input-group-text">UI Number</span>
                             <input type="text" class="form-control" id="uiNumber" name="uiNumber" maxlength="20" placeholder="CT028/22/P">
                             <button type="button" class="btn btn-success" id="btnUiSearch">Search</button>
                         </div>
-                        <div class="scroll-box mt-2" id="uiResult" hidden>
+                        <%-- 선택한 장비와 입력한 UI Number 가 일치하는 목록. 검색 전에는 안내 문구 --%>
+                        <div class="scroll-box mt-2" id="uiResult">
                             <table class="table jambo_table">
                                 <thead>
                                 <tr><th>Notification No</th><th>UI Number</th><th>UI Status</th><th>Check</th></tr>
@@ -69,17 +71,49 @@
                                 <tbody></tbody>
                             </table>
                         </div>
-                    </div>
+                    </div></div></div>
                 </div>
             </div>
             <div class="x_content">
                 <div class="btn-row center">
-                    <button type="button" class="btn btn-default" id="btnReset">초기화</button>
-                    <button type="submit" class="btn btn-success">확인</button>
+                    <button type="submit" class="btn btn-success">저장</button>
+                    <button type="button" class="btn btn-dark" id="btnReset">초기화</button>
                 </div>
             </div>
         </div>
     </form>
+
+    <%-- 저장 확인 팝업: My Schedule 등록 팝업의 저장 확인과 같은 형식. 값은 저장을 누를 때 script 가 채운다 --%>
+    <div class="modal" id="ruhConfirm" tabindex="-1" aria-labelledby="ruhConfirmTitle" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm sched-confirm-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="ruhConfirmTitle">저장 확인</h5>
+                </div>
+                <div class="modal-body">
+                    <table class="table sched-confirm-table">
+                        <tbody>
+                            <tr><th scope="row">Triggering Date</th><td data-key="trigDate"></td></tr>
+                            <tr><th scope="row">Triggering Time</th><td data-key="trigTime"></td></tr>
+                            <tr><th scope="row">Hospital Name</th><td data-key="hospital"></td></tr>
+                            <tr><th scope="row">Equipment Name</th><td data-key="equip"></td></tr>
+                            <tr><th scope="row">Functional Location</th><td data-key="fl"></td></tr>
+                            <tr><th scope="row">Serial No</th><td data-key="sn"></td></tr>
+                            <tr><th scope="row">Srs Connection Level</th><td data-key="ruhReady"></td></tr>
+                            <tr><th scope="row">Noti. No</th><td data-key="notiNo"></td></tr>
+                            <tr><th scope="row">UI Number</th><td data-key="uiNumber"></td></tr>
+                            <tr><th scope="row">UI Status</th><td data-key="uiStatus"></td></tr>
+                        </tbody>
+                    </table>
+                    <p class="sched-confirm-question">저장하시겠습니까?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" id="btnConfirm">저장</button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
     </main>
 </div>
 <script>
@@ -96,14 +130,14 @@
         const esc = siemens.util.escapeHtml;
         const form = document.getElementById('ruhForm');
         const equip = equipSearch('ruhEquip');
-        const uiResult = document.getElementById('uiResult');
-        const uiBody = uiResult.querySelector('tbody');
+        const uiBody = document.querySelector('#uiResult tbody');
+        const confirmModal = document.getElementById('ruhConfirm');
+        const modal = bootstrap.Modal.getOrCreateInstance(confirmModal);
         let uiFound = [];
 
         function resetUi() {
             uiFound = [];
-            uiBody.innerHTML = '';
-            uiResult.hidden = true;
+            uiBody.innerHTML = '<tr><td colspan="4" class="equip-empty">장비를 선택한 뒤 UI Number를 검색해 주세요.</td></tr>';
         }
 
         // 선택한 장비와 UI Number 가 일치하는 목록
@@ -120,10 +154,12 @@
                 return '<tr><td>' + esc(u.notiNo) + '</td><td>' + esc(u.uiNumber) + '</td><td>' + esc(u.status) + '</td>' +
                     '<td><input class="form-check-input" type="radio" name="uiPick" value="' + i + '"' + (uiFound.length === 1 ? ' checked' : '') + ' aria-label="선택"></td></tr>';
             }).join('');
-            uiResult.hidden = false;
         }
         document.getElementById('btnUiSearch').addEventListener('click', searchUi);
         siemens.form.onEnter(form.elements.uiNumber, searchUi);
+        // 장비를 바꾸면 앞 장비로 찾은 UI 목록은 비운다
+        document.getElementById('ruhEquip').addEventListener('change', resetUi);
+        resetUi();
 
         function reset() {
             form.reset();
@@ -132,7 +168,7 @@
         }
         document.getElementById('btnReset').addEventListener('click', reset);
 
-        form.addEventListener('submit', async function () {
+        form.addEventListener('submit', function () {
             const date = form.elements.trigDate.value;
             const time = form.querySelector('[name=trigTime]:checked');
             const e = equip.value();
@@ -145,11 +181,18 @@
             const ui = uiFound[picked.value];
             if (ui.status !== 'RTRA') return siemens.alert('Remote Transferred(RTRA) 상태가 아닙니다. (요청불가)');
 
-            const summary = ['Triggering Date : ' + date + ' ' + time.value, 'Hospital Name : ' + e.hospital, 'Equipment Name : ' + e.equip,
-                'Functional Location : ' + e.fl, 'Serial No : ' + e.sn, 'RUH Ready : ' + e.ruhReady, 'Noti. No : ' + ui.notiNo,
-                'UI Number : ' + ui.uiNumber, 'UI Status : ' + ui.status, '', '저장하시겠습니까?'].join('\n');
-            if (!await siemens.confirm(summary)) return;
+            // 최종 확인 팝업
+            const values = {
+                trigDate: date, trigTime: time.value, hospital: e.hospital, equip: e.equip, fl: e.fl, sn: e.sn, ruhReady: e.ruhReady,
+                notiNo: ui.notiNo, uiNumber: ui.uiNumber, uiStatus: ui.status
+            };
+            confirmModal.querySelectorAll('[data-key]').forEach(function (td) { td.textContent = values[td.dataset.key]; });
+            modal.show();
+        });
 
+        // 팝업의 저장. 실제 화면은 여기서 서버에 저장한다 (취소는 입력한 값을 그대로 두고 닫는다)
+        document.getElementById('btnConfirm').addEventListener('click', function () {
+            modal.hide();
             reset();
             siemens.alert('RUH Triggering을 요청했습니다.');
         });

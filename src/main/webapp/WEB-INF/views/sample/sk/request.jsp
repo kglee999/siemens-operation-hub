@@ -37,9 +37,9 @@
         </div>
     </div>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end ts-list-bar">
         <span class="ts-count">총 <strong id="listCount">0</strong>건</span>
-        <button type="button" class="btn btn-default" id="btnExcel">엑셀받기</button>
+        <button type="button" class="btn btn-success" id="btnExcel">엑셀 다운로드</button>
         <button type="button" class="btn btn-success" id="btnNew">New Request</button>
     </div>
     <div class="x_panel">

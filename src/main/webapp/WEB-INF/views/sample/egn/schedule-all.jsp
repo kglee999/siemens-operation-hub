@@ -22,51 +22,53 @@
         <h3>Team Schedule</h3>
     </div>
 
-    <div class="x_panel">
-        <div class="x_content">
-            <div class="ts-date-nav" id="dateNav">
-                <button type="button" class="ts-date-btn" data-nav="prev" aria-label="이전 날"><i class="bi bi-caret-left-fill"></i></button>
-                <label class="ts-date" for="baseDate">
-                    <span id="baseDateText">2026년 4월 17일</span>
-                    <input type="date" id="baseDate" value="2026-04-17" aria-label="기준일">
-                </label>
-                <button type="button" class="ts-date-btn" data-nav="next" aria-label="다음 날"><i class="bi bi-caret-right-fill"></i></button>
+    <%-- 검색: Real-time 모니터링과 같은 구성 (기간설정, 조직설정, 검색하기) --%>
+    <form id="search-form" novalidate>
+        <div class="x_panel">
+            <div class="x_content">
+                <div class="siemens-row">
+                    <div class="siemens-col siemens-col-2"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-date-from">기간설정</label></div><div class="siemens-fg-field"><div class="input-group siemens-period">
+                        <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                        <input type="date" class="form-control" id="search-date-from" name="dateFrom" value="2026-04-07" required>
+                        <span class="input-group-text">~</span>
+                        <input type="date" class="form-control" id="search-date-to" name="dateTo" value="2026-04-17" required aria-label="기간 종료일">
+                    </div></div></div></div>
+                </div>
+                <div class="siemens-row">
+                    <div class="siemens-col siemens-col-2"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-team">조직설정</label></div><div class="siemens-fg-field"><div class="siemens-selects">
+                        <select class="form-select" id="search-team" name="team" aria-label="Team">
+                            <option value="">Team</option>
+                            <option>CSE</option>
+                            <option>APP</option>
+                        </select>
+                        <select class="form-select" id="search-region" name="region" aria-label="Region">
+                            <option value="">Region</option>
+                            <option>SG</option>
+                            <option>RW</option>
+                        </select>
+                        <select class="form-select" id="search-modality" name="modality" aria-label="Modality">
+                            <option value="">Modality</option>
+                            <option>CT</option>
+                            <option>MR</option>
+                            <option>XP</option>
+                        </select>
+                    </div></div></div></div>
+                </div>
+                <div class="siemens-row">
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-name">CSE/APP Name</label></div><div class="siemens-fg-field"><input type="text" class="form-control" id="search-name" name="name" placeholder="한글 이름 입력" maxlength="50"></div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-pernr">사번</label></div><div class="siemens-fg-field"><input type="text" class="form-control" id="search-pernr" name="pernr" placeholder="사번 입력" inputmode="numeric" maxlength="10"></div></div></div>
+                </div>
             </div>
-
-            <form id="searchForm" class="ts-filter" onsubmit="return false;">
-                <span class="ts-filter-title">Filter</span>
-                <select class="form-select" name="team" aria-label="Team">
-                    <option value="">Team</option>
-                    <option>CSE</option>
-                    <option>APP</option>
-                </select>
-                <select class="form-select" name="region" aria-label="Region">
-                    <option value="">Region</option>
-                    <option>SG</option>
-                    <option>RW</option>
-                </select>
-                <select class="form-select" name="modality" aria-label="Modality">
-                    <option value="">Modality</option>
-                    <option>CT</option>
-                    <option>MR</option>
-                    <option>XP</option>
-                </select>
-                <select class="form-select" name="work" aria-label="Work Type">
-                    <option value="">Work Type</option>
-                    <option>Service</option>
-                    <option>Leave</option>
-                    <option>Compen</option>
-                    <option>Office</option>
-                    <option>Training</option>
-                    <option>OJT</option>
-                    <option>Mobile Work</option>
-                </select>
-                <button type="button" class="btn btn-default" id="btnReset">초기화</button>
-            </form>
+            <div class="x_content">
+                <div class="btn-row center">
+                    <button class="btn btn-success" type="submit">검색하기</button>
+                    <button class="btn btn-dark" type="button" id="btn-reset">초기화</button>
+                </div>
+            </div>
         </div>
-    </div>
+    </form>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end ts-list-bar">
         <span class="ts-count">총 <strong id="tsCount">0</strong>건</span>
         <%-- Admin 권한에만 표시 --%>
         <button type="button" class="btn btn-success" id="btnNew">New Schedule</button>
@@ -88,7 +90,7 @@
     (function () {
         'use strict';
 
-        // 표시 순서대로의 열 [키, 제목]. region / modality 는 상단 Filter 용으로만 쓴다.
+        // 표시 순서대로의 열 [키, 제목]. region / modality 는 검색용으로만 쓴다.
         const COLS = [
             ['date', 'Date'], ['team', 'Team'], ['name', 'Name'], ['pernr', 'Personnel No.'], ['travelTo', 'Travel to'], ['arrival', 'Arrival'],
             ['start', 'Start Time'], ['end', 'End Time'], ['work', 'Work Type'], ['service', 'Service'], ['standby', 'Standby'], ['call', '통화연결'],
@@ -105,8 +107,7 @@
             return Object.assign(r, o);
         }
 
-        const form = document.getElementById('searchForm');
-        const baseDate = document.getElementById('baseDate');
+        const form = document.getElementById('search-form');
 
         // ----- 목록: 페이징 없이 세로 스크롤. 모든 열에 열 필터 -----
         const table = siemens.dataTable('#tableList', {
@@ -128,16 +129,42 @@
             table.clear().rows.add(list).draw();
         }
 
-        // 상단 Filter (Team / Region / Modality / Work Type) + 기준일 이전 스케쥴만
-        table.bindFilter(form, function (r) {
-            return r.date <= baseDate.value && siemens.form.matches(form, r, ['team', 'region', 'modality', 'work']);
-        }, { reset: '#btnReset' });
+        // ----- 검색: 검색하기(Enter)를 누를 때의 조건으로 거른다. 이름, 사번은 일부만 입력해도 찾는다 -----
+        let search;
 
-        // ----- 기준일 이동 -----
-        siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
+        async function load() {
+            const condition = siemens.form.toObject(form);
+            if (!condition.dateFrom || !condition.dateTo) {
+                await siemens.alert('기간을 입력하세요.');
+                return;
+            }
+            if (condition.dateFrom > condition.dateTo) {
+                await siemens.alert('기간의 시작일이 종료일보다 늦습니다.');
+                return;
+            }
+            search = condition;
+            table.draw();
+        }
+
+        table.search.fixed('searchForm', function (text, r) {
+            return !search || (r.date >= search.dateFrom && r.date <= search.dateTo &&
+                ['team', 'region', 'modality'].every(function (name) { return !search[name] || r[name] === search[name]; }) &&
+                r.name.indexOf(search.name.trim()) >= 0 &&
+                r.pernr.indexOf(search.pernr.trim()) >= 0);
+        });
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            load();
+        });
+        document.getElementById('btn-reset').addEventListener('click', function () {
+            form.reset();
+            table.clearColumnFilters();
+            load();
+        });
+        load();
 
         // ----- 등록 / 수정 / 삭제 (Admin) -----
-        document.getElementById('btnNew').addEventListener('click', function () { scheduleModal.open({ date: baseDate.value }); });
+        document.getElementById('btnNew').addEventListener('click', function () { scheduleModal.open({ date: form.elements.dateTo.value || siemens.util.today('yyyy-MM-dd') }); });
         // 샘플은 화면의 목록만 바꾼다. 실제 화면은 서버에 저장한 뒤 table.reload() 로 다시 조회한다
         scheduleModal.onSave = function (r, isNew) {
             const list = table.rows().data().toArray();

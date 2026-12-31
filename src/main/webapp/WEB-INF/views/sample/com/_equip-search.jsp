@@ -2,10 +2,11 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- 장비 검색 (Functional Location / Serial No 중 선택 → Search → 일치하는 장비 목록에서 선택).
      SK Request 의 New Request 와 RUH Triggering 이 함께 쓴다. 샘플 장비만 검색되는 정적 조각.
-     param: id(필수, 영역 id), extra(목록 넷째 열 제목), extraKey(그 열의 데이터 키), notFound(없을 때 메시지)
+     param: id(필수, 영역 id), extra(목록 넷째 열 제목), extraKey(그 열의 데이터 키), notFound(없을 때 메시지),
+            box(Y 이면 검색 결과 박스를 검색 전에도 보여 준다)
      사용: 화면 스크립트에서  const search = equipSearch('영역 id');  search.value() → 선택한 장비(없으면 null), search.reset() --%>
 <div class="equip-search" id="<c:out value='${param.id}'/>"
-     data-extra-key="<c:out value='${param.extraKey}'/>" data-not-found="<c:out value='${param.notFound}'/>">
+     data-extra-key="<c:out value='${param.extraKey}'/>" data-not-found="<c:out value='${param.notFound}'/>" data-box="<c:out value='${param.box}'/>">
     <div class="siemens-radio mb-2">
         <div class="form-check form-check-inline">
             <input class="form-check-input" type="radio" name="${param.id}Type" id="${param.id}Fl" value="FL" checked>
@@ -52,15 +53,21 @@
             const result = root.querySelector('[data-role=result]');
             const tbody = result.querySelector('tbody');
             const extraKey = root.dataset.extraKey;
+            const box = root.dataset.box === 'Y';
             let found = [];
 
             function type() { return root.querySelector('input[type=radio]:checked').value; }
 
+            // 결과 비우기: 박스를 쓰는 화면은 숨기지 않고 안내 문구를 보여 준다
+            function clearResult() {
+                found = [];
+                tbody.innerHTML = box ? '<tr><td colspan="5" class="equip-empty">장비를 검색해 주세요.</td></tr>' : '';
+                result.hidden = !box;
+            }
+
             function reset() {
                 keyword.value = '';
-                found = [];
-                tbody.innerHTML = '';
-                result.hidden = true;
+                clearResult();
             }
 
             // Functional Location: '728-' + 숫자 6자리,  Serial No: 숫자만
@@ -79,8 +86,7 @@
                 const fl = type() === 'FL';
                 found = fl && v.length !== 6 ? [] : EQUIPS.filter(function (e) { return fl ? e.fl === '728-' + v : e.sn === v; });
                 if (!v || !found.length) {
-                    tbody.innerHTML = '';
-                    result.hidden = true;
+                    clearResult();
                     siemens.alert(root.dataset.notFound || '찾을 수 없는 번호입니다. 다시 확인해 주세요.');
                     return;
                 }
@@ -90,6 +96,7 @@
                 }).join('');
                 result.hidden = false;
             }
+            if (box) clearResult();
             root.querySelector('[data-role=search]').addEventListener('click', search);
             siemens.form.onEnter(keyword, search);
 

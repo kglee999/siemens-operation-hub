@@ -190,3 +190,6 @@ td.ms-ellipsis { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .ts-count { align-self: center; margin-right: 8px; }
 .ts-table-wrap { margin-bottom: 0; }
 .ts-table tbody tr { cursor: pointer; }
+
+/* Team Schedule, SK Request, SK Request List 목록 위 줄: 총 건수(왼쪽) / 버튼(오른쪽) */
+.ts-list-bar .ts-count { margin-right: auto; padding-left: 10px; }

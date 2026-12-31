@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%-- RUH Triggering List 퍼블. 샘플 데이터만 표시하는 정적 화면.
      - Advanced / Admin 만 열람. RUH Triggering 에서 요청된 건이 모두 넘어온다 (최대 5년 보관).
-     - 메인 필터: Team, Region, Modality (시안 기준). 나머지 열은 열 제목의 ▼ 필터.
+     - 조회 월(접수일 기준) + 메인 필터: Team, Region, Modality (시안 기준). 나머지 열은 열 제목의 ▼ 필터.
      - Admin 만 Admin Check(처리 전 / 확인중 / 완료)를 바꿀 수 있고, '완료'로 바꾸면 요청자에게 완료 메일이 발송된다 (서버 처리). --%>
 <!DOCTYPE html>
 <html lang="ko">
@@ -23,46 +23,60 @@
         <h3>RUH Triggering List</h3>
     </div>
 
-    <div class="x_panel">
-        <div class="x_content">
-            <div class="ts-date-nav" id="dateNav">
-                <button type="button" class="ts-date-btn" data-nav="prev" aria-label="이전 날"><i class="bi bi-caret-left-fill"></i></button>
-                <label class="ts-date" for="baseDate">
-                    <span id="baseDateText">2026-04-17</span>
-                    <input type="date" id="baseDate" value="2026-04-17" aria-label="기준일">
-                </label>
-                <button type="button" class="ts-date-btn" data-nav="next" aria-label="다음 날"><i class="bi bi-caret-right-fill"></i></button>
+    <%-- 위: 조회 월 (바꾸면 바로 조회). 아래: 검색 조건 (다른 메뉴와 같은 구성, 검색하기를 눌러 조회) --%>
+    <form id="search-form" novalidate>
+        <div class="x_panel">
+            <div class="x_content">
+                <div class="ts-date-nav" id="dateNav">
+                    <button type="button" class="ts-date-btn" data-nav="prev" aria-label="이전 달"><i class="bi bi-caret-left-fill"></i></button>
+                    <label class="ts-date" for="baseMonth">
+                        <span id="baseMonthText">2026년 4월</span>
+                        <input type="month" id="baseMonth" value="2026-04" aria-label="조회 월">
+                    </label>
+                    <button type="button" class="ts-date-btn" data-nav="next" aria-label="다음 달"><i class="bi bi-caret-right-fill"></i></button>
+                </div>
             </div>
-
-            <form id="searchForm" class="ts-filter" onsubmit="return false;">
-                <span class="ts-filter-title">Filter</span>
-                <select class="form-select" name="team" aria-label="Team">
-                    <option value="">Team</option>
-                    <option>CSE</option>
-                    <option>APP</option>
-                    <option>RSC</option>
-                    <option>Partner</option>
-                    <option>KMR</option>
-                    <option>DAEHO</option>
-                </select>
-                <select class="form-select" name="region" aria-label="Region">
-                    <option value="">Region</option>
-                    <option>SG</option>
-                    <option>RE</option>
-                    <option>RW</option>
-                </select>
-                <select class="form-select" name="modality" aria-label="Modality">
-                    <option value="">Modality</option>
-                    <option>CT</option>
-                    <option>MR</option>
-                    <option>XP</option>
-                </select>
-                <button type="button" class="btn btn-default" id="btnReset">초기화</button>
-            </form>
+            <div class="x_content">
+                <div class="siemens-row">
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-team">Team</label></div><div class="siemens-fg-field">
+                        <select class="form-select" id="search-team" name="team">
+                            <option value="">전체</option>
+                            <option>CSE</option>
+                            <option>APP</option>
+                            <option>RSC</option>
+                            <option>Partner</option>
+                            <option>KMR</option>
+                            <option>DAEHO</option>
+                        </select>
+                    </div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-region">Region</label></div><div class="siemens-fg-field">
+                        <select class="form-select" id="search-region" name="region">
+                            <option value="">전체</option>
+                            <option>SG</option>
+                            <option>RE</option>
+                            <option>RW</option>
+                        </select>
+                    </div></div></div>
+                    <div class="siemens-col"><div class="siemens-fg"><div class="siemens-fg-label"><label for="search-modality">Modality</label></div><div class="siemens-fg-field">
+                        <select class="form-select" id="search-modality" name="modality">
+                            <option value="">전체</option>
+                            <option>CT</option>
+                            <option>MR</option>
+                            <option>XP</option>
+                        </select>
+                    </div></div></div>
+                </div>
+            </div>
+            <div class="x_content">
+                <div class="btn-row center">
+                    <button class="btn btn-success" type="submit">검색하기</button>
+                    <button class="btn btn-dark" type="button" id="btn-reset">초기화</button>
+                </div>
+            </div>
         </div>
-    </div>
+    </form>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end ts-list-bar">
         <span class="ts-count">총 <strong id="listCount">0</strong>건</span>
     </div>
     <div class="x_panel">
@@ -78,8 +92,8 @@
 
         const CHECK = ['처리 전', '확인중', '완료'];
 
-        const form = document.getElementById('searchForm');
-        const baseDate = document.getElementById('baseDate');
+        const form = document.getElementById('search-form');
+        const baseMonth = document.getElementById('baseMonth');
 
         // ----- 목록. Admin Check 만 Admin 이 바꿀 수 있다 -----
         const table = siemens.dataTable('#tableList', {
@@ -91,7 +105,7 @@
             columns: [
                 ['date', 'Date'], ['team', 'Team'], ['company', 'Company'], ['name', 'Name'], ['pernr', 'Personnel No'],
                 ['trigDate', 'Triggering Date'], ['trigTime', 'Triggering Time'], ['hospital', 'Hospital Name'], ['equip', 'Equipment Name'],
-                ['fl', 'Functional Location'], ['sn', 'Serial No'], ['ruhReady', 'RUH Ready'], ['notiNo', 'Noti No.'],
+                ['fl', 'Functional Location'], ['sn', 'Serial No'], ['ruhReady', 'Srs Connection Level'], ['notiNo', 'Noti No.'],
                 ['uiNumber', 'UI Number'], ['uiStatus', 'UI Status'],
                 ['check', 'Admin Check', { className: 'req-state', select: CHECK }]
             ],
@@ -101,16 +115,34 @@
             }
         });
 
-        // 기준일에 접수된 건 + 메인 필터 (Team / Region / Modality)
-        table.bindFilter(form, function (r) {
-            return r.date === baseDate.value && siemens.form.matches(form, r, ['team', 'region', 'modality']);
-        }, { reset: '#btnReset' });
+        // ----- 검색: 조회 월은 바꾸면 바로, 나머지는 검색하기를 누를 때의 조건으로 거른다. -----
+        let search;
 
-        // ----- 기준일 이동 -----
-        siemens.dateNav('#dateNav', {
-            format: function (d, value) { return value; },   // 2026-04-17
-            onChange: function () { table.draw(); }
+        function load() {
+            search = siemens.form.toObject(form);
+            table.draw();
+        }
+
+        table.search.fixed('searchForm', function (text, r) {
+            return r.date.substring(0, 7) === baseMonth.value && (!search ||
+                ['team', 'region', 'modality'].every(function (name) { return !search[name] || r[name] === search[name]; }));
         });
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            load();
+        });
+        // 초기화: 조회 월은 그대로 두고 검색 조건과 열 필터만 비운다
+        document.getElementById('btn-reset').addEventListener('click', function () {
+            const month = baseMonth.value;
+            form.reset();
+            baseMonth.value = month;
+            table.clearColumnFilters();
+            load();
+        });
+        load();
+
+        // ----- 조회 월 이동 -----
+        siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
     })();
 </script>
 </body>

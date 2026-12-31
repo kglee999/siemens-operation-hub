@@ -65,7 +65,7 @@
         </div>
 
         <%-- 버튼 영역 --%>
-        <div class="btn-row end align-items-center mb-1">
+        <div class="btn-row end align-items-center">
             <h4 class="available-cse-title">Available CSE List</h4>
             <button type="button" class="btn btn-success">Real-time Monitor</button>
             <button type="button" class="btn btn-success">저장하기</button>

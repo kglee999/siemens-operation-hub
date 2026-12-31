@@ -287,7 +287,7 @@
                      네(노티있음): 노티 번호
                      아니요(노티요청): 신규노티(Repair 는 노티 제목 + Priority, Sales Support 는 BL) / 기존노티(노티 목록, 노티 없음 → 번호 입력. UI 와 APP 은 목록 없이 번호 입력 또는 확인불가)
                      724 Standby 는 노티요청을 고르면 바로 노티 목록 --%>
-                <div class="sched-row" data-show="notiRow">
+                <div class="sched-row border-bottom-0" data-show="notiRow">
                     <div class="sched-label">Notification Request</div>
                     <div class="sched-field">
                         <div data-show="noti">
@@ -365,15 +365,15 @@
 
                         </div>
 
-                        <%-- 노티 번호 직접 입력 (저장할 때 확인): 목록에서 "노티 없음"을 골랐을 때, 목록을 받지 않는 Service 는 기존노티를 고르면 바로.
+                        <%-- 노티 번호 직접 입력 (저장할 때 확인): 목록에서 "노티 없음"을 골랐을 때, 목록을 받지 않는 Service 는 신규노티 / 기존노티를 고르면 바로.
                              확인불가는 UI 와 APP 의 Service 만 --%>
                         <div class="sched-sub" id="my-schedule-form-noti-no-box" data-show="notiManual">
                             <p class="guide-text mb-1">노티 번호를 적어주세요.<span data-show="notiUnknown"> (번호를 모른다면 "확인불가" 선택해 주세요.)</span></p>
-                            <div class="sched-inline">
+                            <div class="sched-inline column-gap-4">
                                 <input type="text" class="form-control sched-noti-input" id="my-schedule-form-noti-no-input" maxlength="12" inputmode="numeric" autocomplete="off"
                                        data-noti-no aria-label="노티 번호">
                                 <div class="form-check" data-show="notiUnknown">
-                                    <input class="form-check-input" type="checkbox" id="my-schedule-form-noti-unknown" ${schedule.notiCheckType eq 3 ? 'checked' : ''}>
+                                    <input class="form-check-input" type="radio" id="my-schedule-form-noti-unknown" ${schedule.notiCheckType eq 3 ? 'checked' : ''}>
                                     <label class="form-check-label" for="my-schedule-form-noti-unknown">확인불가</label>
                                 </div>
                             </div>
@@ -444,8 +444,6 @@
                     </div>
                 </div>
 
-                <div class="ln_solid"></div>
-
                 <%-- Real-time Monitor: 등록(표시) / 숨김 둘 중 하나. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
                 <input type="hidden" name="status" value="숨김" data-show="monitorHidden" disabled>
                 <div class="sched-row" data-show="monitor">
@@ -502,7 +500,13 @@
         const rules  = JSON.parse(scheduleForm.dataset.rules);
         const dummyRadio = document.getElementById('my-schedule-form-search-type-dummy');
         const salesNoneRadio = document.getElementById('my-schedule-form-cs-sales-none');
+        const notiNoInput = document.getElementById('my-schedule-form-noti-no-input');
+        const notiUnknownRadio = document.getElementById('my-schedule-form-noti-unknown');
         const statusDisplayRadio = document.getElementById('my-schedule-form-status-display');
+        const uiModality = document.getElementById('my-schedule-form-ui-modality');
+        const uiProject = document.getElementById('my-schedule-form-ui-project');
+        const uiYear = document.getElementById('my-schedule-form-ui-year');
+        const uiType = document.getElementById('my-schedule-form-ui-type');
         // 수정 화면에서 저장된 CS Sales 승인이 있는지 (1: 승인, 2: 미승인). 초기화하면 없어진다
         let savedSales = ['1', '2'].includes(scheduleForm.elements.csSalesApprovalYn.value);
 
@@ -594,10 +598,10 @@
                 if (!rule().notiList || checked('notiRelease') !== '2') return false;
                 return !rule().notiReq || checked('notiCheckType') === '2';
             },
-            // 노티 번호 직접 입력: 목록에서 "노티 없음"을 골랐을 때. 목록이 없는 Service 는 기존노티를 고르면 바로
+            // 노티 번호 직접 입력: 목록에서 "노티 없음"을 골랐을 때. 목록이 없는 Service 는 신규노티 / 기존노티를 고르면 바로
             notiManual: function () {
                 if (rule().notiList) return ruleItems.notiOld() && checked('notiPick') === 'NONE';
-                return ruleItems.notiReq() && checked('notiCheckType') === '2';
+                return ruleItems.notiReq() && checked('notiCheckType') !== '';
             },
             // 노티 번호를 모를 때의 확인불가
             notiUnknown: function () { return !!rule().notiUnknown; },
@@ -634,6 +638,12 @@
         function fieldApplyText() {
             const mail = rule().mail;
             document.getElementById('my-schedule-form-mail-text').textContent = mail ? 'CCC로 ' + mail + ' 승인 메일을 전달했습니까?' : '';
+
+            // 노티 번호의 첫 자리는 Service 규칙의 notiPrefix (UI 는 9, 그 밖에는 6)
+            const prefixText = rule().notiPrefix === '9' ? '9로' : '6으로';
+            scheduleForm.querySelectorAll('[data-noti-no]').forEach(function (input) {
+                input.placeholder = prefixText + ' 시작하는 12자리 숫자';
+            });
         }
 
         // 입력을 모두 비우고 기본값(Functional Location, Real-time Monitor 표시)으로 되돌린다.
@@ -670,6 +680,39 @@
             return !!rule().dummy && dummyRadio.checked;
         }
 
+        // UI Number: 네 칸을 모두 넣었을 때만 "AX002 / 26 / P" 형식으로 uiNumber 에 넣는다. 하나라도 비었거나 자릿수가 모자라면 빈 값
+        function fillUiNumber() {
+            const isFilled = uiModality.value && uiProject.value.length === 3 && uiYear.value.length === 2 && uiType.value;
+            const uiNumber = uiModality.value + uiProject.value + ' / ' + uiYear.value + ' / ' + uiType.value;
+            scheduleForm.elements.uiNumber.value = isFilled ? uiNumber : '';
+        }
+
+        // 수정 화면: 저장된 UI Number 를 네 칸으로 나눠 보여 준다
+        function splitUiNumber() {
+            const parts = scheduleForm.elements.uiNumber.value.match(/^([A-Z]{2})(\d{3}) \/ (\d{2}) \/ ([A-Z])$/);
+            if (!parts) return;
+            uiModality.value = parts[1];
+            uiProject.value = parts[2];
+            uiYear.value = parts[3];
+            uiType.value = parts[4];
+        }
+
+        // Project Number, Update Year 는 숫자만 입력
+        [uiProject, uiYear].forEach(function (input) {
+            input.addEventListener('input', function () {
+                input.value = input.value.replace(/\D/g, '');
+                fillUiNumber();
+            });
+        });
+        [uiModality, uiType].forEach(function (select) {
+            select.addEventListener('change', fillUiNumber);
+        });
+
+        // 노티 번호를 입력하면 확인불가를 푼다
+        notiNoInput.addEventListener('input', function () {
+            notiUnknownRadio.checked = false;
+        });
+
         // RADIO CHANGE EVENT
         scheduleForm.addEventListener('change', function (e) {
             // Schedule Type / Service 를 다른 것으로 고르면 그 아래 항목을 모두 초기화한다
@@ -686,11 +729,15 @@
                 scheduleForm.elements.csSalesApprovalYn.value = '2';
             }
 
+            // 확인불가를 고르면 직접 입력한 노티 번호를 비운다
+            if (e.target === notiUnknownRadio) notiNoInput.value = '';
+
             // 체크 후 필드 갱신
             fieldApplyShow();
             fieldApplyText();
         });
 
+        splitUiNumber();
         fieldApplyShow();
         fieldApplyText();
     })();

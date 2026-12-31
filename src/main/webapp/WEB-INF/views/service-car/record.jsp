@@ -33,13 +33,13 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btn-record-excel">다운로드</button>
+                    <button class="btn btn-success" type="button" id="btn-record-excel">엑셀 다운로드</button>
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end">
         <button class="btn btn-success" type="button" id="btn-record-excel-upload">엑셀 업로드</button>
     </div>
     <div class="x_panel">

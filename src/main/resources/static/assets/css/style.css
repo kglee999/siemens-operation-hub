@@ -556,7 +556,8 @@ label { font-weight: 700; margin-bottom: 5px; }
 .x_content { padding: 0 5px 6px; margin-top: 5px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .btn-row.center { justify-content: center; }
-.btn-row.end { justify-content: flex-end; }
+/* 검색 영역과 목록 사이의 버튼 줄 (총 건수, 엑셀 다운로드, 저장 등). 위아래 간격은 모든 화면이 같다 */
+.btn-row.end { justify-content: flex-end; margin: 14px 0; }
 
 /* 목록 테이블 (CS Webtool jambo_table: 13px, 셀 8px, 행 36px, 연회색 헤더) */
 .table {
@@ -942,7 +943,7 @@ body.login {
 :is(.right_col, .modal) .cse-search-table td .cse-edit-input { display: block; width: 100%; height: 30px; padding: 4px 8px; background: #fff; color: #333; border: 1px solid #999; border-radius: 3px; }
 :is(.right_col, .modal) .cse-search-table td .cse-edit-input:focus { border-color: #26b99a; outline: 0; }
 :is(.right_col, .modal) .cse-search-table td .cse-search-text { display: block; min-height: 26px; line-height: 26px; padding: 0 8px; word-break: break-all; }
-:is(.right_col, .modal) .cse-search-btn-area { margin-top: 15px; margin-bottom: 20px; width: 400px; max-width: 100%; text-align: center; }
+:is(.right_col, .modal) .cse-search-btn-area { margin-top: 15px; margin-bottom: 14px; width: 400px; max-width: 100%; text-align: center; }
 :is(.right_col, .modal) .btn-cse-search { min-width: 200px; height: 26px; line-height: 1; padding: 0 30px; margin: 0; border-radius: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); }
 :is(.right_col, .modal) .available-cse-title { margin: 0 auto 0 0; line-height: 34px; font-weight: 700; }
 :is(.right_col, .modal) #dispatchList .inpNoti { width: 120px; margin: 0 auto; }
@@ -1009,11 +1010,13 @@ body.login {
 
 /* Skill Dashboard 필터 카드(슬라이서): 회색 제목줄 + 둥근 테두리, 선택 상자 + 검색 입력 / 버튼형 선택 */
 .slicer { height: 100%; border: 1px solid #ccc; border-radius: 8px; background: #fff; overflow: hidden; }
-.slicer-title { padding: 6px 15px; background: #f2f2f2; font-size: 14px; color: #333; }
+.slicer-title { padding: 6px 15px; border-bottom: 1px solid #cfe6e0; background: #e6f4f0; font-size: 14px; font-weight: 600; color: #2a3f54; }
 .slicer-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
 .slicer-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.slicer-chip { min-width: 60px; padding: 4px 14px; border: 1px solid transparent; text-align: center; cursor: pointer; color: #333; font-size: 13px; font-weight: 400; }
-.btn-check:checked + .slicer-chip { border-color: #ccc; background: #fff; box-shadow: inset 0 0 0 1px #ddd; font-weight: 700; }
+/* 선택 버튼: 목록 아래 페이징(.pagination)과 같은 모양 */
+.slicer-chip { min-width: 50px; padding: 4px 12px; border: 1px solid transparent; border-radius: var(--siemens-radius); text-align: center; cursor: pointer; color: #5a6b7c; font-size: 13px; font-weight: 400; }
+.slicer-chip:hover, .btn-check:focus-visible + .slicer-chip { background: #eef1f4; }
+.btn-check:checked + .slicer-chip { border-color: var(--siemens-success); background: var(--siemens-success); color: #fff; }
 
 /* 724 CSE Dispatch: 검색 표는 행 사이 연한 선만, 목록 안 셀렉트는 글자가 화살표와 겹치지 않게 최소 폭 */
 :is(.right_col, .modal) .cse-search-table > tbody > tr { border: 0; }
@@ -1062,7 +1065,7 @@ body.login {
 .page-title h3 { font-weight: 600; color: #2a3f54; letter-spacing: -0.4px; }
 .x_panel {
   padding: 14px 16px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   border-radius: var(--siemens-radius-lg);
   box-shadow: 0 1px 2px rgba(42, 63, 84, .05);
 }

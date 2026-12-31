@@ -45,7 +45,7 @@
             </div>
         </form>
 
-        <div class="btn-row end mb-1">
+        <div class="btn-row end">
             <button class="btn btn-success" type="button">저장하기</button>
             <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#pmtsExcelModal">엑셀업로드</button>
         </div>

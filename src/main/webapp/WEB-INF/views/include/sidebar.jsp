@@ -79,6 +79,19 @@
                 </li>
 
                 <li>
+                    <a data-bs-toggle="collapse" href="#menu-dispatch" role="button" aria-expanded="false" aria-controls="menu-dispatch">
+                        <i class="bi bi-person-check"></i><span class="menu-label">CSE Dispatch</span>
+                        <i class="bi bi-chevron-down chevron"></i>
+                    </a>
+                    <div class="collapse" id="menu-dispatch">
+                        <ul class="child_menu">
+                            <li><a href="<c:url value='/sample/adm/cse-dispatch'/>">Available CSE Search</a></li>
+                            <li><a href="<c:url value='/sample/adm/cse-dispatch-history'/>">Dispatch History</a></li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li>
                     <a data-bs-toggle="collapse" href="#menu-724" role="button" aria-expanded="false" aria-controls="menu-724">
                         <i class="si-noti"></i><span class="menu-label">724 CSE Dispatch</span>
                         <i class="bi bi-chevron-down chevron"></i>
@@ -108,6 +121,12 @@
                 </li>
 
                 <li>
+                    <a href="<c:url value='/sample/adm/skill-dashboard'/>">
+                        <i class="bi bi-ui-checks"></i><span class="menu-label">Skill Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
                     <a data-bs-toggle="collapse" href="#menu-adm" role="button" aria-expanded="false" aria-controls="menu-adm">
                         <i class="si-admin"></i><span class="menu-label">Admin</span>
                         <i class="bi bi-chevron-down chevron"></i>
@@ -116,7 +135,6 @@
                         <ul class="child_menu">
                             <sec:authorize access="isAuthenticated() and principal.isAdvanced()"><li><a href="<c:url value='/admin/hr-table'/>">HR Table</a></li></sec:authorize>
                             <li><a href="<c:url value='/admin/pmts'/>">PM/TS 그룹 관리</a></li>
-                            <li><a href="<c:url value='/sample/adm/skill-dashboard'/>">Skill Dashboard</a></li>
                         </ul>
                     </div>
                 </li>

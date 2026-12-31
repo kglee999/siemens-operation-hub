@@ -23,7 +23,7 @@
         <div class="x_panel">
             <div class="x_content">
                 <%-- 연 / 월을 고르면 주(토 ~ 금) 목록이 바뀌고, 주를 고르면 바로 조회한다. 서버에는 주의 토요일(startDate)만 보낸다 --%>
-                <div class="well">
+                <div class="well weekly-period">
                     <div class="row g-2 justify-content-center">
                         <div class="col-lg-2 col-md-3 col-6">
                             <select class="form-select" id="search-year" aria-label="연도"></select>
@@ -37,20 +37,32 @@
                     </div>
                 </div>
 
-                <div class="siemens-row">
-                    <jsp:include page="/WEB-INF/views/include/org-search.jsp"/>
-                </div>
-            </div>
-            <div class="x_content">
-                <div class="btn-row center">
-                    <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btn-weekly-excel">엑셀 다운로드</button>
+                <%-- CS Webtool 과 같은 배치: 조직설정 (Team, Modality, Region 순서, 빈 값은 전체) 옆에 버튼 --%>
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-2 col-12"><label for="search-team">조직설정</label></div>
+                    <div class="col-md-5 col-12">
+                        <div class="siemens-selects">
+                            <jsp:include page="/WEB-INF/views/include/org-team.jsp"/>
+                            <jsp:include page="/WEB-INF/views/include/org-main-modality.jsp">
+                                <jsp:param name="label" value="Main Modality"/>
+                            </jsp:include>
+                            <jsp:include page="/WEB-INF/views/include/org-region.jsp">
+                                <jsp:param name="label" value="Region"/>
+                            </jsp:include>
+                        </div>
+                    </div>
+                    <div class="col-md-5 col-12">
+                        <div class="btn-row center">
+                            <button class="btn btn-success" type="submit">검색하기</button>
+                            <button class="btn btn-success" type="button" id="btn-weekly-excel">엑셀 다운로드</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="guide-text">
+    <div class="weekly-guide">
         Work, TRAV, Training, Meeting, Office, Remote만 근무시간에 포함됩니다.<br>
         근무시간은 토요일-금요일을 기준으로 주 단위 집계됩니다.<br>
         평일, 주말 구분 없이 일일 근무시간 8시간 초과 시, 초과분은 연장근무시간으로 자동 계산됩니다.<br>

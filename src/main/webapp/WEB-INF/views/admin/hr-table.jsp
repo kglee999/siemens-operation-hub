@@ -57,7 +57,7 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btn-hr-excel">엑셀받기</button>
+                    <button class="btn btn-success" type="button" id="btn-hr-excel">엑셀 다운로드</button>
                     <button class="btn btn-dark" type="reset">초기화</button>
                 </div>
             </div>
@@ -66,7 +66,7 @@
 
     <%-- 추가는 Admin 만 (Advanced 는 조회만) --%>
     <sec:authorize access="principal.isAdmin()">
-    <div class="btn-row end mb-1">
+    <div class="btn-row end">
         <button class="btn btn-success" type="button" id="btn-hr-add">추가하기</button>
     </div>
     </sec:authorize>
@@ -129,7 +129,7 @@
             if (saved) table.reload();
         }
 
-        // 엑셀받기: 지금의 검색 조건에 맞는 전체 목록을 내려받는다 (받는 동안 로딩바, 안내 메시지 없음)
+        // 엑셀 다운로드: 지금의 검색 조건에 맞는 전체 목록을 내려받는다 (받는 동안 로딩바, 안내 메시지 없음)
         document.getElementById('btn-hr-excel').addEventListener('click', async function () {
             await siemens.excel.download('/admin/hr-table/excel', '#search-form');
         });

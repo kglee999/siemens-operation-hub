@@ -122,4 +122,14 @@ public class SampleController {
     public String ruhTriggeringList() {
         return "sample/ruh/triggering-list";
     }
+
+    @GetMapping("/sample/adm/cse-dispatch")
+    public String availableCseSearch() {
+        return "sample/dispatch/cse";
+    }
+
+    @GetMapping("/sample/adm/cse-dispatch-history")
+    public String cseDispatchHistory() {
+        return "sample/dispatch/history";
+    }
 }

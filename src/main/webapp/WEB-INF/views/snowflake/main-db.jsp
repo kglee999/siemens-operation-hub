@@ -57,7 +57,7 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btn-main-db-excel">엑셀받기</button>
+                    <button class="btn btn-success" type="button" id="btn-main-db-excel">엑셀 다운로드</button>
                     <button class="btn btn-dark" type="reset">초기화</button>
                 </div>
             </div>
@@ -103,7 +103,7 @@
             ]
         });
 
-        // 엑셀받기: 지금의 검색 조건에 맞는 전체 목록, 모든 컬럼
+        // 엑셀 다운로드: 지금의 검색 조건에 맞는 전체 목록, 모든 컬럼
         document.getElementById('btn-main-db-excel').addEventListener('click', async function () {
             await siemens.excel.download('/snowflake/mainDb/excel', '#search-form');
         });

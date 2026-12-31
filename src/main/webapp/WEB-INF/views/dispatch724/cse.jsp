@@ -53,7 +53,7 @@
             <div><strong>1st CSE</strong>: SAP에 등록된 1st CSE → 2nd CSE 순으로 연락하는 방식(근무시간, 연장근무시간 및 real-time monitor 확인 필요)</div>
         </div>
 
-        <div class="btn-row end align-items-center mb-1">
+        <div class="btn-row end align-items-center">
             <h4 class="available-cse-title">Available CSE List</h4>
             <button type="button" class="btn btn-success" id="btn-real-time">Real-time Monitor</button>
             <c:if test="${editable}">

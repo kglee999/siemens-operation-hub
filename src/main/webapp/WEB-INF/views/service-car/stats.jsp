@@ -37,7 +37,7 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button" id="btn-stats-excel">다운로드</button>
+                    <button class="btn btn-success" type="button" id="btn-stats-excel">엑셀 다운로드</button>
                 </div>
             </div>
         </div>

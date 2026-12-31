@@ -504,6 +504,36 @@ CREATE TABLE IF NOT EXISTS siemens_catsdb_stats (
     PRIMARY KEY (workdate, hr_idx)
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='52시간 가공정보';
 
+-- 메일 발송 로그: 보내기 전에 저장하고(A) 결과(S / F)를 남긴다 (MailService)
+CREATE TABLE IF NOT EXISTS siemens_mail_log (
+    idx           BIGINT       NOT NULL AUTO_INCREMENT COMMENT '일련번호',
+    mail_type     VARCHAR(30)  NOT NULL COMMENT '메일 TYPE (MailType 의 이름)',
+    ref_idx       BIGINT       NULL COMMENT '참조 IDX',
+    sender        VARCHAR(100) NULL COMMENT '발신자',
+    receiver      VARCHAR(500) NULL COMMENT '수신자',
+    subject       VARCHAR(200) NULL COMMENT '메일 제목',
+    content       TEXT         NULL COMMENT '메일 내용',
+    status        CHAR(1)      NOT NULL DEFAULT 'A' COMMENT 'A: 발송전, S: 발송성공, F: 발송실패',
+    error_message VARCHAR(500) NULL COMMENT '실패 사유',
+    sent_at       DATETIME     NULL COMMENT '발송시간',
+    created_at    DATETIME     NOT NULL COMMENT '등록시간',
+    created_by    VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (idx),
+    KEY idx_mail_log_created (created_at),
+    KEY idx_mail_log_type_ref (mail_type, ref_idx),
+    KEY idx_mail_log_status (status, created_at)
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='메일 발송 로그';
+
+-- 근무시간 주의 메일 발송 기록: 한 주에 같은 기준으로 한 번만 보낸다 (WorkingSendScheduler)
+CREATE TABLE IF NOT EXISTS siemens_work_hours_mail (
+    start_date VARCHAR(8)   NOT NULL COMMENT '주 시작일 (토요일, yyyyMMdd)',
+    hr_idx     BIGINT       NOT NULL COMMENT '대상자 (siemens_hr_data.idx)',
+    status     VARCHAR(3)   NOT NULL COMMENT 'W1: 근무 38시간, W2: 연장 9시간, EW1: 근무 36시간, EW2: 연장 6시간 초과',
+    created_at DATETIME     NULL COMMENT '발송일',
+    created_by VARCHAR(100) NULL COMMENT '등록자',
+    PRIMARY KEY (start_date, hr_idx, status)
+) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='근무시간 메일 발송 기록';
+
 -- RUH 관련 UI 정보
 CREATE TABLE IF NOT EXISTS siemens_ui_master (
     ui_number       VARCHAR(20)  NOT NULL COMMENT 'UI Number / Project Info',

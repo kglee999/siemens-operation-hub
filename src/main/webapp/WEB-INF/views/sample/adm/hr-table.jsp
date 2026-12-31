@@ -50,14 +50,14 @@
             <div class="x_content">
                 <div class="btn-row center">
                     <button class="btn btn-success" type="submit">검색하기</button>
-                    <button class="btn btn-success" type="button">엑셀받기</button>
+                    <button class="btn btn-success" type="button">엑셀 다운로드</button>
                     <button class="btn btn-dark" type="reset">초기화</button>
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="btn-row end mb-1">
+    <div class="btn-row end">
         <button class="btn btn-success" type="button" data-bs-toggle="modal" data-bs-target="#hrModal">추가하기</button>
     </div>
     <div class="x_panel">
