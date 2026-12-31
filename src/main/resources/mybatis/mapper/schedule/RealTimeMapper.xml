@@ -44,7 +44,7 @@
         </choose>
     </select>
 
-    <!-- 그 날에 걸치는 스케쥴 (기간 겹침 조건: idx_schedule_date). 숨김(status = 1)도 등록(0)과 같이 보여 주고, 취소(2)한 것만 뺀다.
+    <!-- 그 날에 걸치는 스케쥴 (기간 겹침 조건: idx_schedule_date). 등록(status = 0)만 보여 주고 숨김(1)과 취소(2)는 뺀다.
          admin_name: admin 이 대신 올린 스케쥴이면 그 admin 의 한글 이름 -->
     <select id="findScheduleList" parameterType="RealTimeCondition" resultType="RealTimeSchedule">
     <![CDATA[
@@ -68,7 +68,7 @@
           from siemens_schedule s
           join siemens_hr_data h on h.idx = s.hr_idx and h.discarded = 0
          where s.discarded = 0
-           and s.status in (0, 1)
+           and s.status = 0
            and s.end_date >= #{date}
            and s.start_date <= #{date}
     ]]>

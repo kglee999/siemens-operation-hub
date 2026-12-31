@@ -98,7 +98,7 @@
         // 입력제한 차량은 오늘 기준 1개월 전 ~ 1개월 후만 입력할 수 있다
         const inputColumn = ['editable', '', { className: 'col-btn',
             render: function (v, type, row) {
-                return v ? '<button type="button" class="btn btn-info record-input" data-use-date="' + siemens.util.escapeHtml(row.useDate) + '">입력</button>' : '수정불가';
+                return v ? `<button type="button" class="btn btn-info record-input" data-use-date="\${siemens.util.escapeHtml(row.useDate)}">입력</button>` : '수정불가';
             } }];
 
         const columns = [

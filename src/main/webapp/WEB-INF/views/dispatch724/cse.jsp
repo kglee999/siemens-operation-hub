@@ -143,7 +143,7 @@
         // ---------------------------------------------------------------- 목록 그리기
 
         function showMessage(text) {
-            rowsBox.innerHTML = '<tr><td colspan="12">' + esc(text) + '</td></tr>';
+            rowsBox.innerHTML = `<tr><td colspan="12">\${esc(text)}</td></tr>`;
         }
 
         // 불가사유: 일반 줄의 "불가" 일 때만. Remark: 완료, 불가사유가 기타, Manager 의 Escalation 불가
@@ -258,12 +258,17 @@
             // 여러 건이면 고르게 한다
             const box = document.getElementById('equipment-rows');
             box.innerHTML = list.map(function (item) {
-                return '<tr><td>' + esc(item.hospitalName) + '</td><td>' + esc(item.equipmentName) + '</td><td>' + esc(item.serialNo) + '</td>'
-                    + '<td><button type="button" class="btn btn-sm btn-success">선택</button></td></tr>';
+                return `
+                    <tr>
+                        <td>\${esc(item.hospitalName)}</td>
+                        <td>\${esc(item.equipmentName)}</td>
+                        <td>\${esc(item.serialNo)}</td>
+                        <td><button type="button" class="btn btn-sm btn-success">선택</button></td>
+                    </tr>`;
             }).join('');
             box.onclick = async function (e) {
                 if (!e.target.closest('button')) return;
-                bootstrap.Modal.getInstance(equipmentModal).hide();
+                siemens.modal.close(equipmentModal);
                 await selectEquipment(list[e.target.closest('tr').sectionRowIndex]);
             };
             await siemens.modal.stack(equipmentModal);

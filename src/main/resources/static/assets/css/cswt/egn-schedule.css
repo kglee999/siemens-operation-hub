@@ -143,8 +143,8 @@
 /* 달력: 둥근 테두리, 연한 요일 줄, 주말 색, 일정은 Work Type 색 알약 */
 .ms-calendar { max-width: 1200px; margin: 0 auto; --fc-classic-today: #f1faf8; --fc-classic-border: #e6eaee; cursor: pointer; }
 .ms-calendar .ms-head { padding-top: 8px; padding-bottom: 8px; background: #f7f9fa; color: #5a738e; font-size: 12px; }
-.ms-calendar .ms-sun { color: #e0524d; }
-.ms-calendar .ms-sat { color: #3f7fc4; }
+.ms-calendar .siemens-sun { color: #e0524d; }
+.ms-calendar .siemens-sat { color: #3f7fc4; }
 .ms-calendar .ms-day { transition: background-color .12s; }
 .ms-calendar .ms-day:hover { background-color: #f6fbfa; }
 .ms-calendar .ms-day.ms-other { background-color: #fbfcfc; }

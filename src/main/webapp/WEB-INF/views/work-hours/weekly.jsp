@@ -171,13 +171,14 @@
         }
 
         function cell(className, value, rowspan) {
-            return '<td class="' + className + '"' + (rowspan ? ' rowspan="' + rowspan + '"' : '') + '>' + siemens.util.escapeHtml(value) + '</td>';
+            const rowspanAttr = rowspan ? `rowspan="\${rowspan}"` : '';
+            return `<td class="\${className}" \${rowspanAttr}>\${siemens.util.escapeHtml(value)}</td>`;
         }
 
         // 목록은 팀 순서로 오고 팀마다 마지막 행이 팀평균이다. Team 칸은 팀의 첫 행에서 한 번만 그려 병합한다
         function render(list) {
             if (!list.length) {
-                tbody.innerHTML = '<tr class="no-data"><td colspan="16">목록이 없습니다.</td></tr>';
+                tbody.innerHTML = `<tr class="no-data"><td colspan="16">목록이 없습니다.</td></tr>`;
                 return;
             }
             const count = {};
@@ -186,13 +187,16 @@
             tbody.innerHTML = list.map(function (row, i) {
                 const color = row.warning ? ' ' + WARNING_CLASS[row.warning] : '';
                 const first = i === 0 || list[i - 1].team !== row.team;
+                const teamCell = first ? cell('fz fz-1', row.team, count[row.team]) : '';
+                const hourCells = HOUR_KEYS.map(key => cell((TOTAL_KEYS.includes(key) ? 'a-bold' : '') + color, row[key].toFixed(2))).join('');
 
-                return '<tr' + (row.average ? ' class="row-total"' : '') + '>'
-                    + (first ? cell('fz fz-1', row.team, count[row.team]) : '')
-                    + cell('fz fz-2' + color, row.region)
-                    + cell('fz fz-3' + color, row.korName)
-                    + HOUR_KEYS.map(key => cell((TOTAL_KEYS.includes(key) ? 'a-bold' : '') + color, row[key].toFixed(2))).join('')
-                    + '</tr>';
+                return `
+                    <tr class="\${row.average ? 'row-total' : ''}">
+                        \${teamCell}
+                        \${cell('fz fz-2' + color, row.region)}
+                        \${cell('fz fz-3' + color, row.korName)}
+                        \${hourCells}
+                    </tr>`;
             }).join('');
         }
 

@@ -49,7 +49,7 @@
     </div>
 
     <%-- New Request --%>
-    <div class="modal fade" id="skModal" tabindex="-1" aria-labelledby="skModalTitle" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal" id="skModal" tabindex="-1" aria-labelledby="skModalTitle" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
@@ -150,7 +150,6 @@
         const nav = siemens.dateNav('#dateNav', { onChange: function () { table.draw(); } });
 
         // ----- New Request -----
-        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('skModal'));
         const form = document.getElementById('skForm');
         const equip = equipSearch('skEquip');
         const checked = function (name) { const el = form.querySelector('[name=' + name + ']:checked'); return el ? el.value : ''; };
@@ -172,7 +171,7 @@
             form.reset();
             equip.reset();
             syncType();
-            modal.show();
+            siemens.modal.show('#skModal');
         });
 
         form.addEventListener('submit', async function () {
@@ -204,7 +203,7 @@
                 active: e.active, contract: e.contract, dongle: dongle, status: '발행 전'
             };
             table.clear().rows.add([request].concat(table.rows().data().toArray()));
-            modal.hide();
+            siemens.modal.close('#skModal');
             nav.set(now);   // 요청한 달로 이동
             table.draw();
             siemens.alert('서비스키 발행을 요청했습니다.');

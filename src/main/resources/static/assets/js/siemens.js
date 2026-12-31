@@ -299,7 +299,7 @@
             overlay.id = 'siemens-loading';
             overlay.className = 'siemens-loading';
             overlay.setAttribute('role', 'status');
-            overlay.innerHTML = '<div class="spinner-border"><span class="visually-hidden">처리 중...</span></div>';
+            overlay.innerHTML = `<div class="spinner-border"><span class="visually-hidden">처리 중...</span></div>`;
             document.body.appendChild(overlay);
         },
 
@@ -442,6 +442,13 @@
             return box;
         },
 
+        // 화면에 이미 있는 모달을 띄운다 (JSP 에 적어 둔 .modal). 열린 팝업 위에 겹쳐 띄울 때는 stack 을 쓴다.
+        // 닫을 때는 siemens.modal.close(target). 예) siemens.modal.show('#equip-modal');
+        show: function (target) {
+            const box = siemens.converter.toElement(target);
+            bootstrap.Modal.getOrCreateInstance(box).show();
+        },
+
         // 열린 팝업을 닫는다 (팝업 안에서 저장 완료 후 호출). target 을 생략하면 #modal_area 에 떠 있는 팝업.
         // result: open 의 onClose 콜백에 넘길 값 (예: 저장했으면 true).
         // 애니메이션이 없어 이 함수가 끝나면 팝업은 이미 지워졌고 onClose 도 불린 뒤다
@@ -473,6 +480,17 @@
                 modal.show();
                 raiseBackdrop('siemens-modal-stacked-backdrop');
             });
+        }
+    };
+
+    // ===========================================================================
+    // siemens.dropdown
+    // ===========================================================================
+    siemens.dropdown = {
+        // 펼친 드롭다운을 닫는다. target: 드롭다운을 여는 버튼 (선택자 / 요소). 예) siemens.dropdown.close('#msTitle');
+        close: function (target) {
+            const button = siemens.converter.toElement(target);
+            bootstrap.Dropdown.getOrCreateInstance(button).hide();
         }
     };
 
@@ -648,6 +666,27 @@
 
             const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3] || 1));
             return isNaN(date) ? null : date;
+        },
+
+        // HHmm → HH:mm (없으면 빈 문자열). 예) siemens.util.formatTime('0930') → '09:30'
+        formatTime: function (value) {
+            if (!value) return '';
+            return value.substring(0, 2) + ':' + value.substring(2);
+        },
+
+        // 날짜(yyyy-MM-dd) + 시간(HHmm) → 달력 일정 시각. 시간이 없으면 시작은 0시, 종료(isEnd)는 그날 끝
+        // 예) siemens.util.toDateTime('2026-12-31', '0930') → '2026-12-31T09:30'
+        toDateTime: function (date, time, isEnd) {
+            const emptyTime = isEnd ? '23:59' : '00:00';
+            return date + 'T' + (siemens.util.formatTime(time) || emptyTime);
+        },
+
+        // 요일(Date.getDay(), 0: 일 ~ 6: 토) → 주말 표시 클래스. 평일은 빈 문자열 (색은 화면 CSS 가 정한다)
+        // 예) siemens.util.weekendClass(date.getDay())
+        weekendClass: function (day) {
+            if (day === 0) return 'siemens-sun';
+            if (day === 6) return 'siemens-sat';
+            return '';
         },
 
         // 숫자 3자리 콤마. 예) 1234567.8 → '1,234,567.8'

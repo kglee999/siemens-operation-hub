@@ -198,6 +198,8 @@ class MenuPermissionTest {
                 // 이름 채우기 (조회)
                 "/dispatch724/cse-list/rotation-cse", "/dispatch724/cse-list/responsible-cse",
                 // 본인의 배정인지 ServiceCarRecordService 가 확인한다
-                "/service-car/record/save", "/service-car/record/excel-upload");
+                "/service-car/record/save", "/service-car/record/excel-upload",
+                // 담당자를 로그인 사용자로 ScheduleService 가 채운다
+                "/schedule/my/insert");
     }
 }

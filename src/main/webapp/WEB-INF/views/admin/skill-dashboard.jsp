@@ -142,7 +142,7 @@
                 ['region', 'modality', 'name', 'equip', 'fl', 'sn'].forEach(function (key) {
                     const el = form.elements[key];
                     const values = Array.from(new Set(rows.map(function (r) { return r[key]; }))).sort();
-                    el.innerHTML = '<option value="">All</option>' + siemens.util.options(values, el.value);
+                    el.innerHTML = `<option value="">All</option>\${siemens.util.options(values, el.value)}`;
                 });
             }
         });

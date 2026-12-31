@@ -61,4 +61,106 @@
          order by s.start_date, s.start_time, s.idx
     ]]>
     </select>
+
+    <!-- 등록. 잠금(admin_check_yn)은 풀린 상태로 시작한다 -->
+    <insert id="insert" parameterType="Schedule" useGeneratedKeys="true" keyProperty="idx">
+        insert into siemens_schedule
+            (
+                hr_idx
+              , admin_hr_idx
+              , team
+              , date_type
+              , start_date
+              , end_date
+              , start_time
+              , end_time
+              , travel_to
+              , arrival_to
+              , work_type
+              , service
+              , stand_by
+              , call_available
+              , search_type
+              , search_key
+              , equipment_no
+              , equipment_name
+              , hospital_name
+              , location
+              , contract_status
+              , cs_sales_approval_yn
+              , cs_sales_name
+              , ssm
+              , email_sent_yn
+              , noti_release
+              , noti_check_type
+              , noti_no
+              , description
+              , noti_creation_date
+              , noti_title
+              , noti_priority
+              , noti_type
+              , code
+              , project_no
+              , ui_number
+              , customer_name
+              , customer_email
+              , status
+              , create_type
+              , admin_check_yn
+              , discarded
+              , created_at
+              , created_by
+              , updated_at
+              , updated_by
+            )
+        values
+            (
+                #{hrIdx}
+              , #{adminHrIdx}
+              , #{team}
+              , #{dateType}
+              , #{startDate}
+              , #{endDate}
+              , #{startTime}
+              , #{endTime}
+              , #{travelTo}
+              , #{arrivalTo}
+              , #{workType}
+              , #{service}
+              , #{standBy}
+              , #{callAvailable}
+              , #{searchType}
+              , #{searchKey}
+              , #{equipmentNo}
+              , #{equipmentName}
+              , #{hospitalName}
+              , #{location}
+              , #{contractStatus}
+              , #{csSalesApprovalYn}
+              , #{csSalesName}
+              , #{ssm}
+              , #{emailSentYn}
+              , #{notiRelease}
+              , #{notiCheckType}
+              , #{notiNo}
+              , #{description}
+              , #{notiCreationDate}
+              , #{notiTitle}
+              , #{notiPriority}
+              , #{notiType}
+              , #{code}
+              , #{projectNo}
+              , #{uiNumber}
+              , #{customerName}
+              , #{customerEmail}
+              , #{status}
+              , #{createType}
+              , 0
+              , 0
+              , now()
+              , #{createdBy}
+              , now()
+              , #{updatedBy}
+            )
+    </insert>
 </mapper>

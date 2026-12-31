@@ -97,7 +97,6 @@
         const baseMonth = document.getElementById('base-month');
         const form = document.getElementById('history-form');
         const fields = form.elements;
-        const modal = bootstrap.Modal.getOrCreateInstance('#history-modal');
         let editing = null;   // 수정 중인 행
         let valid = {};       // 팝업의 마지막으로 맞았던 장비 / CSE 값
 
@@ -118,7 +117,7 @@
                 valid = Object.assign({}, row);
                 EDIT_FIELDS.concat('overtime', 'workHours', 'officeHours').forEach(function (name) { fields[name].value = row[name]; });
                 syncReason();
-                modal.show();
+                siemens.modal.show('#history-modal');
             }
         });
 
@@ -168,7 +167,7 @@
             editing.updateDate = siemens.util.today('yyyy-MM-dd');
             editing.updateTime = siemens.util.today('HH:mm');
             await siemens.alert('저장했습니다.');
-            modal.hide();
+            siemens.modal.close('#history-modal');
             table.rows().invalidate().draw(false);
         });
     })();

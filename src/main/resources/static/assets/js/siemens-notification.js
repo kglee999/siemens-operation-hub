@@ -2,6 +2,7 @@
 //
 // 사용: const notification = siemens.notification.init('#noti-area', { onLoad: function () { ... } });   // 목록을 다시 그린 뒤 부른다
 //       notification.load(equipmentNo);   // 그 장비의 노티를 조회해 그린다. 장비 번호가 없으면 목록을 비운다
+//       notification.value();   // 목록에서 고른 노티 (없으면 null)
 // 영역 안의 요소 (schedule/my-schedule-form.jsp 참고): .noti-list (tbody). 고른 노티는 라디오 notiPick 의 값 (Notification No)
 (function () {
     'use strict';
@@ -19,9 +20,11 @@
         init: function (target, { onLoad } = {}) {
             const root = siemens.converter.toElement(target);
             const listBody = root.querySelector('.noti-list');
+            let notificationList = [];
 
             function render(list) {
                 const esc = siemens.util.escapeHtml;
+                notificationList = list;
                 const rows = list.map(item => `
                     <tr>
                         <td>${esc(item.notificationNo)}</td>
@@ -29,7 +32,7 @@
                         <td>${esc(item.creationDateText)}</td>
                         <td><input class="form-check-input" type="radio" name="notiPick" value="${esc(item.notificationNo)}" aria-label="${esc(item.notificationNo)} 선택"></td>
                     </tr>`).join('');
-                listBody.innerHTML = rows || '<tr><td colspan="4">조회된 노티가 없습니다.</td></tr>';
+                listBody.innerHTML = rows || `<tr><td colspan="4">조회된 노티가 없습니다.</td></tr>`;
                 if (onLoad) onLoad();
             }
 
@@ -40,6 +43,11 @@
 
                     const list = await siemens.notification.search(equipmentNo);
                     render(list);
+                },
+                value: function () {
+                    const picked = listBody.querySelector('input[name="notiPick"]:checked');
+                    if (!picked) return null;
+                    return notificationList.find(item => item.notificationNo === picked.value);
                 }
             };
         }

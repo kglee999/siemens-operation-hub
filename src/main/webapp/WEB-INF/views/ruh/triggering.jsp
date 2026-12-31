@@ -132,12 +132,11 @@
         const equip = equipSearch('ruhEquip');
         const uiBody = document.querySelector('#uiResult tbody');
         const confirmModal = document.getElementById('ruhConfirm');
-        const modal = bootstrap.Modal.getOrCreateInstance(confirmModal);
         let uiFound = [];
 
         function resetUi() {
             uiFound = [];
-            uiBody.innerHTML = '<tr><td colspan="4" class="equip-empty">장비를 선택한 뒤 UI Number를 검색해 주세요.</td></tr>';
+            uiBody.innerHTML = `<tr><td colspan="4" class="equip-empty">장비를 선택한 뒤 UI Number를 검색해 주세요.</td></tr>`;
         }
 
         // 선택한 장비와 UI Number 가 일치하는 목록
@@ -151,8 +150,14 @@
                 return siemens.alert('찾을 수 없는 번호입니다. 다시 확인해 주세요.');
             }
             uiBody.innerHTML = uiFound.map(function (u, i) {
-                return '<tr><td>' + esc(u.notiNo) + '</td><td>' + esc(u.uiNumber) + '</td><td>' + esc(u.status) + '</td>' +
-                    '<td><input class="form-check-input" type="radio" name="uiPick" value="' + i + '"' + (uiFound.length === 1 ? ' checked' : '') + ' aria-label="선택"></td></tr>';
+                const checked = uiFound.length === 1 ? 'checked' : '';
+                return `
+                    <tr>
+                        <td>\${esc(u.notiNo)}</td>
+                        <td>\${esc(u.uiNumber)}</td>
+                        <td>\${esc(u.status)}</td>
+                        <td><input class="form-check-input" type="radio" name="uiPick" value="\${i}" \${checked} aria-label="선택"></td>
+                    </tr>`;
             }).join('');
         }
         document.getElementById('btnUiSearch').addEventListener('click', searchUi);
@@ -187,12 +192,12 @@
                 notiNo: ui.notiNo, uiNumber: ui.uiNumber, uiStatus: ui.status
             };
             confirmModal.querySelectorAll('[data-key]').forEach(function (td) { td.textContent = values[td.dataset.key]; });
-            modal.show();
+            siemens.modal.show(confirmModal);
         });
 
         // 팝업의 저장. 실제 화면은 여기서 서버에 저장한다 (취소는 입력한 값을 그대로 두고 닫는다)
         document.getElementById('btnConfirm').addEventListener('click', function () {
-            modal.hide();
+            siemens.modal.close(confirmModal);
             reset();
             siemens.alert('RUH Triggering을 요청했습니다.');
         });

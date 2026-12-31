@@ -82,7 +82,7 @@
                         <td>${esc(item.applicationType)}</td>
                         <td><input class="form-check-input" type="radio" name="equipmentNo" value="${esc(item.equipmentNo)}" data-index="${i}" aria-label="선택"></td>
                     </tr>`).join('');
-                listBody.innerHTML = rows || '<tr><td colspan="6">검색된 장비가 없습니다.</td></tr>';
+                listBody.innerHTML = rows || `<tr><td colspan="6">검색된 장비가 없습니다.</td></tr>`;
                 select(null);
             }
 

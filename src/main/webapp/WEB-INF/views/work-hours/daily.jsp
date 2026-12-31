@@ -72,22 +72,22 @@
         const tbody = document.getElementById('daily-list');
 
         function renderHeader(dateList) {
-            headDate.innerHTML = '<th rowspan="2">사번(이름)</th>' + dateList.map(function (value) {
+            const dateCells = dateList.map(function (value) {
                 const date = siemens.util.parseDate(value);
-                return '<th colspan="2">' + siemens.util.formatDate(date, 'yyyy-MM-dd') + '<br>(' + WEEK[date.getDay()] + ')</th>';
+                return `<th colspan="2">\${siemens.util.formatDate(date, 'yyyy-MM-dd')}<br>(\${WEEK[date.getDay()]})</th>`;
             }).join('');
-            headType.innerHTML = dateList.map(() => '<th>정상</th><th>연장</th>').join('');
+            headDate.innerHTML = `<th rowspan="2">사번(이름)</th>\${dateCells}`;
+            headType.innerHTML = dateList.map(() => `<th>정상</th><th>연장</th>`).join('');
         }
 
         function renderList(data) {
             if (!data.list.length) {
-                tbody.innerHTML = '<tr class="no-data"><td colspan="' + (data.dateList.length * 2 + 1) + '">목록이 없습니다.</td></tr>';
+                tbody.innerHTML = `<tr class="no-data"><td colspan="\${data.dateList.length * 2 + 1}">목록이 없습니다.</td></tr>`;
                 return;
             }
             tbody.innerHTML = data.list.map(function (row) {
-                return '<tr><td>' + siemens.util.escapeHtml(row.pernr + ' (' + row.korName + ')') + '</td>'
-                    + row.hourList.map(hour => '<td>' + hour.bhour.toFixed(2) + '</td><td>' + hour.ehour.toFixed(2) + '</td>').join('')
-                    + '</tr>';
+                const hourCells = row.hourList.map(hour => `<td>\${hour.bhour.toFixed(2)}</td><td>\${hour.ehour.toFixed(2)}</td>`).join('');
+                return `<tr><td>\${siemens.util.escapeHtml(row.pernr)} (\${siemens.util.escapeHtml(row.korName)})</td>\${hourCells}</tr>`;
             }).join('');
         }
 

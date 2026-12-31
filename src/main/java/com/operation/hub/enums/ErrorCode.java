@@ -59,6 +59,15 @@ public enum ErrorCode {
     // CSE/Apps 일별현황
     WORK_HOURS_DAILY_SEARCH_PERIOD_INVALID("조회 기간을 확인하세요. 최대 2개월까지 조회할 수 있습니다."),
 
+    // 스케쥴 관리 (My Schedule)
+    SCHEDULE_DATE_INVALID("날짜가 올바르지 않습니다."),
+    SCHEDULE_PERIOD_INVALID("End Date 는 Start Date 보다 빠를 수 없습니다."),
+    SCHEDULE_TIME_INVALID("시작 / 종료 시간이 없거나 올바르지 않습니다."),
+    SCHEDULE_TIME_PERIOD_INVALID("End Time 은 Start Time 보다 늦어야 합니다."),
+    SCHEDULE_SERVICE_INVALID("선택할 수 없는 Service 입니다."),
+    SCHEDULE_EQUIPMENT_REQUIRED("장비를 검색해서 선택하세요."),
+    SCHEDULE_NOTI_NO_INVALID("노티 번호가 올바르지 않습니다. 6(UI 는 9)으로 시작하는 12자리 숫자여야 합니다."),
+
     // 수신 API (Snowflake 장비 / RPA CATSDB) 공통: 받은 목록이 잘못됐다. 문구(영문)는 서비스 / 컨트롤러가 정한다
     // ("[2] Serial No is required", "[2] WORKDATE is invalid: 2026121")
     BATCH_PARAM_INVALID("Parameter Error");

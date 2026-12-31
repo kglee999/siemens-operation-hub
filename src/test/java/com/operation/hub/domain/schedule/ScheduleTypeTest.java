@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import com.operation.hub.enums.HrType;
 import com.operation.hub.enums.ScheduleType;
 
 // 스케쥴 Service 목록과 등록 화면 규칙 (ScheduleType). 화면은 formRules 를 JSON 으로 받아 항목을 보이고 숨긴다
@@ -20,7 +24,7 @@ class ScheduleTypeTest {
 
     @Test
     void serviceCodesAreUnique() {
-        List<String> codes = ScheduleType.serviceList(null).stream().map(ScheduleType.ServiceItem::getCode).toList();
+        List<String> codes = Stream.of("CSE", "APP").flatMap(team -> ScheduleType.serviceList(team).stream()).map(ScheduleType.ServiceItem::getCode).toList();
         assertThat(codes).doesNotHaveDuplicates();
     }
 
@@ -31,6 +35,39 @@ class ScheduleTypeTest {
         assertThat(ScheduleType.isServiceOf("CSE", "A01")).isFalse();
         assertThat(ScheduleType.isServiceOf("APP", "A06")).isTrue();
         assertThat(ScheduleType.serviceName("A06")).isEqualTo("UI");
+    }
+
+    // APP 가 아닌 팀은 모두 CSE 와 같은 화면 (팀이 없거나 모르는 값도)
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = { "CSE", "RSC", "CCC", "Others", "XXX" })
+    void otherTeamsAreCse(String team) {
+        assertThat(ScheduleType.formTeam(team)).isEqualTo(HrType.TEAM.CSE);
+        assertThat(ScheduleType.serviceList(team)).containsExactly(ScheduleType.CseService.values());
+        assertThat(ScheduleType.formRules(team)).containsOnlyKeys(ScheduleType.formRules("CSE").keySet());
+    }
+
+    @Test
+    void appTeamIsApp() {
+        assertThat(ScheduleType.formTeam("APP")).isEqualTo(HrType.TEAM.APP);
+        assertThat(ScheduleType.serviceList("APP")).containsExactly(ScheduleType.AppService.values());
+    }
+
+    @Test
+    void findByCode() {
+        assertThat(ScheduleType.WorkType.of("05")).isEqualTo(ScheduleType.WorkType.MOBILE_WORK);
+        assertThat(ScheduleType.WorkType.of("99")).isNull();
+        assertThat(ScheduleType.WorkType.of(null)).isNull();
+        assertThat(ScheduleType.findService("CSE", "C01")).isEqualTo(ScheduleType.CseService.REPAIR);
+        assertThat(ScheduleType.findService("CSE", "A01")).isNull();
+        assertThat(ScheduleType.findService("CSE", null)).isNull();
+    }
+
+    @Test
+    void codeIs() {
+        assertThat(ScheduleType.NotiRelease.YES.is(1)).isTrue();
+        assertThat(ScheduleType.NotiRelease.YES.is(2)).isFalse();
+        assertThat(ScheduleType.NotiRelease.YES.is(null)).isFalse();
     }
 
     @Test
@@ -86,7 +123,8 @@ class ScheduleTypeTest {
             "A08, travel contractRule dummy csSales noti notiReq notiUnknown projectNo"
     })
     void formOptionByService(String code, String items) {
-        JsonNode rule = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules(null))).get(code);
+        String team = code.startsWith("A") ? "APP" : "CSE";
+        JsonNode rule = jsonMapper.readTree(jsonMapper.writeValueAsString(ScheduleType.formRules(team))).get(code);
         List<String> received = rule.propertyStream()
                 .filter(v -> !"notiPrefix".equals(v.getKey()))
                 .filter(v -> !v.getValue().isNull() && !(v.getValue().isBoolean() && !v.getValue().asBoolean()))

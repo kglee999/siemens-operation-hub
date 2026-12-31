@@ -61,7 +61,7 @@
             // 결과 비우기: 박스를 쓰는 화면은 숨기지 않고 안내 문구를 보여 준다
             function clearResult() {
                 found = [];
-                tbody.innerHTML = box ? '<tr><td colspan="5" class="equip-empty">장비를 검색해 주세요.</td></tr>' : '';
+                tbody.innerHTML = box ? `<tr><td colspan="5" class="equip-empty">장비를 검색해 주세요.</td></tr>` : '';
                 result.hidden = !box;
             }
 
@@ -91,8 +91,15 @@
                     return;
                 }
                 tbody.innerHTML = found.map(function (e, i) {
-                    return '<tr><td>' + esc(e.hospital) + '</td><td>' + esc(e.equip) + '</td><td>' + esc(e.location) + '</td><td>' + esc(e[extraKey]) + '</td>' +
-                        '<td><input class="form-check-input" type="radio" name="' + id + 'Pick" value="' + i + '"' + (found.length === 1 ? ' checked' : '') + ' aria-label="선택"></td></tr>';
+                    const checked = found.length === 1 ? 'checked' : '';
+                    return `
+                        <tr>
+                            <td>\${esc(e.hospital)}</td>
+                            <td>\${esc(e.equip)}</td>
+                            <td>\${esc(e.location)}</td>
+                            <td>\${esc(e[extraKey])}</td>
+                            <td><input class="form-check-input" type="radio" name="\${id}Pick" value="\${i}" \${checked} aria-label="선택"></td>
+                        </tr>`;
                 }).join('');
                 result.hidden = false;
             }

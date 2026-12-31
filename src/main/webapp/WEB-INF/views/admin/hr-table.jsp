@@ -94,7 +94,7 @@
                 // 사번을 누르면 수정 팝업 (아래의 hr-modify 클릭 처리)
                 ['pernr', '사번', {
                     render: function (v, type, row) {
-                        return '<a href="#" class="hr-modify" data-idx="' + row.idx + '">' + siemens.util.escapeHtml(v) + '</a>';
+                        return `<a href="#" class="hr-modify" data-idx="\${row.idx}">\${siemens.util.escapeHtml(v)}</a>`;
                     }
                 }],
                 ['gid', 'GID'],

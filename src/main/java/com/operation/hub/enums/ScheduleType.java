@@ -1,12 +1,13 @@
 package com.operation.hub.enums;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.operation.hub.enums.HrType.TEAM;
 import com.operation.hub.interfaces.ValidCodeEnum;
+import com.operation.hub.interfaces.ValidIntCodeEnum;
 import com.operation.hub.model.ScheduleFormOption;
 import lombok.Getter;
 
@@ -29,6 +30,11 @@ public class ScheduleType {
         WorkType(String code, String name) {
             this.code = code;
             this.name = name;
+        }
+
+        // 코드 -> WorkType (없으면 null)
+        public static WorkType of(String code) {
+            return Arrays.stream(values()).filter(v -> v.code.equals(code)).findFirst().orElse(null);
         }
     }
 
@@ -76,9 +82,87 @@ public class ScheduleType {
         }
     }
 
+    // 기간 구분 (siemens_schedule.date_type)
+    @Getter
+    public enum DateType implements ValidIntCodeEnum {
+        ONE_DAY(0, "One Day"),
+        LONG_TERM(1, "Long-term");
+
+        private final int code;
+        private final String name;
+
+        DateType(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+    // Standby 여부 (siemens_schedule.stand_by)
+    @Getter
+    public enum StandBy implements ValidIntCodeEnum {
+        NONE(0, "미선택"),
+        STANDBY(1, "Standby"),
+        NON_STANDBY(2, "Non-Standby");
+
+        private final int code;
+        private final String name;
+
+        StandBy(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+    // 통화연결 (siemens_schedule.call_available)
+    @Getter
+    public enum CallAvailable implements ValidIntCodeEnum {
+        NONE(0, "미선택"),
+        AVAILABLE(1, "가능"),
+        UNAVAILABLE(2, "불가");
+
+        private final int code;
+        private final String name;
+
+        CallAvailable(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+    // CS Sales 승인 (siemens_schedule.cs_sales_approval_yn)
+    @Getter
+    public enum SalesApproval implements ValidIntCodeEnum {
+        NONE(0, "미선택"),
+        APPROVED(1, "승인"),
+        NOT_APPROVED(2, "미승인");
+
+        private final int code;
+        private final String name;
+
+        SalesApproval(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
+    // 승인 메일 전달 여부 (siemens_schedule.email_sent_yn)
+    @Getter
+    public enum EmailSent implements ValidIntCodeEnum {
+        NOT_SENT(0, "미발송"),
+        SENT(1, "발송");
+
+        private final int code;
+        private final String name;
+
+        EmailSent(int code, String name) {
+            this.code = code;
+            this.name = name;
+        }
+    }
+
     // 상태 (siemens_schedule.status)
     @Getter
-    public enum Status {
+    public enum Status implements ValidIntCodeEnum {
         REGISTERED(0, "등록"),
         HIDDEN(1, "숨김"),
         CANCELED(2, "취소");
@@ -123,7 +207,7 @@ public class ScheduleType {
 
     // 노티 있음 여부 (siemens_schedule.noti_release)
     @Getter
-    public enum NotiRelease {
+    public enum NotiRelease implements ValidIntCodeEnum {
         NONE(0, "미선택"),
         YES(1, "네 ( 노티있음 )"),
         NO(2, "아니오(노티요청)");
@@ -139,7 +223,7 @@ public class ScheduleType {
 
     // 노티 확인 구분 (siemens_schedule.noti_check_type)
     @Getter
-    public enum NotiCheckType {
+    public enum NotiCheckType implements ValidIntCodeEnum {
         NONE(0, "미선택"),
         NEW(1, "신규노티"),
         EXISTING(2, "기존노티"),
@@ -154,17 +238,25 @@ public class ScheduleType {
         }
     }
 
-    // 팀이 고를 수 있는 Service: CSE 는 CseService, APP 는 AppService, 그 밖의 팀은 둘 다
+    // 등록 화면의 기준 팀: APP 가 아니면 (RSC, CCC, Others, 팀 없음) 모두 CSE 화면으로 본다. 저장하는 team 값은 바꾸지 않는다
+    public static TEAM formTeam(String team) {
+        return TEAM.of(team) == TEAM.APP ? TEAM.APP : TEAM.CSE;
+    }
+
+    // 팀이 고를 수 있는 Service: APP 는 AppService, 그 밖의 팀은 CseService
     public static List<ServiceItem> serviceList(String team) {
-        List<ServiceItem> list = new ArrayList<>();
-        if (!"APP".equals(team)) list.addAll(List.of(CseService.values()));
-        if (!"CSE".equals(team)) list.addAll(List.of(AppService.values()));
-        return list;
+        if (formTeam(team) == TEAM.APP) return List.of(AppService.values());
+        return List.of(CseService.values());
     }
 
     // Service 코드가 그 팀이 고를 수 있는 서비스인지
     public static boolean isServiceOf(String team, String code) {
         return code != null && serviceList(team).stream().anyMatch(v -> v.getCode().equals(code));
+    }
+
+    // 그 팀이 고를 수 있는 서비스 중 코드가 같은 것 (없으면 null)
+    public static ServiceItem findService(String team, String code) {
+        return serviceList(team).stream().filter(v -> v.getCode().equals(code)).findFirst().orElse(null);
     }
 
     // 등록 화면 규칙: 그 팀의 Service 코드 → 규칙 (화면이 JSON 으로 받아 항목을 보이고 숨긴다)

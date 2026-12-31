@@ -5,7 +5,7 @@
      항목마다 data-show 에 표시 조건의 이름을 적고, 스크립트의 SHOW 가 그 조건을 정한다. 조건은 Work Type, 팀, 고른 Service 의 규칙
      (ScheduleType 의 formOption, 컨트롤러가 폼의 data-rules 에 JSON 으로 넣는다)과 앞 항목의 선택으로 정해진다.
      숨긴 항목의 입력은 꺼(disabled) 두므로 확인 표와 저장 값에서 빠진다. --%>
-<c:set var="isModify" value="${not empty schedule}"/>
+<c:set var="isModify" value="${not empty schedule.idx}"/>
 <div class="modal" id="my-schedule-form-modal" tabindex="-1" aria-labelledby="my-schedule-form-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form class="modal-content sched-form" id="my-schedule-form" data-rules="<c:out value='${rulesJson}'/>" novalidate>
@@ -445,15 +445,15 @@
                 </div>
 
                 <%-- Real-time Monitor: 등록(표시) / 숨김 둘 중 하나. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
-                <input type="hidden" name="status" value="숨김" data-show="monitorHidden" disabled>
+                <input type="hidden" name="status" value="1" data-show="monitorHidden" disabled>
                 <div class="sched-row" data-show="monitor">
                     <div class="sched-label">Real-time Monitor</div>
                     <div class="sched-field">
                         <p class="guide-text mb-1">Real-time Monitor에 스케줄을 표시하시겠습니까?</p>
                         <div class="btn-group sched-monitor" role="group" aria-label="Real-time Monitor 표시">
-                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-display" value="등록" autocomplete="off" ${schedule.status ne '숨김' ? 'checked' : ''}>
+                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-display" value="0" autocomplete="off" ${schedule.status ne 1 ? 'checked' : ''}>
                             <label class="btn btn-default" for="my-schedule-form-status-display">네(Display)</label>
-                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-hidden" value="숨김" autocomplete="off" ${schedule.status eq '숨김' ? 'checked' : ''}>
+                            <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-hidden" value="1" autocomplete="off" ${schedule.status eq 1 ? 'checked' : ''}>
                             <label class="btn btn-default" for="my-schedule-form-status-hidden">아니요(Hidden)</label>
                         </div>
                     </div>
@@ -500,6 +500,7 @@
         const rules  = JSON.parse(scheduleForm.dataset.rules);
         const dummyRadio = document.getElementById('my-schedule-form-search-type-dummy');
         const salesNoneRadio = document.getElementById('my-schedule-form-cs-sales-none');
+        const notiHasInput = document.getElementById('my-schedule-form-noti-has-input');
         const notiNoInput = document.getElementById('my-schedule-form-noti-no-input');
         const notiUnknownRadio = document.getElementById('my-schedule-form-noti-unknown');
         const statusDisplayRadio = document.getElementById('my-schedule-form-status-display');
@@ -735,6 +736,213 @@
             // 체크 후 필드 갱신
             fieldApplyShow();
             fieldApplyText();
+        });
+
+        // 검색어 칸의 Enter 는 저장이 아니라 장비 검색
+        siemens.form.onEnter('#my-schedule-form-search-key', function () {
+            scheduleForm.querySelector('.equip-search').click();
+        });
+
+        // ----- 저장: 입력 확인 → 저장 확인 팝업 → 폼 전체를 JSON 으로 전송 -----
+        const confirmModal = document.getElementById('my-schedule-form-confirm-modal');
+        let isConfirmed = false;
+
+        // 그 항목(data-show 이름)이 지금 화면에 보이는지
+        function isShown(name) {
+            return !scheduleForm.querySelector('[data-show="' + name + '"]').hidden;
+        }
+
+        // 시 / 분 선택 → HHmm. 숨긴 시간이거나 하나라도 고르지 않았으면 빈 값
+        function getTime(name) {
+            const hour = scheduleForm.querySelector('[data-time="' + name + '"][data-part="hour"]');
+            const minute = scheduleForm.querySelector('[data-time="' + name + '"][data-part="minute"]');
+            if (hour.disabled || !hour.value || !minute.value) return '';
+            return hour.value + minute.value;
+        }
+
+        // 노티 번호: 노티있음의 번호, 목록에서 고른 노티, 직접 입력한 번호 중 하나. 신규노티와 확인불가는 번호가 없다
+        function fillNoti(data) {
+            data.notiNo = '';
+
+            if (isShown('notiHas')) {
+                data.notiNo = notiHasInput.value.trim();
+                return;
+            }
+            // 신규 / 기존을 고르지 않는 724 Standby 는 기존노티(2)
+            if (isShown('notiOld')) data.notiCheckType = '2';
+
+            const picked = isShown('notiOld') ? notification.value() : null;
+            if (picked) {
+                data.notiNo = picked.notificationNo;
+                data.description = siemens.util.nvl(picked.description, '').substring(0, 200);
+                data.notiCreationDate = picked.creationDate;
+                return;
+            }
+            if (!isShown('notiManual')) return;
+
+            if (isShown('notiUnknown') && notiUnknownRadio.checked) {
+                data.notiCheckType = '3';
+            } else {
+                data.notiNo = notiNoInput.value.trim();
+            }
+        }
+
+        // 폼 → 서버로 보낼 값. 숨긴 항목은 꺼져(disabled) 있어 들어가지 않는다
+        function toData() {
+            const data = siemens.converter.toJson(scheduleForm);
+
+            // One Day 는 날짜를 고르지 않고 오늘로 등록한다. 종료일은 서버가 시작일로 채운다
+            if (data.dateType === '0') {
+                data.startDate = siemens.util.today('yyyyMMdd');
+            } else {
+                data.startDate = data.startDate.replace(/-/g, '');
+                data.endDate = data.endDate.replace(/-/g, '');
+            }
+            ['travelTo', 'arrivalTo', 'startTime', 'endTime'].forEach(function (name) { data[name] = getTime(name); });
+
+            // 고른 장비의 정보. 검색어는 일부만 넣고 찾을 수 있으므로 고른 장비의 전체 번호로 저장한다
+            const equipment = isShown('equipSearch') ? equip.value() : null;
+            if (equipment) {
+                data.searchKey = data.searchType === 'SERIAL_NO' ? equipment.serialNo : equipment.funcLoc;
+                data.equipmentNo = equipment.equipmentNo;
+                data.equipmentName = equipment.equipmentName;
+                data.hospitalName = equipment.endUserFlocKr;
+                data.contractStatus = equipment.contractStatus;
+                data.ssm = equipment.ssm;
+            }
+            fillNoti(data);
+
+            // 화면에서만 쓰는 값은 빼고, 비어 있는 값은 null 로 보낸다
+            delete data.customerYn;
+            delete data.notiPick;
+            Object.keys(data).forEach(function (key) {
+                if (data[key] === '') data[key] = null;
+            });
+            return data;
+        }
+
+        // 노티 번호: Service 규칙의 첫 자리(6 또는 9)로 시작하는 12자리 숫자
+        function isNotiNo(value) {
+            return new RegExp('^' + rule().notiPrefix + '\\d{11}$').test(value || '');
+        }
+
+        // 저장할 수 없는 이유 (화면 순서대로 처음 것). 없으면 빈 문자열
+        function findError(data) {
+            if (data.dateType === '1' && data.endDate < data.startDate) return 'End Date 는 Start Date 보다 빠를 수 없습니다.';
+            if (isShown('standBy') && !data.standBy) return 'Standby 를 선택하세요.';
+            if (isShown('callAvailable') && !data.callAvailable) return '통화연결을 선택하세요.';
+
+            if (isShown('travel') && !data.travelTo) return 'Travel to Time 을 선택하세요.';
+            if (isShown('travel') && !data.arrivalTo) return 'Arrival Time 을 선택하세요.';
+            if (!data.startTime) return 'Start Time 을 선택하세요.';
+            if (!data.endTime) return 'End Time 을 선택하세요.';
+            if (data.dateType === '0') {
+                if (isShown('travel') && data.arrivalTo < data.travelTo) return 'Arrival Time 은 Travel to Time 보다 빠를 수 없습니다.';
+                if (data.endTime <= data.startTime) return 'End Time 은 Start Time 보다 늦어야 합니다.';
+            }
+
+            if (isShown('equipSearch') && !equip.value()) return '장비를 검색해서 선택하세요.';
+            if (isShown('csSales') && !['1', '2'].includes(data.csSalesApprovalYn)) return 'CS Sales 담당자 또는 미승인을 선택하세요.';
+            if (isShown('mail') && !data.emailSentYn) return '승인 메일 전달 여부를 선택하세요.';
+
+            if (isShown('noti') && !data.notiRelease) return '노티 보유 여부를 선택하세요.';
+            if (isShown('notiReq') && !data.notiCheckType) return '신규노티 또는 기존노티를 선택하세요.';
+            if (isShown('notiOld') && !checked('notiPick')) return '노티를 선택하세요. 목록에 없으면 "노티 없음"을 선택하세요.';
+            const needsNotiNo = isShown('notiHas') || (isShown('notiManual') && data.notiCheckType !== '3');
+            if (needsNotiNo && !isNotiNo(data.notiNo)) {
+                return (rule().notiPrefix === '9' ? '9로' : '6으로') + ' 시작하지 않거나 12자리 숫자가 아닌 경우 진행할 수 없습니다.';
+            }
+            if (isShown('notiTitle')) {
+                if (!data.notiTitle) return '노티 제목을 입력하세요.';
+                if (rule().escalation && !/^ESCA_.+/.test(data.notiTitle)) return '노티 제목은 "ESCA_" 로 시작해야 합니다. (예: ESCA_Table Problem)';
+                if (!data.notiPriority) return 'Priority 를 선택하세요.';
+            }
+
+            const hasUiPart = uiModality.value || uiProject.value || uiYear.value || uiType.value;
+            if (isShown('uiNumber') && hasUiPart && !data.uiNumber) return 'UI Number 를 모두 입력하세요. (예: AX002 / 26 / P)';
+            if (isShown('customer') && !checked('customerYn')) return '고객 정보 등록 여부를 선택하세요.';
+            return '';
+        }
+
+        // 고른 라디오의 이름 (라벨 글자)
+        function checkedLabel(name) {
+            const radio = scheduleForm.querySelector('input[type="radio"][name="' + name + '"]:checked:not(:disabled)');
+            return radio ? scheduleForm.querySelector('label[for="' + radio.id + '"]').textContent.trim() : '';
+        }
+
+        // 저장 확인 팝업의 표: 값이 있는 항목만 [제목, 값]
+        function renderConfirm(data) {
+            const esc = siemens.util.escapeHtml;
+            const toDateText = function (value) { return value ? value.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : ''; };
+            const isLong = data.dateType === '1';
+            const salesText = data.csSalesApprovalYn === '2' ? '미승인' : data.csSalesName;
+            const notiText = data.notiCheckType === '3' ? '확인불가' : data.notiNo;
+
+            const rows = [
+                [isLong ? 'Start Date' : 'Date', toDateText(data.startDate)],
+                ['End Date', isLong ? toDateText(data.endDate) : ''],
+                ['Work Type', checkedLabel('workType')],
+                ['Service', checkedLabel('service')],
+                ['Location', data.location],
+                ['Standby', checkedLabel('standBy')],
+                ['통화연결', checkedLabel('callAvailable')],
+                ['Travel to Time', siemens.util.formatTime(data.travelTo)],
+                ['Arrival Time', siemens.util.formatTime(data.arrivalTo)],
+                ['Start Time', siemens.util.formatTime(data.startTime)],
+                ['End Time', siemens.util.formatTime(data.endTime)],
+                ['Hospital Name', data.hospitalName],
+                ['Equipment Name', data.equipmentName],
+                [data.searchType === 'SERIAL_NO' ? 'Serial No' : 'Functional Location', data.searchKey],
+                ['Contract Status', data.contractStatus],
+                ['CS Sales', salesText],
+                ['Mail Check', checkedLabel('emailSentYn')],
+                ['Noti Release', checkedLabel('notiRelease')],
+                ['노티 구분', checkedLabel('notiCheckType')],
+                ['Noti No.', notiText],
+                ['Description', data.description],
+                ['노티 제목', data.notiTitle],
+                ['Priority', data.notiPriority],
+                ['UI Number', data.uiNumber],
+                ['Project No', data.projectNo],
+                ['Customer Name', data.customerName],
+                ['Email', data.customerEmail],
+                ['Real-time Monitor', data.status === '1' ? 'Hidden' : 'Display']
+            ];
+            document.getElementById('my-schedule-form-confirm-list').innerHTML = rows
+                .filter(function (row) { return row[1]; })
+                .map(function (row) { return `<tr><th>\${esc(row[0])}</th><td>\${esc(row[1])}</td></tr>`; })
+                .join('');
+        }
+
+        document.getElementById('my-schedule-form-confirm-ok').addEventListener('click', function () {
+            isConfirmed = true;
+            siemens.modal.close(confirmModal);
+        });
+
+        scheduleForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!siemens.form.validate(scheduleForm)) {
+                await siemens.alert('입력하지 않은 항목이 있습니다.');
+                scheduleForm.querySelector(':invalid').focus();
+                return;
+            }
+
+            const data = toData();
+            const errorText = findError(data);
+            if (errorText) {
+                await siemens.alert(errorText);
+                return;
+            }
+
+            isConfirmed = false;
+            renderConfirm(data);
+            await siemens.modal.stack(confirmModal);
+            if (!isConfirmed) return;
+
+            // 실패하면 siemens.fetch 가 알림을 띄우고 아래 줄은 실행되지 않는다 (등록 팝업은 그대로 남는다)
+            await siemens.fetch.postJson('/schedule/my/insert', data);
+            await siemens.alert('스케쥴이 저장되었습니다.');
+            siemens.modal.close('#my-schedule-form-modal', true);
         });
 
         splitUiNumber();

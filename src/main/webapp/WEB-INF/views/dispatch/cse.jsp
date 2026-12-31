@@ -108,7 +108,6 @@
         const hospitalText = document.getElementById('equip-hospital');
         const equipText = document.getElementById('equip-name');
         const equipList = document.getElementById('equip-list');
-        const equipModal = bootstrap.Modal.getOrCreateInstance('#equip-modal');
         let cseList = [];      // Skill Dashboard 의 CSE (샘플 전체)
         let equipFound = [];   // 검색한 번호와 같은 장비
 
@@ -187,15 +186,20 @@
             if (equipFound.length === 1) return selectEquip(equipFound[0]);
 
             equipList.innerHTML = equipFound.map(function (e, index) {
-                return '<tr><td>' + esc(e.hospital) + '</td><td>' + esc(e.equip) + '</td><td>' + esc(e.sn) + '</td>' +
-                    '<td><button type="button" class="btn btn-sm btn-success" data-index="' + index + '">선택</button></td></tr>';
+                return `
+                    <tr>
+                        <td>\${esc(e.hospital)}</td>
+                        <td>\${esc(e.equip)}</td>
+                        <td>\${esc(e.sn)}</td>
+                        <td><button type="button" class="btn btn-sm btn-success" data-index="\${index}">선택</button></td>
+                    </tr>`;
             }).join('');
-            equipModal.show();
+            siemens.modal.show('#equip-modal');
         });
         equipList.addEventListener('click', function (event) {
             const button = event.target.closest('button');
             if (!button) return;
-            equipModal.hide();
+            siemens.modal.close('#equip-modal');
             selectEquip(equipFound[button.dataset.index]);
         });
 

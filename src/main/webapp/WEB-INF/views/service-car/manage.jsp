@@ -75,7 +75,7 @@
             columns: [
                 // 차량번호를 누르면 수정 팝업
                 ['carNum', '차량번호', {
-                    render: function (v, type, row) { return '<a href="#" class="car-modify" data-idx="' + row.idx + '">' + esc(v) + '</a>'; }
+                    render: function (v, type, row) { return `<a href="#" class="car-modify" data-idx="\${row.idx}">\${esc(v)}</a>`; }
                 }],
                 ['carType', '차종'],
                 ['ownerNm', '차량구분'],
@@ -91,7 +91,7 @@
                 ['updatedAt', '수정일'],
                 // 사용자가 배정된 줄에만 처분/종료 버튼
                 ['memberIdx', '', {
-                    render: function (v) { return v ? '<button type="button" class="btn btn-info car-member" data-idx="' + v + '">처분/종료</button>' : ''; }
+                    render: function (v) { return v ? `<button type="button" class="btn btn-info car-member" data-idx="\${v}">처분/종료</button>` : ''; }
                 }]
             ],
             drawCallback: function () { mergeCarCells(this.api()); }

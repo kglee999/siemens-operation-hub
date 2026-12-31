@@ -601,10 +601,21 @@
         // 기존노티: 장비의 최근 노티 (최대 5개) + 노티없음. selected: 처음부터 골라 둘 번호 ('NONE' 은 노티없음)
         function renderNotis(selected) {
             const rows = findNotis(equipment()).slice(0, 5).map(function (n) {
-                return '<tr><td>' + esc(n.no) + '</td><td>' + esc(n.desc) + '</td><td>' + esc(n.date) + '</td>' +
-                    '<td><input class="form-check-input" type="radio" name="notiPick" value="' + esc(n.no) + '" aria-label="선택" required></td></tr>';
+                return `
+                    <tr>
+                        <td>\${esc(n.no)}</td>
+                        <td>\${esc(n.desc)}</td>
+                        <td>\${esc(n.date)}</td>
+                        <td><input class="form-check-input" type="radio" name="notiPick" value="\${esc(n.no)}" aria-label="선택" required></td>
+                    </tr>`;
             });
-            rows.push('<tr><td>노티없음</td><td></td><td></td><td><input class="form-check-input" type="radio" name="notiPick" value="NONE" aria-label="노티없음 선택" required></td></tr>');
+            rows.push(`
+                <tr>
+                    <td>노티없음</td>
+                    <td></td>
+                    <td></td>
+                    <td><input class="form-check-input" type="radio" name="notiPick" value="NONE" aria-label="노티없음 선택" required></td>
+                </tr>`);
             notiList.innerHTML = rows.join('');
             if (selected) check('notiPick', notiList.querySelector('input[value="' + CSS.escape(selected) + '"]') ? selected : 'NONE');
         }
@@ -728,7 +739,7 @@
 
                 title.textContent = current ? 'Edit Schedule' : 'New Schedule';
                 showStep('edit');
-                bootstrap.Modal.getOrCreateInstance(el).show();
+                siemens.modal.show(el);
             }
         };
 
@@ -854,7 +865,7 @@
                 ['Real-time Monitor', { '등록': 'Display', '숨김': 'Hidden' }[d.monitor] || d.monitor, 'monitor']
             ];
             document.getElementById('sched-summary').innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) {
-                return '<tr data-focus="' + esc(r[2]) + '"><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                return `<tr data-focus="\${esc(r[2])}"><th>\${esc(r[0])}</th><td>\${esc(r[1])}</td></tr>`;
             }).join('');
         }
 
@@ -885,7 +896,7 @@
             const data = pending;
             const dateTo = data.dateTo;
             delete data.dateTo;
-            bootstrap.Modal.getInstance(el).hide();
+            siemens.modal.close(el);
             if (current) {
                 if (scheduleModal.onSave) scheduleModal.onSave(Object.assign(current, data), false);
             } else {

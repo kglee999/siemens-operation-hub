@@ -135,7 +135,7 @@
             ['createdByNm', 'Create by'],
             ['updatedByNm', 'Update by']
         ];
-        if (editable) columns.push([null, '수정', { defaultContent: '<button type="button" class="btn btn-success btn-sm history-modify">수정</button>' }]);
+        if (editable) columns.push([null, '수정', { defaultContent: `<button type="button" class="btn btn-success btn-sm history-modify">수정</button>` }]);
 
         const table = siemens.dataTable(listTable, {
             url: '/dispatch724/history/list',

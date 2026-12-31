@@ -1,17 +1,29 @@
 package com.operation.hub.model;
 
 import com.operation.hub.annotation.ValidEnum;
+import com.operation.hub.enums.ErrorCode;
+import com.operation.hub.enums.HrType.TEAM;
 import com.operation.hub.enums.ScheduleType;
+import com.operation.hub.enums.ScheduleType.*;
+import com.operation.hub.exception.BusinessException;
 import com.operation.hub.util.DateUtil;
 import com.operation.hub.validation.OnUpdate;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
+
+import java.util.Optional;
+
+import static org.springframework.util.StringUtils.hasText;
 
 /**
  * 스케쥴 관리 (siemens_schedule) 한 건. My Schedule / Team Schedule 이 같이 쓴다.
  * 날짜는 yyyyMMdd, 시간은 HHmm 문자열로 저장한다. One Day(dateType 0)도 endDate 에 startDate 와 같은 값을 넣는다 (기간 겹침 조회가 인덱스를 타도록).
  * <p>
- * 값 하나의 필수 여부 / 길이는 여기의 검증 애너테이션이, 기간 / 소유자 / 잠금 확인은 ScheduleService 가 한다.
+ * 값 하나의 필수 여부 / 길이는 여기의 검증 애너테이션이, 여러 항목이 얽힌 것은 validate() 가 꼭 필요한 것만 확인한다.
+ * 나머지 필수 항목은 화면이 확인하고, 받지 않은 항목은 applyDefaults() 가 기본값으로 채운다.
  */
 @Data
 public class Schedule {
@@ -27,8 +39,7 @@ public class Schedule {
     private String team;
     // 0: One Day, 1: Long-term
     @NotNull(message = "기간 구분을 선택하세요.")
-    @Min(value = 0, message = "기간 구분 값이 올바르지 않습니다.")
-    @Max(value = 1, message = "기간 구분 값이 올바르지 않습니다.")
+    @ValidEnum(enumClass = ScheduleType.DateType.class, message = "기간 구분 값이 올바르지 않습니다.")
     private Integer dateType;
     // First Day (yyyyMMdd)
     @NotBlank(message = "시작일을 입력하세요.")
@@ -50,17 +61,18 @@ public class Schedule {
     @NotBlank(message = "Work Type 을 선택하세요.")
     @ValidEnum(enumClass = ScheduleType.WorkType.class, message = "Work Type 값이 올바르지 않습니다.")
     private String workType;
-    // SERVICE (ScheduleType.CseService / AppService 의 code)
-    @NotBlank(message = "Service 를 선택하세요.")
+    // SERVICE (ScheduleType.CseService / AppService 의 code). Work Type 이 Service 일 때만 있다 (ScheduleService 가 확인)
     @Size(max = 3, message = "Service 값이 올바르지 않습니다.")
     private String service;
     // 0: 미선택, 1: Standby, 2: Non-Standby
+    @ValidEnum(enumClass = ScheduleType.StandBy.class, message = "Standby 값이 올바르지 않습니다.")
     private Integer standBy;
     // 0: 미선택, 1: 통화 가능, 2: 통화 불가
+    @ValidEnum(enumClass = ScheduleType.CallAvailable.class, message = "통화연결 값이 올바르지 않습니다.")
     private Integer callAvailable;
 
     // 장비정보: 검색 키 (FUNC_LOC / SERIAL_NO / DUMMY) 와 검색 값
-    @Size(max = 20, message = "장비 검색 구분은 20자까지 입력할 수 있습니다.")
+    @ValidEnum(enumClass = ScheduleType.SearchType.class, message = "장비 검색 구분 값이 올바르지 않습니다.")
     private String searchType;
     @Size(max = 20, message = "장비 검색 값은 20자까지 입력할 수 있습니다.")
     private String searchKey;
@@ -79,6 +91,7 @@ public class Schedule {
     private String contractStatus;
 
     // CS Sales 승인 (On call 장비일 경우): 0: 미선택, 1: 승인, 2: 미승인
+    @ValidEnum(enumClass = ScheduleType.SalesApproval.class, message = "CS Sales 승인 값이 올바르지 않습니다.")
     private Integer csSalesApprovalYn;
     // CS Sales 승인 담당자 (siemens_hr_data.idx) 와 이름
     private Long csSales;
@@ -88,11 +101,14 @@ public class Schedule {
     @Size(max = 10, message = "SSM 은 10자까지 입력할 수 있습니다.")
     private String ssm;
     // 메일 전달여부 0: 미발송, 1: 발송
+    @ValidEnum(enumClass = ScheduleType.EmailSent.class, message = "메일 전달 여부 값이 올바르지 않습니다.")
     private Integer emailSentYn;
 
     // 노티: 0: 미선택, 1: 네 ( 노티있음 ), 2: 아니오(노티요청)
+    @ValidEnum(enumClass = ScheduleType.NotiRelease.class, message = "노티 보유 여부 값이 올바르지 않습니다.")
     private Integer notiRelease;
     // 0: 미선택, 1: 신규노티, 2: 기존노티, 3: 확인불가
+    @ValidEnum(enumClass = ScheduleType.NotiCheckType.class, message = "노티 구분 값이 올바르지 않습니다.")
     private Integer notiCheckType;
     @Size(max = 12, message = "Notification No 는 12자까지 입력할 수 있습니다.")
     private String notiNo;
@@ -122,10 +138,10 @@ public class Schedule {
     @Size(max = 100, message = "Customer Email 은 100자까지 입력할 수 있습니다.")
     private String customerEmail;
 
-    // 등록, 숨김, 취소
-    @NotBlank(message = "상태를 선택하세요.")
-    @Pattern(regexp = "^(등록|숨김|취소)?$", message = "상태 값이 올바르지 않습니다.")
-    private String status;
+    // 0: 등록, 1: 숨김, 2: 취소 (ScheduleType.Status)
+    @NotNull(message = "상태를 선택하세요.")
+    @ValidEnum(enumClass = ScheduleType.Status.class, message = "상태 값이 올바르지 않습니다.")
+    private Integer status;
     // 잠금 여부 0: 활성화 1: 잠금처리. 잠금은 화면 입력으로 바꾸지 않는다
     private Integer adminCheckYn;
     // 잠금 처리자 (siemens_hr_data.idx)
@@ -152,6 +168,99 @@ public class Schedule {
     // 잠금 처리된 스케쥴인지 (잠금이면 담당자가 수정 / 삭제할 수 없다)
     public boolean isLocked() {
         return adminCheckYn != null && adminCheckYn == 1;
+    }
+
+    // 꼭 필요한 것만 확인한다: 기간, 시간, 팀의 Service, 장비, 노티 번호. 서버가 team(담당자의 팀)을 채운 뒤에 부른다
+    public void validate() {
+        boolean isOneDay = DateType.ONE_DAY.is(dateType);
+
+        if (!DateUtil.isDate(startDate)) throw new BusinessException(ErrorCode.SCHEDULE_DATE_INVALID);
+        if (!isOneDay && !DateUtil.isDate(endDate)) throw new BusinessException(ErrorCode.SCHEDULE_DATE_INVALID);
+        if (!isOneDay && startDate.compareTo(endDate) > 0) throw new BusinessException(ErrorCode.SCHEDULE_PERIOD_INVALID);
+        if (!DateUtil.isTime(startTime) || !DateUtil.isTime(endTime)) throw new BusinessException(ErrorCode.SCHEDULE_TIME_INVALID);
+        if (isOneDay && startTime.compareTo(endTime) >= 0) throw new BusinessException(ErrorCode.SCHEDULE_TIME_PERIOD_INVALID);
+        if (WorkType.of(workType) != WorkType.SERVICE) return;
+
+        ScheduleType.ServiceItem serviceItem = ScheduleType.findService(team, service);
+        if (serviceItem == null) throw new BusinessException(ErrorCode.SCHEDULE_SERVICE_INVALID);
+
+        ScheduleFormOption option = serviceItem.getFormOption();
+        if (option.getContractRule() != null && !isDummyEquipment() && !hasText(equipmentNo)) {
+            throw new BusinessException(ErrorCode.SCHEDULE_EQUIPMENT_REQUIRED);
+        }
+        if (option.isNoti() && NotiRelease.YES.is(notiRelease)) {
+            boolean isNotiNo = hasText(notiNo) && notiNo.matches(option.getNotiPrefix() + "\\d{11}");
+            if (!isNotiNo) throw new BusinessException(ErrorCode.SCHEDULE_NOTI_NO_INVALID);
+        }
+    }
+
+    // Work Type / Service 에 맞춰 기본값을 한 번에 채운다: 그 Service 가 받지 않는 항목은 비우고, 고르지 않은 구분 값은 0 (미선택).
+    // serviceItem 은 Work Type 이 Service 가 아니면 쓰지 않는다 (null 가능)
+    public void applyDefaults(WorkType workType, ScheduleType.ServiceItem serviceItem) {
+        boolean isService = workType == WorkType.SERVICE;
+        // Service 가 아니면 받는 항목이 하나도 없는 규칙
+        ScheduleFormOption option = isService ? serviceItem.getFormOption() : ScheduleFormOption.builder().build();
+
+        // 노티 타입 / 코드는 Service 로 정해진다. service 는 NOT NULL 이라 없으면 빈 문자열
+        service = isService ? serviceItem.getCode() : "";
+        notiType = isService ? serviceItem.getNotiType().name() : null;
+        code = isService && serviceItem.getNotiCode() != null ? serviceItem.getNotiCode().name() : null;
+
+        if (DateType.ONE_DAY.is(dateType)) endDate = startDate;
+        if (workType != WorkType.MOBILE_WORK) location = null;
+        // Escalation 은 Real-time Monitor 를 묻지 않고 숨긴다
+        if (option.isEscalation()) status = Status.HIDDEN.getCode();
+
+        if (ScheduleType.formTeam(team) != TEAM.CSE || !option.isTravel()) {
+            travelTo = null;
+            arrivalTo = null;
+        }
+        if (option.getContractRule() == null) {
+            searchType = null;
+            searchKey = null;
+            equipmentNo = null;
+            equipmentName = null;
+            hospitalName = null;
+            contractStatus = null;
+            ssm = null;
+        }
+        // CS Sales 승인은 검색해서 고른 장비가 On-Call 일 때만
+        if (!option.isCsSales() || isDummyEquipment() || !"On-Call".equals(contractStatus)) {
+            csSalesApprovalYn = null;
+            csSalesName = null;
+        }
+        if (option.getMail() == null) emailSentYn = null;
+        if (!option.isNoti()) {
+            notiRelease = null;
+            notiNo = null;
+            description = null;
+            notiCreationDate = null;
+        }
+        // 신규 / 기존 구분은 노티요청일 때만
+        if (!NotiRelease.NO.is(notiRelease)) notiCheckType = null;
+        // 노티 제목 / Priority 는 Escalation 이거나 신규노티를 요청할 때만
+        if (!option.isEscalation() && !(option.isNotiTitle() && NotiCheckType.NEW.is(notiCheckType))) {
+            notiTitle = null;
+            notiPriority = null;
+        }
+        if (!option.isUiNumber()) uiNumber = null;
+        if (!option.isProjectNo()) projectNo = null;
+        if (!option.isCustomer()) {
+            customerName = null;
+            customerEmail = null;
+        }
+
+        // 비어 있는 값의 기본값. equipment_name 은 NOT NULL 이라 빈 문자열
+        equipmentName = Optional.ofNullable(equipmentName).orElse("");
+        standBy = Optional.ofNullable(standBy).orElse(StandBy.NONE.getCode());
+        callAvailable = Optional.ofNullable(callAvailable).orElse(CallAvailable.NONE.getCode());
+        csSalesApprovalYn = Optional.ofNullable(csSalesApprovalYn).orElse(SalesApproval.NONE.getCode());
+        notiRelease = Optional.ofNullable(notiRelease).orElse(NotiRelease.NONE.getCode());
+        notiCheckType = Optional.ofNullable(notiCheckType).orElse(NotiCheckType.NONE.getCode());
+    }
+
+    private boolean isDummyEquipment() {
+        return SearchType.DUMMY.name().equals(searchType);
     }
 
     // 등록 / 수정 응답 (JsonResponse 의 data): 저장한 스케쥴의 idx
