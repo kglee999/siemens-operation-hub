@@ -40,6 +40,8 @@ public class ScheduleFormOption {
     private final boolean notiList;
     // 노티 번호를 모르면 확인불가를 고를 수 있다
     private final boolean notiUnknown;
+    // 신규노티여도 노티 번호를 입력할 수 있다 (비워 두어도 된다)
+    private final boolean notiNewNo;
     // 신규노티면 노티 제목 + Priority
     private final boolean notiTitle;
     // 신규노티면 BL

@@ -21,6 +21,8 @@
 /* style.css 가 modal-sm / lg / xl 이 아닌 팝업을 600px 로 정하므로(:not 셋이라 우선순위가 높다) modal-sm 을 붙이고 그 위에서 폭을 정한다 */
 .modal-dialog.modal-sm.sched-confirm-dialog { --bs-modal-width: 400px; }
 /* 저장 확인 팝업: 제목 | 값 두 칸 표, 아래에 "저장하시겠습니까?" */
+/* 표 영역만 스크롤: 높이 400px, 낮은 화면에서는 문구와 버튼이 보이도록 더 줄인다 */
+.sched-confirm-scroll { max-height: min(400px, calc(100vh - 260px)); }
 .sched-confirm-table { margin-bottom: 0; }
 .sched-confirm-table th, .sched-confirm-table td { padding: 5px 8px; border-color: #eef1f4; }
 .sched-confirm-table th { width: 42%; font-weight: 700; color: #44566a; background: #f7f9fa; }

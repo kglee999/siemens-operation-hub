@@ -90,14 +90,14 @@ class WorkHoursWeeklyControllerTest {
     void page() throws Exception {
         mockMvc.perform(get(URL)).andExpect(status().isOk()).andExpect(view().name("work-hours/weekly"))
             .andExpect(model().attributeExists("teamList", "regionList", "mainModalityList", "earlyWarning", "warning"));
-        assertThat(WARNING.EARLY_WARNING.getDisplay()).isEqualTo("36~37 / 6~8");
+        assertThat(WARNING.EARLY_WARNING.getDisplay()).isEqualTo("30~37 / 6~8");
         assertThat(WARNING.WARNING.getDisplay()).isEqualTo("38 / 9");
     }
 
     @Test
     @DisplayName("목록: 팀평균 행은 이름이 팀평균이고 표시기준을 쓰지 않는다 (평균 계산은 쿼리: WorkHoursWeeklyDbTest)")
     void list() throws Exception {
-        given(mapper.findAll(any())).willReturn(List.of(row("CSE", "가", "40", "10"), row("CSE", "나", "36", "0"), row("CSE", "다", "0", "0"), average("CSE", "38", "3.33")));
+        given(mapper.findAll(any())).willReturn(List.of(row("CSE", "가", "40", "10"), row("CSE", "나", "30", "0"), row("CSE", "다", "0", "0"), average("CSE", "38", "3.33")));
 
         mockMvc.perform(get(URL + "/list")).andExpect(status().isOk())
             .andExpect(jsonPath("$.data", hasSize(4)))
@@ -112,7 +112,7 @@ class WorkHoursWeeklyControllerTest {
     }
 
     @ParameterizedTest(name = "근무 {0} / 연장 {1} → {2}")
-    @CsvSource({ "35.99, 5.99,", "36, 0, EARLY_WARNING", "0, 6, EARLY_WARNING", "37.99, 8.99, EARLY_WARNING", "38, 0, WARNING", "0, 9, WARNING" })
+    @CsvSource({ "29.99, 5.99,", "30, 0, EARLY_WARNING", "0, 6, EARLY_WARNING", "37.99, 8.99, EARLY_WARNING", "38, 0, WARNING", "0, 9, WARNING" })
     @DisplayName("표시기준")
     void warning(BigDecimal bhour, BigDecimal ehour, WARNING expected) {
         assertThat(WARNING.of(bhour, ehour)).isEqualTo(expected);

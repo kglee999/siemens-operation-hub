@@ -9,14 +9,14 @@
     <tbody>
     <tr>
         <td align="center" style="padding:30px 15px;">
-            <table width="960" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:960px; background:#ffffff; border:1px solid #e4e9ee;">
+            <table width="960" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:960px; background:#ffffff; border:1px solid #e4e9ee; border-radius:6px; overflow:hidden;">
                 <tbody>
                 <tr>
-                    <td bgcolor="#2a3f54" style="padding:0; background:#2a3f54;">
+                    <td bgcolor="#2a3f54" style="padding:0; background:#2a3f54; border-bottom:3px solid #1abb9c;">
                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
                             <tbody>
                             <tr>
-                                <td align="left" style="padding:16px 24px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:18px; font-weight:bold; line-height:26px; color:#ffffff;">Siemens Healthineers</td>
+                                <td align="left" style="padding:16px 24px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:18px; font-weight:bold; line-height:26px; color:#ffffff;"><span style="color:#00b3b3;">Siemens</span> <span style="color:#ff7a1a;">Healthineers</span></td>
                                 <td align="right" style="padding:16px 24px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:14px; line-height:26px; color:#e7e7e7; text-align:right;">Operation Hub</td>
                             </tr>
                             </tbody>
@@ -24,14 +24,14 @@
                     </td>
                 </tr>
                 <tr>
-                    <td align="left" style="padding:24px 24px 14px 24px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:20px; font-weight:bold; line-height:28px; color:#2a3f54;">#{korName}님의 연장근무시간 #{hour}시간 초과</td>
+                    <td align="left" style="padding:26px 24px 14px 24px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:20px; font-weight:bold; line-height:28px; color:#2a3f54;">#{korName}님의 연장근무시간 #{hour}시간 초과</td>
                 </tr>
                 <tr>
                     <td style="padding:0 24px 18px 24px;">
                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse;">
                             <tbody>
                             <tr>
-                                <td align="left" style="padding:12px 15px; border:1px solid #e4e9ee; border-left:3px solid #26b99a; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:13px; line-height:22px; color:#555555;">
+                                <td align="left" bgcolor="#f0f7f4" style="padding:12px 15px; border-left:3px solid #26b99a; background:#f0f7f4; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:14px; line-height:23px; color:#333333;">
                                     #{korName}님, 이번 주 누적 연장근무시간이 #{hour}시간에 도달했습니다.<br>
                                     12시간을 초과하지 않도록 주의해 주세요.
                                 </td>
@@ -76,20 +76,20 @@
                                 <th align="center" bgcolor="#e1e4e7" style="padding:8px 4px; border:1px solid #d5dae0; background:#e1e4e7; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; font-weight:bold; line-height:18px; color:#333333; text-align:center;">제외</th>
                             </tr>
                             <tr>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{korName}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{whour}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{bhour}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{ehour}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{work}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{trav}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{training}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{meeting}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{office}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{remote}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{sbtrav}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{breaktime}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{comp}</td>
-                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #d5dae0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{nonprod}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{korName}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{whour}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{bhour}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{ehour}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{work}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{trav}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{training}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{meeting}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{office}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{remote}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{sbtrav}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{breaktime}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{comp}</td>
+                                <td align="center" bgcolor="#ffffff" style="padding:8px 4px; border:1px solid #e8ecf0; background:#ffffff; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:12px; line-height:18px; color:#333333; text-align:center; white-space:nowrap;">#{nonprod}</td>
                             </tr>
                             </tbody>
                         </table>
@@ -100,7 +100,7 @@
                         <table cellpadding="0" cellspacing="0" border="0">
                             <tbody>
                             <tr>
-                                <td align="center" bgcolor="#26b99a" style="padding:10px 24px; background:#26b99a; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:14px; font-weight:bold; line-height:20px;"><a href="#{url}" target="_blank" style="color:#ffffff; text-decoration:none;">Operation Hub 바로가기</a></td>
+                                <td align="center" bgcolor="#26b99a" style="padding:9px 24px; background:#26b99a; border-radius:4px; font-family:'Helvetica Neue', Roboto, Arial, 'Malgun Gothic', sans-serif; font-size:14px; font-weight:bold; line-height:20px;"><a href="#{url}" target="_blank" style="color:#ffffff; text-decoration:none;">Operation Hub 바로가기</a></td>
                             </tr>
                             </tbody>
                         </table>

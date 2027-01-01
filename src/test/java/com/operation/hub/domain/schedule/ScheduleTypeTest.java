@@ -111,7 +111,7 @@ class ScheduleTypeTest {
     @ParameterizedTest
     @CsvSource({
             "C01, travel contractRule csSales noti notiReq notiList notiTitle",
-            "C02, travel contractRule dummy noti notiReq notiList projectNo",
+            "C02, travel contractRule dummy noti notiReq notiList notiNewNo projectNo",
             "C03, travel contractRule csSales noti notiReq notiUnknown uiNumber",
             "C04, travel contractRule csSales noti notiReq notiList",
             "C05, travel contractRule csSales noti notiReq notiList",
@@ -119,7 +119,7 @@ class ScheduleTypeTest {
             "C07, travel mail noti notiReq notiList notiBl",
             "C08, noti notiList",
             "C09, travel contractRule dummy csSales noti notiReq notiList projectNo",
-            "C10, travel contractRule dummy csSales noti notiReq notiList projectNo",
+            "C10, travel contractRule dummy csSales noti notiReq notiList notiNewNo projectNo",
             "C11, travel contractRule escalation",
             "A01, travel contractRule csSales customer",
             "A02, travel contractRule csSales customer",

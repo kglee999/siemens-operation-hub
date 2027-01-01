@@ -65,6 +65,9 @@ class ScheduleRequirementTest {
     private static final List<String> KNOWN_DIFFERENCES = List.of(
             // Escalation 시트는 장비 입력(9단계)부터 적혀 있어 앞 단계를 생략한 것인지 확인이 필요하다
             "C11 travel: 문서 OFF, 화면 ON",
+            // CSE Installation, CDV/Uplift 는 신규노티에서도 노티 번호를 입력한다 (2026-12-31 요청)
+            "C02 notiNewNo: 문서 OFF, 화면 ON",
+            "C10 notiNewNo: 문서 OFF, 화면 ON",
             // APP Sales Support 는 본문(번호 입력)과 메모("CSE 와 동일" = 목록)가 달라 확인이 필요하다
             "A05 notiList: 문서 OFF, 화면 ON",
             // 통화연결은 Service 가 아니면 APP 도 받는다 (문서에는 CSE 만 있다)
@@ -112,6 +115,7 @@ class ScheduleRequirementTest {
         if (option.isNoti()) items.add("noti");
         if (option.isNotiReq()) items.add("notiReq");
         if (option.isNotiList()) items.add("notiList");
+        if (option.isNotiNewNo()) items.add("notiNewNo");
         if (option.isNotiUnknown()) items.add("notiUnknown");
         if (option.isNotiTitle() || option.isEscalation()) items.add("notiTitle");
         if (option.isEscalation()) items.add("monitorHidden");

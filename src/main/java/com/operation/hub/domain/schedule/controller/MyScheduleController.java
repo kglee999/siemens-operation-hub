@@ -64,10 +64,10 @@ public class MyScheduleController {
 
     // 등록 / 수정 팝업. idx 가 있으면 수정 (본인의 스케쥴만). Service 목록과 항목 표시 규칙은 그 스케쥴의 팀 것 (RSC 는 CSE)
     @GetMapping("/form")
-    public String form(@RequestParam(required = false) Long idx, @AuthenticationPrincipal LoginVO loginVO, Model model) {
+    public String form(@RequestParam(required = false) Long idx, @RequestParam(required = false) String date, @AuthenticationPrincipal LoginVO loginVO, Model model) {
         Schedule schedule;
         if (idx == null) {
-            schedule = scheduleService.newMy(loginVO);
+            schedule = scheduleService.newMy(date, loginVO);
         } else {
             schedule = scheduleService.findMyByIdx(idx, loginVO);
         }

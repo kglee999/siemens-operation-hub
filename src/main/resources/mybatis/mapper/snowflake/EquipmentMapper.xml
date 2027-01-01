@@ -96,6 +96,19 @@
          limit #{limit}
     </select>
 
+    <!-- 장비번호로 한 건 (스케쥴에 저장할 장비 정보). 병원명은 한글이 없으면 영문 (findSearchList 와 같다) -->
+    <select id="findByEquipmentNo" parameterType="string" resultType="Equipment">
+        select a.equipment_no
+             , a.equipment_name
+             , a.serial_no
+             , a.func_loc
+             , coalesce(nullif(a.end_user_floc_kr, ''), a.end_user_floc) as end_user_floc_kr
+             , a.contract_status
+             , a.ssm
+          from siemens_main_db_cfrm a
+         where a.equipment_no = #{equipmentNo}
+    </select>
+
     <!-- 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음) -->
     <select id="findExcelList" parameterType="EquipmentCondition" resultType="EquipmentExcelDownload">
         select a.equipment_no, a.equipment_name, a.serial_no, a.material_no, a.country

@@ -22,6 +22,9 @@ public interface EquipmentMapper {
     // 장비 검색 공통: searchType (FUNC_LOC / SERIAL_NO) 의 번호에 searchKey 가 들어 있는 장비 (최대 limit 건)
     List<Equipment> findSearchList(EquipmentSearchCondition search);
 
+    // 장비번호로 한 건 (스케쥴에 저장할 장비 정보). 없으면 null
+    Equipment findByEquipmentNo(String equipmentNo);
+
     // 엑셀 다운로드: 검색 조건에 맞는 전체 목록 (페이징 없음)
     List<EquipmentExcelDownload> findExcelList(EquipmentCondition search);
 

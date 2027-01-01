@@ -24,5 +24,5 @@ public interface ScheduleMapper {
     int update(Schedule param);
 
     // 삭제: 행을 지우지 않고 discarded = 1 로 표시한다. 담당자(hrIdx)의 것이고 잠금 처리되지 않은 것만
-    int delete(@Param("idx") Long idx, @Param("hrIdx") Long hrIdx, @Param("updatedBy") String updatedBy);
+    int delete(@Param("idx") Long idx, @Param("hrIdx") Long hrIdx, @Param("deletedBy") String deletedBy);
 }

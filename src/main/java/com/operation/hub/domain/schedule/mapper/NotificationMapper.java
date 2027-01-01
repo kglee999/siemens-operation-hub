@@ -12,4 +12,7 @@ public interface NotificationMapper {
 
     // 장비의 노티 (최근 생성일 순서, 최대 100건)
     List<Notification> findAllByEquipmentNo(String equipmentNo);
+
+    // 노티 번호로 한 건 (스케쥴에 저장할 노티 정보). 없으면 null
+    Notification findByNotificationNo(String notificationNo);
 }

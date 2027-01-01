@@ -14,4 +14,15 @@
          order by a.creation_date desc, a.notification_no desc
          limit 100
     </select>
+
+    <!-- 노티 번호로 한 건 (스케쥴에 저장할 노티 정보) -->
+    <select id="findByNotificationNo" parameterType="string" resultType="Notification">
+        select a.notification_no
+             , a.equipment_no
+             , a.serial_no
+             , a.description
+             , a.creation_date
+          from siemens_p58_viqmel a
+         where a.notification_no = #{notificationNo}
+    </select>
 </mapper>

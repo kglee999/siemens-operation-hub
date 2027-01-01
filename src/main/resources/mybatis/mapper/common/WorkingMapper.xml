@@ -23,7 +23,7 @@
                      , a.ehour
                      , case when a.bhour > 38 then 'W1'
                             when a.ehour > 9 then 'W2'
-                            when a.bhour > 36 then 'EW1'
+                            when a.bhour > 30 then 'EW1'
                             when a.ehour > 6 then 'EW2'
                         end as status
                   from (select hr_idx

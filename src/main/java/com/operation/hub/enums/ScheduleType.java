@@ -315,7 +315,7 @@ public class ScheduleType {
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.INSTALL).dummy(true)
-                        .noti(true).notiReq(true).notiList(true)
+                        .noti(true).notiReq(true).notiList(true).notiNewNo(true)
                         .projectNo(true)
                         .build()),
         UI("C03", "UI", NotiType.MU, null,
@@ -364,7 +364,7 @@ public class ScheduleType {
                 ScheduleFormOption.builder()
                         .travel(true)
                         .contractRule(ContractRule.ANY).dummy(true).csSales(true)
-                        .noti(true).notiReq(true).notiList(true)
+                        .noti(true).notiReq(true).notiList(true).notiNewNo(true)
                         .projectNo(true)
                         .build()),
         ESCALATION("C11", "Escalation", NotiType.MS, NotiCode.RESR,

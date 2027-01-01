@@ -60,7 +60,7 @@ public class CatsDbType {
     // 한 주(토 ~ 금) 근무시간의 표시기준: 근무시간이나 연장근무시간이 시작값 이상이면 그 단계다. 끝값은 표시기준 글자에만 쓴다
     // EW 기존 36시간에서 30시간으로 변경
     public enum WARNING {
-        EARLY_WARNING(30, 31, 6, 8),
+        EARLY_WARNING(30, 37, 6, 8),
         WARNING(38, null, 9, null);
 
         private final int bhourStart;
@@ -75,7 +75,7 @@ public class CatsDbType {
             this.ehourEnd = ehourEnd;
         }
 
-        // 화면의 표시기준 글자 (근무시간 / 연장근무시간). 예) 36~37 / 6~8
+        // 화면의 표시기준 글자 (근무시간 / 연장근무시간). 예) 30~37 / 6~8
         public String getDisplay() {
             return range(bhourStart, bhourEnd) + " / " + range(ehourStart, ehourEnd);
         }

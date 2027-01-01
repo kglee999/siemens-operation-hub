@@ -24,6 +24,6 @@ public class WorkingOver {
     // 근무시간, 연장근무시간
     private BigDecimal bhour;
     private BigDecimal ehour;
-    // 넘은 기준. W1: 근무 38시간, W2: 연장 9시간, EW1: 근무 36시간, EW2: 연장 6시간 (52시간 초과 대상은 null)
+    // 넘은 기준. W1: 근무 38시간, W2: 연장 9시간, EW1: 근무 30시간, EW2: 연장 6시간 (52시간 초과 대상은 null)
     private String status;
 }

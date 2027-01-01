@@ -40,6 +40,8 @@ spring:
   # JAVA MAIL
   mail:
     sender: kglee999.mail@gmail.com
+    # 테스트 메일 주소: 운영(server.dev.mode: prod)이 아니면 모든 메일을 받는 사람 / 참조 대신 이 주소로만 보낸다. 비어 있으면 보내지 않는다
+    test-receiver: ""
     host: smtp.gmail.com
     port: 587
     username: kglee999.mail
@@ -120,6 +122,11 @@ siemens:
     # 근무시간 체크 메일 발송 여부. Y 인 서버에서만 보낸다. 서버가 여러 대면 한 대만 Y
     working-send:
       yn: N
+    # On Call 장비 노티 발행 메일 (My Schedule 등록 때 CS Sales 승인 / 미승인)
+    # to: 받는 사람, cc: 참조 (여러 명은 쉼표). 등록한 사람은 항상 참조에 들어간다
+    on-call-noti-send:
+      to: rgkrhc_h65440@internal.siemens-healthineers.com
+      cc: CCCCSR.kr.team@siemens-healthineers.com
 
 server:
   port: 8090

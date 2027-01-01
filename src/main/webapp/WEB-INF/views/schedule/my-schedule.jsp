@@ -76,10 +76,6 @@
         </div>
     </div>
 
-    <%-- 샘플: ?myTeam=APP 이면 APP 사용자의 등록 화면 (기본 CSE) --%>
-    <jsp:include page="/WEB-INF/views/sample/egn/_schedule-modal.jsp">
-        <jsp:param name="myTeam" value="${param.myTeam}"/>
-    </jsp:include>
     </main>
 </div>
 <script>
@@ -115,8 +111,9 @@
             dayCellTopContent: function (info) { return info.dayNumberText.replace('일', ''); },   // '17일' → '17'
             events: toEvents(),
             // 일정을 누르면 수정
-            eventClick: function (info) { openForm(info.event.extendedProps.row.idx); },
-            dateClick: function (info) { if (btnNew) scheduleModal.open({ date: info.dateStr.substring(0, 10) }); },
+            eventClick: function (info) { openForm({ idx: info.event.extendedProps.row.idx }); },
+            // 빈 날짜를 누르면 그 날짜로 등록
+            dateClick: function (info) { if (btnNew) openForm({ date: info.dateStr.substring(0, 10).replace(/-/g, '') }); },
             datesSet: function () { if (cal) onMonthChange(); }   // 첫 렌더 때는 cal 이 아직 없음 (아래에서 직접 호출)
         });
 
@@ -153,7 +150,7 @@
             createdRow: function (tr, r) { tr.classList.toggle('ms-cancel', r.statusNm === '취소'); },
             onLoad: function () { refresh(); },
             // 행을 누르면 수정
-            onRowClick: function (r) { openForm(r.idx); }
+            onRowClick: function (r) { openForm({ idx: r.idx }); }
         });
 
         // XSS 필터 처리
@@ -234,9 +231,9 @@
             }).join('');
         }
 
-        // 스케쥴이 바뀌면 (조회, 등록, 수정, 삭제) 시간 순으로 달력과 목록을 다시 그린다
-        function refresh(list) {
-            list = (list || allRows()).sort(function (a, b) { return (a.startDate + (a.startTime || '')).localeCompare(b.startDate + (b.startTime || '')); });
+        // 목록을 조회하면 (첫 조회, 등록, 수정, 삭제 뒤) 시간 순으로 달력과 목록을 다시 그린다
+        function refresh() {
+            const list = allRows().sort(function (a, b) { return (a.startDate + (a.startTime || '')).localeCompare(b.startDate + (b.startTime || '')); });
             table.clear().rows.add(list);
             cal.removeAllEvents();
             cal.addEventSource(toEvents());
@@ -250,9 +247,9 @@
         document.getElementById('btnYearPrev').addEventListener('click', function () { menuYear--; renderMonths(); });
         document.getElementById('btnYearNext').addEventListener('click', function () { menuYear++; renderMonths(); });
 
-        // 등록 / 수정 팝업. idx 가 있으면 수정
-        async function openForm(idx) {
-            await siemens.modal.open('/schedule/my/form', idx ? { idx: idx } : null, {
+        // 등록 / 수정 팝업. params: { idx } 는 수정, { date } (yyyyMMdd) 는 그 날짜로 등록, 없으면 오늘 날짜로 등록
+        async function openForm(params) {
+            await siemens.modal.open('/schedule/my/form', params, {
                 // 저장했으면 목록과 달력을 다시 조회한다
                 onClose: function (saved) { if (saved) table.reload(); }
             });
@@ -268,11 +265,6 @@
             cal.gotoDate(new Date(menuYear, Number(btn.dataset.month), 1));
             siemens.dropdown.close('#msTitle');
         });
-
-        // 등록, 수정 폼에서 저장 후 목록 갱신
-        scheduleModal.onSave = function (r, isNew) {
-            refresh(isNew ? allRows().concat(r) : null);
-        };
 
         onMonthChange();
     })();

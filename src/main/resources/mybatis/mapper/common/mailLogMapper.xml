@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 메일 발송 로그 (siemens_mail_log) -->
+<mapper namespace="com.operation.hub.common.mapper.MailLogMapper">
+
+    <!-- 로그 등록 -->
+    <insert id="insert" parameterType="MailLog" useGeneratedKeys="true" keyProperty="idx">
+        insert into siemens_mail_log
+            (mail_type, ref_idx, sender, receiver, subject, content, status, error_message, sent_at, created_at, created_by)
+        values
+            (#{mailType}, #{refIdx}, #{sender}, #{receiver}, #{subject}, #{content}, #{status}, #{errorMessage}, #{sentAt}, now(), #{createdBy})
+    </insert>
+
+    <!-- 발송 결과 저장 -->
+    <update id="update" parameterType="MailLog">
+        update siemens_mail_log
+        set status = #{status},
+            error_message = #{errorMessage},
+            sent_at = #{sentAt}
+        where idx = #{idx}
+    </update>
+</mapper>

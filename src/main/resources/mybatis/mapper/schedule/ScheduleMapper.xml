@@ -121,6 +121,8 @@
                 hr_idx
               , admin_hr_idx
               , team
+              , region
+              , main_modality
               , date_type
               , start_date
               , end_date
@@ -170,6 +172,8 @@
                 #{hrIdx}
               , #{adminHrIdx}
               , #{team}
+              , #{region}
+              , #{mainModality}
               , #{dateType}
               , #{startDate}
               , #{endDate}
@@ -267,8 +271,8 @@
     <update id="delete" parameterType="map">
         update siemens_schedule
            set discarded = 1
-             , updated_at = now()
-             , updated_by = #{updatedBy}
+             , deleted_at = now()
+             , deleted_by = #{deletedBy}
          where idx = #{idx}
            and hr_idx = #{hrIdx}
            and discarded = 0

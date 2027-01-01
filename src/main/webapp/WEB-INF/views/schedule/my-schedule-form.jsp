@@ -366,9 +366,10 @@
                         </div>
 
                         <%-- 노티 번호 직접 입력 (저장할 때 확인): 목록에서 "노티 없음"을 골랐을 때, 목록을 받지 않는 Service 는 신규노티 / 기존노티를 고르면 바로.
+                             CSE 의 Installation, CDV/Uplift 는 신규노티를 골라도 보이고, 이때는 비워 두어도 된다.
                              확인불가는 UI 와 APP 의 Service 만 --%>
                         <div class="sched-sub" id="my-schedule-form-noti-no-box" data-show="notiManual">
-                            <p class="guide-text mb-1">노티 번호를 적어주세요.<span data-show="notiUnknown"> (번호를 모른다면 "확인불가" 선택해 주세요.)</span></p>
+                            <p class="guide-text mb-1">노티 번호를 적어주세요.<span data-show="notiUnknown"> (번호를 모른다면 "확인불가" 선택해 주세요.)</span><span data-show="notiOptional"> (번호가 없으면 비워 두셔도 됩니다.)</span></p>
                             <div class="sched-inline column-gap-4">
                                 <input type="text" class="form-control sched-noti-input" id="my-schedule-form-noti-no-input" maxlength="12" inputmode="numeric" autocomplete="off"
                                        data-noti-no aria-label="노티 번호">
@@ -444,7 +445,7 @@
                     </div>
                 </div>
 
-                <%-- Real-time Monitor: 등록(표시) / 숨김 중 하나, 수정할 때는 취소도. 처음은 등록. Escalation 은 묻지 않고 숨김 --%>
+                <%-- Real-time Monitor: 등록(표시) / 숨김 중 하나. 처음은 등록 (이미 취소된 스케쥴은 고른 것 없이 열리고 저장할 때 확인). Escalation 은 묻지 않고 숨김 --%>
                 <input type="hidden" name="status" value="${schedule.status eq 2 ? 2 : 1}" data-show="monitorHidden" disabled>
                 <div class="sched-row" data-show="monitor">
                     <div class="sched-label">Real-time Monitor</div>
@@ -452,13 +453,9 @@
                         <p class="guide-text mb-1">Real-time Monitor에 스케줄을 표시하시겠습니까?</p>
                         <div class="btn-group sched-monitor" role="group" aria-label="Real-time Monitor 표시">
                             <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-display" value="0" autocomplete="off" ${schedule.status ne 1 and schedule.status ne 2 ? 'checked' : ''}>
-                            <label class="btn btn-default" for="my-schedule-form-status-display">네(Display)</label>
+                            <label class="btn btn-default" for="my-schedule-form-status-display">등록</label>
                             <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-hidden" value="1" autocomplete="off" ${schedule.status eq 1 ? 'checked' : ''}>
-                            <label class="btn btn-default" for="my-schedule-form-status-hidden">아니요(Hidden)</label>
-                            <c:if test="${isModify}">
-                                <input type="radio" class="btn-check" name="status" id="my-schedule-form-status-cancel" value="2" autocomplete="off" ${schedule.status eq 2 ? 'checked' : ''}>
-                                <label class="btn btn-default" for="my-schedule-form-status-cancel">취소</label>
-                            </c:if>
+                            <label class="btn btn-default" for="my-schedule-form-status-hidden">숨김</label>
                         </div>
                     </div>
                 </div>
@@ -474,7 +471,7 @@
 </div>
 
 <%-- 저장 확인 팝업: [저장]을 누르면 입력한 내용을 표로 보여 주고 저장할지 묻는다 (등록 팝업 위, siemens.modal.stack).
-     표는 스크립트가 폼 값으로 채운다 (값이 없는 항목과 숨긴 항목은 뺀다) --%>
+     표는 스크립트가 폼 값으로 채우고 (값이 없는 항목은 "-"), 표 영역만 스크롤된다 --%>
 <div class="modal" id="my-schedule-form-confirm-modal" tabindex="-1" aria-labelledby="my-schedule-form-confirm-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm sched-confirm-dialog">
         <div class="modal-content">
@@ -482,9 +479,11 @@
                 <h5 class="modal-title" id="my-schedule-form-confirm-title">저장 확인</h5>
             </div>
             <div class="modal-body">
-                <table class="table sched-confirm-table">
-                    <tbody id="my-schedule-form-confirm-list"></tbody>
-                </table>
+                <div class="scroll-box sched-confirm-scroll">
+                    <table class="table sched-confirm-table">
+                        <tbody id="my-schedule-form-confirm-list"></tbody>
+                    </table>
+                </div>
                 <p class="sched-confirm-question">저장하시겠습니까?</p>
             </div>
             <div class="modal-footer">
@@ -510,6 +509,7 @@
         const notiPickNoneRadio = document.getElementById('my-schedule-form-noti-pick-none');
         const notiUnknownRadio = document.getElementById('my-schedule-form-noti-unknown');
         const statusDisplayRadio = document.getElementById('my-schedule-form-status-display');
+        const mailNotSentRadio = document.getElementById('my-schedule-form-mail-0');
         const uiModality = document.getElementById('my-schedule-form-ui-modality');
         const uiProject = document.getElementById('my-schedule-form-ui-project');
         const uiYear = document.getElementById('my-schedule-form-ui-year');
@@ -607,9 +607,12 @@
             },
             // 노티 번호 직접 입력: 목록에서 "노티 없음"을 골랐을 때. 목록이 없는 Service 는 신규노티 / 기존노티를 고르면 바로
             notiManual: function () {
+                if (ruleItems.notiOptional()) return true;
                 if (rule().notiList) return ruleItems.notiOld() && checked('notiPick') === 'NONE';
                 return ruleItems.notiReq() && checked('notiCheckType') !== '';
             },
+            // 신규노티의 노티 번호 (CSE 의 Installation, CDV/Uplift): 비워 두어도 된다
+            notiOptional: function () { return !!rule().notiNewNo && ruleItems.notiReq() && checked('notiCheckType') === '1'; },
             // 노티 번호를 모를 때의 확인불가
             notiUnknown: function () { return !!rule().notiUnknown; },
             // UI Number
@@ -653,12 +656,12 @@
             });
         }
 
-        // 입력을 모두 비우고 기본값(Functional Location, Real-time Monitor 표시)으로 되돌린다.
+        // 입력을 비우고 기본값(Functional Location, Real-time Monitor 표시)으로 되돌린다. 날짜와 시간은 어느 Service 에서나 쓰므로 그대로 둔다
         function resetFields(keepNames) {
             const keep = ['idx', 'dateType', 'startDate', 'endDate'].concat(keepNames);
 
             scheduleForm.querySelectorAll('input, select, textarea').forEach(function (field) {
-                if (keep.includes(field.name)) return;
+                if (keep.includes(field.name) || field.dataset.time) return;
                 if (field.type === 'radio' || field.type === 'checkbox') {
                     field.checked = false;
                 } else if (field.name !== 'status') {   // Escalation 의 숨김 값(hidden)은 고정이라 비우지 않는다
@@ -735,8 +738,10 @@
                 if (!equip.value() || equip.value().equipmentNo !== saved.equipmentNo) return;
             }
 
-            if (saved.notiRelease === 2 && saved.notiNo && !notification.value()) {
-                notiPickNoneRadio.checked = true;
+            // 기존노티 목록에서 고른 것이 아니면 (목록에 없거나, 신규노티에 적은 번호) 직접 입력 칸에 넣는다
+            const isPicked = saved.notiCheckType !== 1 && notification.value();
+            if (saved.notiRelease === 2 && saved.notiNo && !isPicked) {
+                notiPickNoneRadio.checked = saved.notiCheckType !== 1;
                 notiNoInput.value = saved.notiNo;
             }
             fieldApplyShow();
@@ -770,7 +775,7 @@
 
         // RADIO CHANGE EVENT
         scheduleForm.addEventListener('change', function (e) {
-            // Schedule Type / Service 를 다른 것으로 고르면 그 아래 항목을 모두 초기화한다
+            // Schedule Type / Service 를 다른 것으로 고르면 그 아래 항목을 초기화한다 (시간은 남긴다)
             if (e.target.name === 'workType') resetFields(['workType']);
             if (e.target.name === 'service') resetFields(['workType', 'service']);
 
@@ -790,6 +795,11 @@
             // 체크 후 필드 갱신
             fieldApplyShow();
             fieldApplyText();
+
+            // Mail Check (Sales Support): 메일미전달을 고르면 바로 안내한다
+            if (e.target === mailNotSentRadio) {
+                siemens.alert('CCC로 승인 메일을 보내지 않으면 노티를 받을 수 없습니다. 즉시 승인 메일 전달해 주세요.');
+            }
         });
 
         // 검색어 칸의 Enter 는 저장이 아니라 장비 검색
@@ -845,9 +855,9 @@
         function toData() {
             const data = siemens.converter.toJson(scheduleForm);
 
-            // One Day 는 날짜를 고르지 않는다: 등록은 오늘, 수정은 저장된 시작일 그대로. 종료일은 서버가 시작일로 채운다
+            // One Day 는 날짜를 고르지 않는다: 수정은 저장된 시작일, 등록은 달력에서 누른 날짜 (없으면 오늘). 종료일은 서버가 시작일로 채운다
             if (data.dateType === '0') {
-                data.startDate = isModify ? saved.startDate : siemens.util.today('yyyyMMdd');
+                data.startDate = siemens.util.nvl(saved.startDate, siemens.util.today('yyyyMMdd'));
             } else {
                 data.startDate = data.startDate.replace(/-/g, '');
                 data.endDate = data.endDate.replace(/-/g, '');
@@ -903,7 +913,8 @@
             if (isShown('notiReq') && !data.notiCheckType) return '신규노티 또는 기존노티를 선택하세요.';
             if (isShown('notiOld') && !checked('notiPick')) return '노티를 선택하세요. 목록에 없으면 "노티 없음"을 선택하세요.';
             const needsNotiNo = isShown('notiHas') || (isShown('notiManual') && data.notiCheckType !== '3');
-            if (needsNotiNo && !isNotiNo(data.notiNo)) {
+            const isEmptyAllowed = isShown('notiOptional') && !data.notiNo;
+            if (needsNotiNo && !isEmptyAllowed && !isNotiNo(data.notiNo)) {
                 return (rule().notiPrefix === '9' ? '9로' : '6으로') + ' 시작하지 않거나 12자리 숫자가 아닌 경우 진행할 수 없습니다.';
             }
             if (isShown('notiTitle')) {
@@ -915,6 +926,7 @@
             const hasUiPart = uiModality.value || uiProject.value || uiYear.value || uiType.value;
             if (isShown('uiNumber') && hasUiPart && !data.uiNumber) return 'UI Number 를 모두 입력하세요. (예: AX002 / 26 / P)';
             if (isShown('customer') && !checked('customerYn')) return '고객 정보 등록 여부를 선택하세요.';
+            if (isShown('monitor') && !data.status) return 'Real-time Monitor 표시 여부를 선택하세요.';
             return '';
         }
 
@@ -924,47 +936,46 @@
             return radio ? scheduleForm.querySelector('label[for="' + radio.id + '"]').textContent.trim() : '';
         }
 
-        // 저장 확인 팝업의 표: 값이 있는 항목만 [제목, 값]
+        // 저장 확인 팝업의 표 [제목, 값]: 모든 항목을 항상 표시하고 값이 없으면 "-". End Date 만 Long-term 일 때 넣는다
         function renderConfirm(data) {
             const esc = siemens.util.escapeHtml;
             const toDateText = function (value) { return value ? value.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') : ''; };
             const isLong = data.dateType === '1';
             const salesText = data.csSalesApprovalYn === '2' ? '미승인' : data.csSalesName;
-            const notiText = data.notiCheckType === '3' ? '확인불가' : data.notiNo;
+            // Noti No.: 번호가 없으면 신규노티 / 확인불가
+            const notiText = data.notiNo || { 1: '신규노티', 3: '확인불가' }[data.notiCheckType];
 
             const rows = [
                 [isLong ? 'Start Date' : 'Date', toDateText(data.startDate)],
-                ['End Date', isLong ? toDateText(data.endDate) : ''],
+                ...(isLong ? [['End Date', toDateText(data.endDate)]] : []),
                 ['Work Type', checkedLabel('workType')],
                 ['Service', checkedLabel('service')],
                 ['Location', data.location],
                 ['Standby', checkedLabel('standBy')],
                 ['통화연결', checkedLabel('callAvailable')],
-                ['Travel to Time', siemens.util.formatTime(data.travelTo)],
-                ['Arrival Time', siemens.util.formatTime(data.arrivalTo)],
+                ['Travel to', siemens.util.formatTime(data.travelTo)],
+                ['Arrival', siemens.util.formatTime(data.arrivalTo)],
                 ['Start Time', siemens.util.formatTime(data.startTime)],
                 ['End Time', siemens.util.formatTime(data.endTime)],
                 ['Hospital Name', data.hospitalName],
                 ['Equipment Name', data.equipmentName],
                 [data.searchType === 'SERIAL_NO' ? 'Serial No' : 'Functional Location', data.searchKey],
                 ['Contract Status', data.contractStatus],
-                ['CS Sales', salesText],
-                ['Mail Check', checkedLabel('emailSentYn')],
-                ['Noti Release', checkedLabel('notiRelease')],
-                ['노티 구분', checkedLabel('notiCheckType')],
+                ['Sales Approval', salesText],
+                ['Mail Check', { 1: '메일전달완료', 0: '메일미전달' }[data.emailSentYn]],
+                ['Noti Release', { 1: '노티있음', 2: '노티요청' }[data.notiRelease]],
                 ['Noti No.', notiText],
-                ['Description', data.description],
-                ['노티 제목', data.notiTitle],
+                // 기존노티는 노티의 Description, 신규노티는 입력한 노티 제목
+                ['Description', data.description || data.notiTitle],
                 ['Priority', data.notiPriority],
                 ['UI Number', data.uiNumber],
                 ['Project No', data.projectNo],
                 ['Customer Name', data.customerName],
                 ['Email', data.customerEmail],
-                ['Real-time Monitor', { 0: 'Display', 1: 'Hidden', 2: '취소' }[data.status]]
+                ['Real-time Monitor', { 0: '등록', 1: '숨김', 2: '취소' }[data.status]]
             ];
             document.getElementById('my-schedule-form-confirm-list').innerHTML = rows
-                .filter(function (row) { return row[1]; })
-                .map(function (row) { return `<tr><th>\${esc(row[0])}</th><td>\${esc(row[1])}</td></tr>`; })
+                .map(function (row) { return `<tr><th>\${esc(row[0])}</th><td>\${esc(row[1] || '-')}</td></tr>`; })
                 .join('');
         }
 

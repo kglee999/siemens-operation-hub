@@ -13,12 +13,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.operation.hub.common.service.MailService;
 import com.operation.hub.domain.schedule.mapper.RealTimeMapper;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
 import com.operation.hub.domain.schedule.service.ScheduleService;
@@ -40,6 +42,8 @@ class ScheduleDbTest {
 
     private static final String TABLE = "siemens_schedule";
 
+    // 테스트가 메일을 보내지 않게
+    @MockitoBean private MailService mailService;
     @Autowired private ScheduleService service;
     @Autowired private ScheduleMapper scheduleMapper;
     @Autowired private RealTimeMapper realTimeMapper;
@@ -63,6 +67,8 @@ class ScheduleDbTest {
         u.setIdx(10L);
         u.setPernr("2025001");
         u.setTeam("CSE");
+        u.setRegion("SG");
+        u.setMainModality("CT");
         return u;
     }
 
@@ -88,18 +94,20 @@ class ScheduleDbTest {
         param.setArrivalTo("0830");
         param.setSearchType("SERIAL_NO");
         param.setSearchKey("106399");
-        param.setContractStatus("Contract");
-        param.setEquipmentNo("1000325649");
-        param.setEquipmentName("SOMATOM");
-        param.setHospitalName("성남시의료원");
+        // 장비와 노티는 실제 테이블의 한 건 (읽기만 한다). 나머지 값은 서버가 번호로 조회해 채운다
+        Map<String, Object> equipment = jdbcTemplate.queryForMap("select * from siemens_main_db_cfrm where end_user_floc_kr != '' order by equipment_no limit 1");
+        Map<String, Object> noti = jdbcTemplate.queryForMap("select * from siemens_p58_viqmel where notification_no regexp '^6[0-9]{11}$' order by notification_no limit 1");
+        param.setEquipmentNo((String) equipment.get("equipment_no"));
         param.setNotiRelease(1);
-        param.setNotiNo("600005817551");
+        param.setNotiNo((String) noti.get("notification_no"));
         service.insertMy(param, loginUser());
         assertThat(param.getIdx()).isNotNull();
 
         Map<String, Object> row = jdbcTemplate.queryForMap("select * from " + TABLE + " where idx = ?", param.getIdx());
-        assertThat(row).containsEntry("hr_idx", 10L).containsEntry("team", "CSE").containsEntry("end_date", "20261231")
-                .containsEntry("status", 1).containsEntry("create_type", 1).containsEntry("noti_no", "600005817551")
+        assertThat(row).containsEntry("hr_idx", 10L).containsEntry("team", "CSE").containsEntry("region", "SG").containsEntry("main_modality", "CT").containsEntry("end_date", "20261231")
+                .containsEntry("status", 1).containsEntry("create_type", 1).containsEntry("noti_no", noti.get("notification_no"))
+                .containsEntry("noti_creation_date", noti.get("creation_date"))
+                .containsEntry("equipment_name", equipment.get("equipment_name")).containsEntry("contract_status", equipment.get("contract_status"))
                 .containsEntry("noti_type", "MS").containsEntry("code", "RESR").containsEntry("discarded", 0)
                 .containsEntry("admin_check_yn", 0).containsEntry("created_by", "2025001");
         assertThat(row.get("created_at")).isNotNull();
@@ -107,7 +115,7 @@ class ScheduleDbTest {
         List<ScheduleList> list = service.findAllByMonth("2026", "12", loginUser());
         assertThat(list).hasSize(1);
         assertThat(list.get(0).getServiceNm()).isEqualTo("Repair");
-        assertThat(list.get(0).getHospitalName()).isEqualTo("성남시의료원");
+        assertThat(list.get(0).getHospitalName()).isEqualTo(equipment.get("end_user_floc_kr"));
     }
 
     @Test
@@ -118,7 +126,7 @@ class ScheduleDbTest {
         Schedule first = schedule("01", "C01");
         first.setSearchType("SERIAL_NO");
         first.setSearchKey("106399");
-        first.setEquipmentNo("1000325649");
+        first.setEquipmentNo(jdbcTemplate.queryForObject("select min(equipment_no) from siemens_main_db_cfrm", String.class));
         first.setNotiRelease(1);
         first.setNotiNo("600005817551");
         service.insertMy(first, loginUser());
@@ -168,8 +176,9 @@ class ScheduleDbTest {
         RealTimeCondition search = new RealTimeCondition();
         search.setDate("20261231");
         assertThat(realTimeMapper.findScheduleList(search)).extracting(RealTimeSchedule::getIdx).containsExactly(kept.getIdx());
-        Integer discarded = jdbcTemplate.queryForObject("select discarded from " + TABLE + " where idx = ?", Integer.class, deleted.getIdx());
-        assertThat(discarded).isEqualTo(1);
+        Map<String, Object> row = jdbcTemplate.queryForMap("select discarded, deleted_at, deleted_by from " + TABLE + " where idx = ?", deleted.getIdx());
+        assertThat(row).containsEntry("discarded", 1).containsEntry("deleted_by", "2025001");
+        assertThat(row.get("deleted_at")).isNotNull();
 
         // 잠긴 것은 DELETE 도 0건
         jdbcTemplate.update("update " + TABLE + " set admin_check_yn = 1 where idx = ?", kept.getIdx());

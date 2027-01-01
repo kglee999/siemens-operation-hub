@@ -1,5 +1,6 @@
 package com.operation.hub.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.operation.hub.annotation.ValidEnum;
 import com.operation.hub.enums.ErrorCode;
 import com.operation.hub.enums.HrType.TEAM;
@@ -15,6 +16,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.springframework.util.StringUtils.hasText;
 
@@ -37,6 +40,9 @@ public class Schedule {
     private Long adminHrIdx;
     // SIEMENS_TEAM (등록할 때 담당자의 team)
     private String team;
+    // 등록할 때 담당자의 Region / Modality. 서버가 채운다
+    private String region;
+    private String mainModality;
     // 0: One Day, 1: Long-term
     @NotNull(message = "기간 구분을 선택하세요.")
     @ValidEnum(enumClass = ScheduleType.DateType.class, message = "기간 구분 값이 올바르지 않습니다.")
@@ -83,8 +89,8 @@ public class Schedule {
     // 병원명 (end_user_floc_kr)
     @Size(max = 200, message = "병원명은 200자까지 입력할 수 있습니다.")
     private String hospitalName;
-    // 설치 위치
-    @Size(max = 200, message = "설치 위치는 200자까지 입력할 수 있습니다.")
+    // Mobile Work 의 일하는 장소 (장비 정보가 아니다)
+    @Size(max = 200, message = "Location 은 200자까지 입력할 수 있습니다.")
     private String location;
     // 계약정보
     @Size(max = 20, message = "계약정보는 20자까지 입력할 수 있습니다.")
@@ -153,11 +159,11 @@ public class Schedule {
 
     // 목록 / 상세 조회에서만 채워지는 담당자 정보 (siemens_hr_data 조인, 이름은 한글명만)
     private String korName;
-    private String region;
-    private String mainModality;
     // 수정 팝업의 장비 목록에 보여 줄 지금의 Main DB 값 (siemens_main_db_cfrm 조인)
     private String serialNo;
     private String applicationType;
+    // 조회한 장비의 Functional Location. 노티 발행 메일에 쓴다 (테이블에는 없다)
+    private String funcLoc;
 
     // 시작일 / 종료일을 날짜 입력 칸(input type=date)에 넣는 yyyy-MM-dd 로
     public String getStartDateInput() {
@@ -166,6 +172,21 @@ public class Schedule {
 
     public String getEndDateInput() {
         return DateUtil.toInputDate(endDate);
+    }
+
+    // 메일에 보여 줄 기간 (yyyy-MM-dd, 여러 날이면 시작일 ~ 종료일)
+    @JsonIgnore
+    public String getPeriodText() {
+        if (startDate.equals(endDate)) return getStartDateInput();
+        return getStartDateInput() + " ~ " + getEndDateInput();
+    }
+
+    // 메일에 보여 줄 Description: 노티의 Description, 노티 제목, Priority, Project No, UI Number 중 있는 것
+    @JsonIgnore
+    public String getMailDescription() {
+        return Stream.of(description, notiTitle, notiPriority, projectNo, uiNumber)
+                .filter(text -> hasText(text))
+                .collect(Collectors.joining(" / "));
     }
 
     // 잠금 처리된 스케쥴인지 (잠금이면 담당자가 수정 / 삭제할 수 없다)

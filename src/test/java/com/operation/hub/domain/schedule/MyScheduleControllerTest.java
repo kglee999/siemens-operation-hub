@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -17,6 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +30,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -39,15 +45,22 @@ import tools.jackson.databind.json.JsonMapper;
 
 import com.operation.hub.common.mapper.LoginMapper;
 import com.operation.hub.model.principal.LoginVO;
+import com.operation.hub.common.service.MailService;
+import com.operation.hub.domain.schedule.mapper.NotificationMapper;
 import com.operation.hub.domain.schedule.mapper.ScheduleMapper;
 import com.operation.hub.domain.snowflake.mapper.EquipmentMapper;
+import com.operation.hub.enums.MailType;
+import com.operation.hub.enums.ScheduleType;
+import com.operation.hub.model.Equipment;
+import com.operation.hub.model.Notification;
 import com.operation.hub.model.Schedule;
 import com.operation.hub.model.ScheduleList;
 
 // My Schedule (MyScheduleController, /schedule/my): 화면, 목록 조회, 등록 / 수정 팝업, 등록, 수정.
 // DB 없이 돌도록 매퍼를 가짜로 바꾼다.
 // 로그인 사용자는 Basic 의 CSE 사용자 (사번 2025001, siemens_hr_data.idx 10)
-@SpringBootTest
+@SpringBootTest(properties = { "siemens.operation.on-call-noti-send.to=to@example.com",
+        "siemens.operation.on-call-noti-send.cc=team@example.com" })
 @AutoConfigureMockMvc
 @WithUserDetails(value = "2025001", userDetailsServiceBeanName = "loginService", setupBefore = TestExecutionEvent.TEST_EXECUTION)
 @DisplayName("My Schedule")
@@ -65,6 +78,15 @@ class MyScheduleControllerTest {
     private EquipmentMapper equipmentMapper;
 
     @MockitoBean
+    private NotificationMapper notificationMapper;
+
+    @MockitoBean
+    private MailService mailService;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    @MockitoBean
     private LoginMapper loginMapper;
 
     @BeforeEach
@@ -73,8 +95,233 @@ class MyScheduleControllerTest {
         u.setIdx(MY_IDX);
         u.setPernr("2025001");
         u.setTeam("CSE");
+        u.setRegion("SG");
+        u.setMainModality("CT");
+        u.setKorName("김시험");
+        u.setEmail("me@example.com");
         u.setAccessLevel("BAS");
         given(loginMapper.findByPernr("2025001")).willReturn(u);
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "Contract"));
+    }
+
+    private static Equipment equipment(String name, String contractStatus) {
+        Equipment e = new Equipment();
+        e.setEquipmentName(name);
+        e.setEndUserFlocKr("성남시의료원");
+        e.setContractStatus(contractStatus);
+        e.setSsm("김영업");
+        e.setFuncLoc("728-106384");
+        return e;
+    }
+
+    private static Notification notification(String description, String creationDate) {
+        Notification n = new Notification();
+        n.setDescription(description);
+        n.setCreationDate(creationDate);
+        return n;
+    }
+
+    private Schedule inserted(String content) throws Exception {
+        given(scheduleMapper.insert(any())).willAnswer(inv -> {
+            inv.<Schedule>getArgument(0).setIdx(7L);
+            return 1;
+        });
+        mockMvc.perform(post("/schedule/my/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(content)).andExpect(status().isOk());
+        ArgumentCaptor<Schedule> captor = ArgumentCaptor.forClass(Schedule.class);
+        verify(scheduleMapper).insert(captor.capture());
+        return captor.getValue();
+    }
+
+    private Schedule updated(String content) throws Exception {
+        given(scheduleMapper.update(any())).willReturn(1);
+        mockMvc.perform(post("/schedule/my/update").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(content)).andExpect(status().isOk());
+        ArgumentCaptor<Schedule> captor = ArgumentCaptor.forClass(Schedule.class);
+        verify(scheduleMapper).update(captor.capture());
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("등록: 장비 / 노티 정보는 화면이 보낸 값이 아니라 번호로 조회한 값을 저장한다")
+    void insertLookup() throws Exception {
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        given(notificationMapper.findByNotificationNo("600005817551")).willReturn(notification("가".repeat(300), "20261201"));
+
+        Schedule s = inserted(body(",\"hospitalName\":\"다른 병원\",\"description\":\"다른 노티\",\"csSalesApprovalYn\":1,\"csSalesName\":\"김영업\",\"projectNo\":\"P1\"")
+                .replace("Artis Q", "다른 장비"));
+        assertThat(s).extracting(Schedule::getEquipmentName, Schedule::getHospitalName, Schedule::getContractStatus, Schedule::getSsm)
+                .containsExactly("Artis Q", "성남시의료원", "On-Call", "김영업");
+        // 화면이 Contract 라고 보내도 조회한 계약 상태가 On-Call 이면 CS Sales 승인을 저장한다
+        assertThat(s.getCsSalesName()).isEqualTo("김영업");
+        assertThat(s.getDescription()).hasSize(200);
+        assertThat(s.getNotiCreationDate()).isEqualTo("20261201");
+    }
+
+    private Schedule formSchedule(String date) throws Exception {
+        MvcResult result = mockMvc.perform(get("/schedule/my/form").param("date", date)).andExpect(status().isOk()).andReturn();
+        return (Schedule) result.getModelAndView().getModel().get("schedule");
+    }
+
+    @Test
+    @DisplayName("등록 팝업: 달력에서 누른 날짜가 시작일 / 종료일이 되고, 날짜가 아니면 비워 둔다")
+    void formDate() throws Exception {
+        assertThat(formSchedule("20261210")).extracting(Schedule::getIdx, Schedule::getStartDate, Schedule::getEndDate).containsExactly(null, "20261210", "20261210");
+        assertThat(formSchedule("20261340").getStartDate()).isNull();
+    }
+
+    private Map<String, String> sentMail(MailType type) {
+        ArgumentCaptor<Map<String, String>> captor = ArgumentCaptor.captor();
+        verify(mailService).sendEmail(eq(type), captor.capture(), eq(new String[] { "to@example.com" }), eq(new String[] { "me@example.com", "team@example.com" }), eq(7L), eq("2025001"));
+        return captor.getValue();
+    }
+
+    @Test
+    @DisplayName("등록 메일: On Call 장비를 CS Sales 승인으로 등록하면 안내 메일")
+    void insertMailApproved() throws Exception {
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        inserted(body(",\"csSalesApprovalYn\":1,\"csSalesName\":\"김승하\""));
+
+        assertThat(sentMail(MailType.ON_CALL_NOTI_INFORM)).containsEntry("content", "아래 On Call 장비의 노티는 Sales 담당자의 승인을 받아 발행될 예정입니다.").containsEntry("salesApproval", "김승하").containsEntry("korName", "김시험")
+                .containsEntry("date", "2026-12-15").containsEntry("service", "Repair").containsEntry("hospitalName", "성남시의료원")
+                .containsEntry("equipmentName", "Artis Q").containsEntry("funcLoc", "728-106384").containsEntry("contractStatus", "On-Call");
+    }
+
+    @Test
+    @DisplayName("등록 메일: 미승인이면 승인 요청 메일 (SSM, 노티 제목 / Priority)")
+    void insertMailNotApproved() throws Exception {
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        inserted(body(",\"csSalesApprovalYn\":2,\"notiCheckType\":1,\"notiTitle\":\"Table Problem\",\"notiPriority\":\"P1\"")
+                .replace("\"notiRelease\":1,\"notiNo\":\"600005817551\"", "\"notiRelease\":2"));
+
+        assertThat(sentMail(MailType.ON_CALL_NOTI_REQUEST)).containsEntry("content", "아래 On Call 장비 Sales 담당자 분의 노티 발행 승인 요청 드립니다.").containsEntry("salesApproval", "미승인").containsEntry("ssm", "김영업")
+                .containsEntry("description", "Table Problem / P1");
+    }
+
+    @ParameterizedTest(name = "승인 {0} → {1}")
+    @CsvSource({ "1, ON_CALL_NOTI_INFORM_APP", "2, ON_CALL_NOTI_REQUEST_APP" })
+    @DisplayName("등록 메일: APP 은 Service 항목이 없는 메일")
+    void insertMailApp(int approval, MailType mailType) throws Exception {
+        LoginVO app = new LoginVO();
+        app.setIdx(MY_IDX);
+        app.setPernr("2025001");
+        app.setTeam("APP");
+        app.setEmail("me@example.com");
+        app.setAccessLevel("BAS");
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        given(scheduleMapper.insert(any())).willAnswer(inv -> {
+            inv.<Schedule>getArgument(0).setIdx(7L);
+            return 1;
+        });
+
+        String content = body(",\"csSalesApprovalYn\":" + approval + ",\"csSalesName\":\"김승하\"").replace("C01", "A01");
+        mockMvc.perform(post("/schedule/my/insert").with(csrf()).with(user(app)).contentType(MediaType.APPLICATION_JSON).content(content))
+                .andExpect(status().isOk());
+
+        assertThat(sentMail(mailType)).containsEntry("hospitalName", "성남시의료원").containsEntry("funcLoc", "728-106384");
+    }
+
+    @Test
+    @DisplayName("등록 메일: CS Sales 승인을 받는 모든 Service 에 본문 문장이 있다 (messages.properties)")
+    void mailContentOfEveryService() {
+        List<ScheduleType.ServiceItem> serviceList = new ArrayList<>(ScheduleType.serviceList("CSE"));
+        serviceList.addAll(ScheduleType.serviceList("APP"));
+        serviceList.removeIf(item -> !item.getFormOption().isCsSales());
+
+        assertThat(serviceList).hasSize(12).allSatisfy(item -> {
+            assertThat(messageSource.getMessage("mail.on.call.noti.inform.content." + item.getCode(), null, "", Locale.KOREAN)).isNotBlank();
+            assertThat(messageSource.getMessage("mail.on.call.noti.request.content." + item.getCode(), null, "", Locale.KOREAN)).isNotBlank();
+        });
+    }
+
+    @Test
+    @DisplayName("등록 메일: On Call 장비가 아니면 승인 값이 와도 보내지 않는다")
+    void insertMailNotOnCall() throws Exception {
+        inserted(body(",\"csSalesApprovalYn\":2"));
+        verifyNoInteractions(mailService);
+    }
+
+    @Test
+    @DisplayName("등록 메일: 등록에 실패하면 보내지 않는다")
+    void insertMailFail() throws Exception {
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        given(scheduleMapper.insert(any())).willReturn(0);
+        mockMvc.perform(post("/schedule/my/insert").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body(",\"csSalesApprovalYn\":2")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(mailService);
+    }
+
+    @Test
+    @DisplayName("수정 메일: 승인 값을 바꿔도 보내지 않는다")
+    void updateMail() throws Exception {
+        given(equipmentMapper.findByEquipmentNo("1041930809")).willReturn(equipment("Artis Q", "On-Call"));
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved(5L, MY_IDX, 0));
+        Schedule s = updated(body(",\"idx\":5,\"csSalesApprovalYn\":2"));
+        assertThat(s.getCsSalesApprovalYn()).isEqualTo(2);
+        verifyNoInteractions(mailService);
+    }
+
+    @Test
+    @DisplayName("등록: 조회되지 않는 노티 번호는 번호만 저장한다")
+    void insertUnknownNoti() throws Exception {
+        Schedule s = inserted(body(",\"description\":\"화면 값\",\"notiCreationDate\":\"20261201\""));
+        assertThat(s.getNotiNo()).isEqualTo("600005817551");
+        assertThat(s.getDescription()).isNull();
+        assertThat(s.getNotiCreationDate()).isNull();
+    }
+
+    @Test
+    @DisplayName("등록: Main DB 에 없는 장비번호는 저장하지 않는다")
+    void insertUnknownEquipment() throws Exception {
+        mockMvc.perform(post("/schedule/my/insert").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body("").replace("1041930809", "999")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("SCHEDULE_EQUIPMENT_REQUIRED"));
+        verify(scheduleMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("등록: Dummy 는 조회하지 않고 입력한 병원명 / 장비명을, Project No 는 입력한 값을 저장한다")
+    void insertDummy() throws Exception {
+        Schedule s = inserted(body(",\"hospitalName\":\"입력 병원\",\"projectNo\":\"KR998897\"").replace("C01", "C02").replace("SERIAL_NO", "DUMMY")
+                .replace("\"equipmentNo\":\"1041930809\",", "").replace("Artis Q", "입력 장비"));
+        assertThat(s.getHospitalName()).isEqualTo("입력 병원");
+        assertThat(s.getEquipmentName()).isEqualTo("입력 장비");
+        assertThat(s.getProjectNo()).isEqualTo("KR998897");
+        verify(equipmentMapper, never()).findByEquipmentNo(any());
+    }
+
+    @Test
+    @DisplayName("수정: 장비와 노티 번호를 바꾸지 않았으면 등록할 때의 값을 그대로 둔다 (삭제된 노티도)")
+    void updateKeepsSaved() throws Exception {
+        Schedule saved = saved(5L, MY_IDX, 0);
+        saved.setEquipmentNo("1041930809");
+        saved.setEquipmentName("등록 장비");
+        saved.setHospitalName("등록 병원");
+        saved.setContractStatus("Warranty");
+        saved.setNotiNo("600005817551");
+        saved.setDescription("등록 노티");
+        saved.setNotiCreationDate("20260101");
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved);
+
+        Schedule s = updated(body(",\"idx\":5"));
+        assertThat(s).extracting(Schedule::getEquipmentName, Schedule::getHospitalName, Schedule::getContractStatus, Schedule::getDescription, Schedule::getNotiCreationDate)
+                .containsExactly("등록 장비", "등록 병원", "Warranty", "등록 노티", "20260101");
+    }
+
+    @Test
+    @DisplayName("수정: 장비와 노티 번호를 바꾸면 새 번호로 조회한 값을 저장한다")
+    void updateChanged() throws Exception {
+        Schedule saved = saved(5L, MY_IDX, 0);
+        saved.setEquipmentNo("1");
+        saved.setEquipmentName("등록 장비");
+        saved.setNotiNo("600000000001");
+        saved.setDescription("등록 노티");
+        saved.setNotiCreationDate("20260101");
+        given(scheduleMapper.findByIdx(5L)).willReturn(saved);
+        given(notificationMapper.findByNotificationNo("600005817551")).willReturn(notification("새 노티", "20261201"));
+
+        Schedule s = updated(body(",\"idx\":5"));
+        assertThat(s).extracting(Schedule::getEquipmentName, Schedule::getDescription, Schedule::getNotiCreationDate)
+                .containsExactly("Artis Q", "새 노티", "20261201");
     }
 
     @Test
@@ -298,6 +545,8 @@ class MyScheduleControllerTest {
         Schedule s = captor.getValue();
         assertThat(s.getHrIdx()).isEqualTo(MY_IDX);
         assertThat(s.getTeam()).isEqualTo("CSE");
+        assertThat(s.getRegion()).isEqualTo("SG");
+        assertThat(s.getMainModality()).isEqualTo("CT");
         assertThat(s.getCreateType()).isEqualTo(1);
         assertThat(s.getEndDate()).isEqualTo("20261215");
         assertThat(s.getStandBy()).isEqualTo(1);
@@ -623,6 +872,20 @@ class MyScheduleControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("SCHEDULE_LOCKED"));
         verify(scheduleMapper, never()).update(any());
+    }
+
+    @Test
+    @DisplayName("등록: Location 은 Mobile Work 일 때만 저장한다")
+    void insertLocation() throws Exception {
+        Schedule s = inserted(body(",\"location\":\"판교\"").replace("\"workType\":\"01\"", "\"workType\":\"05\""));
+        assertThat(s.getLocation()).isEqualTo("판교");
+        assertThat(s.getEquipmentNo()).isNull();
+    }
+
+    @Test
+    @DisplayName("등록: Service 스케쥴은 Location 을 저장하지 않는다")
+    void insertServiceNoLocation() throws Exception {
+        assertThat(inserted(body(",\"location\":\"판교\"")).getLocation()).isNull();
     }
 
     @Test
